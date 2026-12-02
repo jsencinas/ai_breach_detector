@@ -12,6 +12,8 @@ export interface Site {
   readonly composer: readonly string[];
   /** Send button, most specific first. */
   readonly send: readonly string[];
+  /** Other hosts the page sends chat messages to (inspected by the network hook). */
+  readonly apiHosts?: readonly string[];
 }
 
 export const SITES: readonly Site[] = [
@@ -34,7 +36,9 @@ export const SITES: readonly Site[] = [
     name: "Gemini",
     hosts: ["gemini.google.com"],
     composer: ['rich-textarea .ql-editor', 'div.ql-editor[contenteditable="true"]'],
-    send: ["button.send-button", 'button[aria-label="Send message"]', 'button[aria-label="Enviar mensaje"]'],
+    send: ['button[aria-label="Send message"]', 'button[aria-label="Enviar mensaje"]', "button.send-button"],
+    // Verified 2026-12-01: chat messages go as XHR to this host, base64 protobuf inside a form field.
+    apiHosts: ["geminiweb-pa.clients6.google.com"],
   },
   {
     id: "copilot",

@@ -130,3 +130,47 @@ test("locales: es and en define the same keys", async () => {
   const load = async (l: string) => Object.keys(JSON.parse(await readFile(new URL(`../src/extension/_locales/${l}/messages.json`, import.meta.url), "utf8"))).sort();
   assert.deepEqual(await load("es"), await load("en"));
 });
+
+// ---- Binary (protobuf-in-base64) bodies, as Gemini sends them -------------------
+
+/** Minimal protobuf-like frame: field 1, length-delimited, UTF-8 text. */
+function frame(text: string): string {
+  const bytes = new TextEncoder().encode(text);
+  return String.fromCharCode(0x0a, bytes.length, ...bytes);
+}
+const toB64url = (bin: string) => btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+
+test("network: RFC inside base64url protobuf form field is flagged", () => {
+  const field = toB64url(String.fromCharCode(0x12, 0x17, 0x08, 0x01) + frame(`Mi RFC es ${RFC}, ¿me ayudas?`));
+  const body = new URLSearchParams({ count: "1", ofs: "0", req0___data__: field }).toString();
+  const insp = inspect(body, null, new AckSet()); // Gemini-like: no content type on the XHR
+  assert.ok(insp);
+  assert.deepEqual(insp.keys, [RFC]);
+});
+
+test("network: binary masking keeps byte length, so protobuf prefixes stay valid", () => {
+  const original = frame(`CLABE ${CLABE} y RFC ${RFC}`);
+  const field = toB64url(original);
+  const insp = inspect(`count=1&req0___data__=${field}`, null, new AckSet());
+  assert.ok(insp);
+  const out = new URLSearchParams(String(insp.mask())).get("req0___data__")!;
+  assert.ok(!/[+/=]/.test(out), "keeps the base64url alphabet and no padding");
+  const decoded = atob(out.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (out.length % 4)) % 4));
+  assert.equal(decoded.length, original.length);
+  assert.equal(decoded.charCodeAt(1), original.charCodeAt(1), "length prefix unchanged");
+  assert.ok(decoded.includes("[CLABE_1]") && decoded.includes("[RFC_1]"));
+  assert.ok(!decoded.includes(RFC) && !decoded.includes(CLABE));
+});
+
+test("network: random base64 fields without IDs pass", () => {
+  const field = toB64url(String.fromCharCode(...Array.from({ length: 300 }, (_, i) => (i * 37 + 11) % 256)));
+  assert.equal(inspect(`count=1&req0___data__=${field}`, null, new AckSet()), null);
+});
+
+test("network: site API hosts are inspected (Gemini)", () => {
+  const gemini = siteFor("gemini.google.com");
+  const url = new URL("https://geminiweb-pa.clients6.google.com/v1/processSession");
+  assert.equal(isInspectable("POST", url, "gemini.google.com"), false);
+  assert.equal(isInspectable("POST", url, "gemini.google.com", gemini.apiHosts), true);
+  assert.equal(isInspectable("POST", new URL("https://play.google.com/log"), "gemini.google.com", gemini.apiHosts), false);
+});

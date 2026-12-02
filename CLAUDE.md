@@ -7,7 +7,9 @@ This is a class project to build a startup. The deliverable is a product as comp
 ## Current status
 
 - **Phase 1 rule engine: done** in `src/engine/` (TypeScript, strict, no runtime dependencies). It has CLABE/CURP/RFC validators, the official Banxico bank-code list, ES/EN context scoring, risk assessment and placeholder masking. Tests are in `test/`.
-- **Phase 2 extension: built, not yet tried on the live sites** (`src/extension/`). Paste and send interception with the warning sheet, a MAIN-world network hook (fetch, XHR, WebSocket), and a popup. Builds for Chrome/Edge and Firefox. Verified on the local fixture in Chromium. Still to do: manual testing on ChatGPT, Claude, Gemini and Copilot, in Chrome and Firefox.
+- **Phase 2 extension: built** (`src/extension/`). Paste and send interception with the warning sheet, a MAIN-world network hook (fetch, XHR, WebSocket), and a popup. Builds for Chrome/Edge and Firefox.
+  - **Verified on live Gemini (2026-12-01, Chromium, unpacked extension, signed out):** Enter + Cancel blocks; send button + Mask sends only placeholders; the network hook alone (DOM layer bypassed) catches the message and masks it inside Gemini's binary body, and Gemini accepts it.
+  - Not yet verified: paste on live sites (the headless clipboard was unavailable; paste works on the fixture), ChatGPT, Claude, Copilot, and Firefox.
 - Not yet in the repo: the Python prototype `validators.py`. It isn't needed: the TypeScript tests now cover every vector below.
 - Not started: the admin dashboard and the ML model.
 
@@ -141,6 +143,7 @@ One codebase, built per browser. Keep browser-specific code behind a thin adapte
 - `isolated.ts` (content script, isolated world): intercepts trusted `paste`, Enter `keydown`, send-button `click` and form `submit` in the capture phase, and shows the warning sheet. Re-dispatched events are untrusted, so they pass through.
 - `main-world.ts` (MAIN world, `document_start`): wraps `fetch`, `XMLHttpRequest` and `WebSocket.send`. It inspects writes to the page's own host and holds a request only when it still carries unapproved data. Bodies with nothing to flag go through synchronously. It **fails open** after 1.5 s without an answer from the content script.
 - `bridge.ts`: postMessage protocol between the two worlds. The page can read and forge these messages; that's accepted (we guard against user mistakes, not against the site).
+- **Gemini specifics (verified 2026-12-01):** chat messages go as XHR to `geminiweb-pa.clients6.google.com/v1/processSession` (a different host, listed in `sites.ts` `apiHosts`). The text sits in base64url protobuf inside form fields (`reqN___data__`). The hook decodes base64 fields, scans the bytes, and masks **at the same length** (`[CURP_1]` padded with spaces) so the protobuf length prefixes stay valid. Gemini's own chat bubble still shows what the user typed (drawn locally); only the masked text is sent.
 - `guard.ts`: pure decision logic. `AckSet` remembers values the user chose to send unmasked, so they don't prompt again in this page. `network-guard.ts`: body inspection (JSON, double-encoded JSON, urlencoded) and masking that keeps the body valid.
 - `modal.ts`: the warning sheet, in a closed shadow root, built without `innerHTML` (Trusted Types). Styles go through a constructable sheet (bypasses page CSP), with a `<style>` fallback for Firefox.
 - `popup/`: shows where the guard is active and requests missing host permissions.

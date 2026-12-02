@@ -9,6 +9,9 @@
 import { AckSet, type Decision } from "./guard.ts";
 import { inspect, isInspectable, type Body, type Inspection } from "./network-guard.ts";
 import { onBridge, post } from "./bridge.ts";
+import { siteFor } from "./sites.ts";
+
+const apiHosts = siteFor(location.hostname).apiHosts ?? [];
 
 const ack = new AckSet();
 const waiting = new Map<string, { received: boolean; resolve: (d: Decision) => void }>();
@@ -50,7 +53,7 @@ function decide(insp: Inspection): Promise<Outcome> {
 
 const inspectable = (method: string, url: string | URL): boolean => {
   try {
-    return isInspectable(method, new URL(url, location.href), location.hostname);
+    return isInspectable(method, new URL(url, location.href), location.hostname, apiHosts);
   } catch {
     return false;
   }
