@@ -1,0 +1,23 @@
+{
+  "extName": { "message": "AI Guard" },
+  "extDescription": { "message": "Detects RFC, CURP and CLABE before you send them to an AI chatbot. Everything is checked in your browser." },
+  "modalTitleHigh": { "message": "Your message includes personal data" },
+  "modalTitleMedium": { "message": "Your message may include personal data" },
+  "modalPreviewLabel": { "message": "How it looks once masked" },
+  "modalNetworkNote": { "message": "Caught just as it was being sent." },
+  "modalLocalNote": { "message": "Checked in your browser. Nothing has left your device." },
+  "actionMaskSend": { "message": "Mask and send" },
+  "actionMaskPaste": { "message": "Mask and paste" },
+  "actionCancel": { "message": "Cancel" },
+  "actionSendAnyway": { "message": "Send anyway" },
+  "actionPasteAnyway": { "message": "Paste anyway" },
+  "typeHintRFC": { "message": "Mexican tax ID" },
+  "typeHintCURP": { "message": "Mexican population ID" },
+  "typeHintCLABE": { "message": "Mexican bank account (CLABE)" },
+  "popupSitesLabel": { "message": "Checks what you paste and send on:" },
+  "popupSiteOn": { "message": "On" },
+  "popupSiteOff": { "message": "No access" },
+  "popupMissing": { "message": "Without access to these sites, AI Guard can't check your messages." },
+  "popupGrant": { "message": "Allow access to these sites" },
+  "popupFooter": { "message": "AI Guard checks everything in your browser and never sends your text to any server." }
+}

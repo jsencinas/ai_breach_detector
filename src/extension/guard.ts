@@ -1,0 +1,60 @@
+// Pure decision logic shared by the content script (DOM layer) and the
+// MAIN-world network hook. No DOM access here, so it is unit-tested in Node.
+import { detect, assessRisk, maskText, type DataType, type Finding, type Risk } from "../engine/index.ts";
+
+export type Decision = "mask" | "cancel" | "send";
+export type Counts = Partial<Record<DataType, number>>;
+
+export interface Analysis {
+  readonly findings: readonly Finding[];
+  readonly risk: Risk;
+  readonly counts: Counts;
+}
+
+/** Comparable key for a detected value: no separators, uppercase. Never leaves the page. */
+export const valueKey = (raw: string): string => raw.replace(/[\s-]/g, "").toUpperCase();
+
+/**
+ * Values the user already chose to send unmasked during this page's life.
+ * Stops the same value from prompting twice (paste, then send, then network).
+ */
+export class AckSet {
+  readonly #keys = new Set<string>();
+  add(keys: Iterable<string>): void {
+    for (const k of keys) this.#keys.add(k);
+  }
+  has(key: string): boolean {
+    return this.#keys.has(key);
+  }
+}
+
+export function analyze(text: string, ack?: AckSet): Analysis {
+  const all = detect(text);
+  const findings = ack ? all.filter((f) => !ack.has(valueKey(text.slice(f.start, f.end)))) : all;
+  return { findings, risk: assessRisk(findings), counts: countByType(findings) };
+}
+
+export function countByType(findings: readonly Finding[]): Counts {
+  const counts: Counts = {};
+  for (const f of findings) counts[f.type] = (counts[f.type] ?? 0) + 1;
+  return counts;
+}
+
+export function findingKeys(text: string, findings: readonly Finding[]): string[] {
+  return findings.map((f) => valueKey(text.slice(f.start, f.end)));
+}
+
+export const needsPrompt = (a: Analysis): boolean => a.risk.level !== "none";
+
+/**
+ * Short excerpt of the masked text around the first placeholder, for the
+ * modal preview. Whitespace is collapsed; cut ends get an ellipsis.
+ */
+export function maskedExcerpt(text: string, findings: readonly Finding[], max = 220): string {
+  const masked = maskText(text, findings).replace(/\s+/g, " ").trim();
+  if (masked.length <= max) return masked;
+  const first = masked.search(/\[(?:RFC|CURP|CLABE)_\d+\]/);
+  const start = Math.max(0, Math.min(first - Math.floor(max / 3), masked.length - max));
+  const end = start + max;
+  return (start > 0 ? "…" : "") + masked.slice(start, end).trim() + (end < masked.length ? "…" : "");
+}

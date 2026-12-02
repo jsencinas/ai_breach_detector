@@ -2,7 +2,7 @@
 export type { DataType, Finding, Risk, RiskLevel } from "./types.ts";
 export { detect, type DetectOptions } from "./detect.ts";
 export { assessRisk, RISK_THRESHOLDS } from "./risk.ts";
-export { maskText } from "./mask.ts";
+export { maskText, defaultPlaceholder, type PlaceholderFormat } from "./mask.ts";
 export { validateClabe, clabeCheckDigit, type ClabeResult } from "./clabe.ts";
 export { validateCurp, curpCheckDigit, CURP_STATES, type CurpResult } from "./curp.ts";
 export { validateRfc, rfcCheckChar, GENERIC_RFCS, type RfcResult } from "./rfc.ts";

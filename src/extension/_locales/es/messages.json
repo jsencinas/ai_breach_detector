@@ -1,0 +1,23 @@
+{
+  "extName": { "message": "Guardia de IA" },
+  "extDescription": { "message": "Detecta RFC, CURP y CLABE antes de que los envíes a un chatbot de IA. Todo se revisa en tu navegador." },
+  "modalTitleHigh": { "message": "Tu mensaje incluye datos personales" },
+  "modalTitleMedium": { "message": "Tu mensaje podría incluir datos personales" },
+  "modalPreviewLabel": { "message": "Así quedaría al enmascararlo" },
+  "modalNetworkNote": { "message": "Lo detectamos justo cuando se iba a enviar." },
+  "modalLocalNote": { "message": "Revisado en tu navegador. Nada ha salido de tu equipo." },
+  "actionMaskSend": { "message": "Enmascarar y enviar" },
+  "actionMaskPaste": { "message": "Enmascarar y pegar" },
+  "actionCancel": { "message": "Cancelar" },
+  "actionSendAnyway": { "message": "Enviar de todos modos" },
+  "actionPasteAnyway": { "message": "Pegar de todos modos" },
+  "typeHintRFC": { "message": "Registro Federal de Contribuyentes" },
+  "typeHintCURP": { "message": "Clave Única de Registro de Población" },
+  "typeHintCLABE": { "message": "Cuenta bancaria CLABE" },
+  "popupSitesLabel": { "message": "Revisa lo que pegas y envías en:" },
+  "popupSiteOn": { "message": "Activo" },
+  "popupSiteOff": { "message": "Sin acceso" },
+  "popupMissing": { "message": "Sin acceso a estos sitios, Guardia de IA no puede revisar tus mensajes." },
+  "popupGrant": { "message": "Dar acceso a los sitios" },
+  "popupFooter": { "message": "Guardia de IA revisa todo en tu navegador y no envía tus textos a ningún servidor." }
+}

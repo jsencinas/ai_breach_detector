@@ -7,21 +7,32 @@ This is a class project to build a startup. The deliverable is a product as comp
 ## Current status
 
 - **Phase 1 rule engine: done** in `src/engine/` (TypeScript, strict, no runtime dependencies). It has CLABE/CURP/RFC validators, the official Banxico bank-code list, ES/EN context scoring, risk assessment and placeholder masking. Tests are in `test/`.
+- **Phase 2 extension: built** (`src/extension/`). Paste and send interception with the warning sheet, a MAIN-world network hook (fetch, XHR, WebSocket), and a popup. Builds for Chrome/Edge and Firefox.
+  - **Verified on live Gemini (2026-12-01, Chromium, unpacked extension, signed out):** Enter + Cancel blocks; send button + Mask sends only placeholders; the network hook alone (DOM layer bypassed) catches the message and masks it inside Gemini's binary body, and Gemini accepts it.
+  - **Verified on live ChatGPT (2026-12-01, signed out):** Enter + Cancel blocks; send button + Mask sends placeholders; the network hook alone (synthetic submit) catches the message and masks it, and ChatGPT replied quoting `[CURP_1]`. Harmless messages still get replies with the extension on (the hook doesn't break streaming).
+  - ChatGPT's signed-out page in the Playwright browser runs away (CPU, GBs of RAM) about a minute after a reply **with the extension disabled too**. It's not caused by AI Guard; don't chase it as our bug.
+  - Like Gemini, ChatGPT draws the user's bubble locally, so it shows the original text even when only the masked text was sent.
+  - Not yet verified: paste on live sites (the headless clipboard was unavailable; paste works on the fixture), Claude, Copilot (now at `copilot.com`, sign-in required; added 2026-12-01, selectors unverified), and Firefox.
 - Not yet in the repo: the Python prototype `validators.py`. It isn't needed: the TypeScript tests now cover every vector below.
-- Not started: the extension, the admin dashboard, and the ML model.
+- Not started: the admin dashboard and the ML model.
 
 ## Commands
 
-Requires Node ≥ 22.18 (runs `.ts` files natively; no build step for the engine). Only dev dependency: `typescript`.
+Requires Node ≥ 22.18 (runs `.ts` files natively). Dev dependencies: `typescript`, `esbuild`.
 
 | Command | What it does |
 |---|---|
 | `npm install` | Install dev dependencies |
 | `npm test` | Run all tests (`node --test`) |
-| `npm run typecheck` | Strict type check of `src/` (`tsc --noEmit`) |
-| `npm run check` | Typecheck + tests. Run before every commit. |
+| `npm run typecheck` | Strict type check: engine (`tsconfig.json`, no DOM) and extension (`tsconfig.extension.json`, DOM) |
+| `npm run build` | Bundle the extension into `dist/chrome/` (also used for Edge) and `dist/firefox/`. `node scripts/build.ts firefox` builds one target. |
+| `npm run check` | Typecheck + tests + build. Run before every commit. |
 
-`tsconfig.json` type-checks `src/` with no DOM and no Node types, so the engine stays environment-free. Tests run in Node but aren't type-checked (that would need `@types/node`).
+`tsconfig.json` type-checks `src/engine/` with no DOM and no Node types, so the engine stays environment-free. Tests run in Node but aren't type-checked (that would need `@types/node`).
+
+**Load the extension by hand:** Chrome/Edge: `chrome://extensions` → Developer mode → "Load unpacked" → `dist/chrome`. Firefox: `about:debugging#/runtime/this-firefox` → "Load Temporary Add-on" → `dist/firefox/manifest.json`. Then open the popup and check that every site shows as on.
+
+**Local fixture:** `npm run build`, then serve the repo root (`python3 -m http.server 8765 --bind 127.0.0.1`) and open `/test/fixture/composer.html`. It loads the built content scripts into a page with a textarea composer, a contenteditable composer and a raw `fetch` button.
 
 ## Rule engine (`src/engine/`)
 
@@ -120,14 +131,28 @@ Coverage is small: a few public examples, not thousands of real records. Do not 
 One codebase, built per browser. Keep browser-specific code behind a thin adapter; the detection module must not know which browser it runs in. Differences to handle (verify each against current docs before relying on it):
 
 - **Manifests:** generate one manifest per target at build time. Firefox needs `browser_specific_settings.gecko.id` and a `strict_min_version`.
-- **Background:** Chrome/Edge use `background.service_worker`. Firefox MV3 uses an event page (`background.scripts`), which has DOM access.
+- **Background:** Chrome/Edge use `background.service_worker`. Firefox MV3 uses an event page (`background.scripts`), which has DOM access. (Phase 2 has no background script; it will arrive with metadata reporting in phase 3.)
 - **ML host:** Firefox has no `chrome.offscreen` API. Run inference in the Firefox background page (or a hidden extension page) and in an offscreen document on Chrome/Edge, behind the same messaging interface.
-- **APIs:** use promise-based `browser.*` via a small wrapper (or `webextension-polyfill`; ask before adding the dependency). Don't use Chrome-only APIs without a Firefox fallback.
+- **APIs:** use promise-based `browser.*` via the small wrapper in `src/extension/api.ts`, with no polyfill. Add members only when used. Don't use Chrome-only APIs without a Firefox fallback.
 - **MAIN-world scripts:** check minimum Firefox versions for `content_scripts` `world: "MAIN"` and `scripting.executeScript({world: "MAIN"})`.
 - **Host permissions:** Firefox may treat MV3 `host_permissions` as user-granted/optional. Detect a missing grant and prompt the user from the popup.
 - **WebGPU:** availability in Firefox is limited by platform and version. Always keep a WASM fallback.
 - **Distribution:** Chrome Web Store + Edge Add-ons + addons.mozilla.org (AMO). AMO reviews source, so keep builds reproducible and avoid minified-only code.
 - Firefox for Android is out of scope for now.
+
+## Extension (`src/extension/`)
+
+- `sites.ts`: the single source of truth for supported sites. Hosts feed `host_permissions` and content-script matches; the selectors find the composer and send button. **Selectors are guesses that break when sites change**; the network hook is the safety net.
+- `isolated.ts` (content script, isolated world): intercepts trusted `paste`, Enter `keydown`, send-button `click` and form `submit` in the capture phase, and shows the warning sheet. Re-dispatched events are untrusted, so they pass through.
+- `main-world.ts` (MAIN world, `document_start`): wraps `fetch`, `XMLHttpRequest` and `WebSocket.send`. It inspects writes to the page's own host and holds a request only when it still carries unapproved data. Bodies with nothing to flag go through synchronously. It **fails open** after 1.5 s without an answer from the content script.
+- `bridge.ts`: postMessage protocol between the two worlds. The page can read and forge these messages; that's accepted (we guard against user mistakes, not against the site).
+- **Gemini specifics (verified 2026-12-01):** chat messages go as XHR to `geminiweb-pa.clients6.google.com/v1/processSession` (a different host, listed in `sites.ts` `apiHosts`). The text sits in base64url protobuf inside form fields (`reqN___data__`). The hook decodes base64 fields, scans the bytes, and masks **at the same length** (`[CURP_1]` padded with spaces) so the protobuf length prefixes stay valid. Gemini's own chat bubble still shows what the user typed (drawn locally); only the masked text is sent.
+- `guard.ts`: pure decision logic. `AckSet` remembers values the user chose to send unmasked, so they don't prompt again in this page. `network-guard.ts`: body inspection (JSON, double-encoded JSON, urlencoded) and masking that keeps the body valid.
+- `modal.ts`: the warning sheet, in a closed shadow root, built without `innerHTML` (Trusted Types). Styles go through a constructable sheet (bypasses page CSP), with a `<style>` fallback for Firefox.
+- `popup/`: shows where the guard is active and requests missing host permissions.
+- `manifest.ts`: generates per-browser manifests. Only `host_permissions`; no API permissions, no background script yet. `test/extension.test.ts` enforces this (principle 3).
+- UI design tokens: jade `#0F766E` (dark `#2DD4BF`) for protective actions; red `#B42318` / amber `#B54708` only for the risk glyph; system fonts only (no external assets). The masked-preview pills are the signature element; keep them.
+- **Manual test checklist per site and browser:** paste a fake RFC/CURP/CLABE → the sheet appears. "Enmascarar" inserts placeholders. Enter and the send button both prompt for typed data. "Enviar de todos modos" doesn't prompt twice. Check what the chatbot actually received.
 
 ## MVP phases
 
