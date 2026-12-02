@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guardia de IA</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main>
+    <header>
+      <svg class="mark" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 2.5 4 5.6v6.1c0 4.9 3.4 8.7 8 9.8 4.6-1.1 8-4.9 8-9.8V5.6L12 2.5Z" fill="currentColor" opacity=".14"/>
+        <path d="M12 2.5 4 5.6v6.1c0 4.9 3.4 8.7 8 9.8 4.6-1.1 8-4.9 8-9.8V5.6L12 2.5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="m8.6 12.2 2.3 2.3 4.5-4.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <h1 data-i18n="extName">Guardia de IA</h1>
+    </header>
+    <p class="label" data-i18n="popupSitesLabel"></p>
+    <ul id="sites" class="sites"></ul>
+    <div id="missing" class="missing" hidden>
+      <p data-i18n="popupMissing"></p>
+      <button id="grant" type="button" data-i18n="popupGrant"></button>
+    </div>
+    <p class="footer" data-i18n="popupFooter"></p>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>

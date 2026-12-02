@@ -1,0 +1,132 @@
+// Unit tests for the extension's pure logic. Synthetic data only.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { analyze, AckSet, valueKey, findingKeys, maskedExcerpt } from "../src/extension/guard.ts";
+import { inspect, scanText, isInspectable } from "../src/extension/network-guard.ts";
+import { buildManifest } from "../src/extension/manifest.ts";
+import { SITES, siteFor, matchPatterns, GENERIC_SITE } from "../src/extension/sites.ts";
+import { maskText, detect } from "../src/engine/index.ts";
+
+const RFC = "GODE561231GR8";
+const CLABE = "002010077777777771";
+
+test("valueKey normalizes separators and case", () => {
+  assert.equal(valueKey("002-010-07777777777-1"), CLABE);
+  assert.equal(valueKey("gode561231gr8"), RFC);
+});
+
+test("acknowledged values stop prompting", () => {
+  const text = `Mi RFC es ${RFC} y mi CLABE ${CLABE}`;
+  const first = analyze(text);
+  assert.equal(first.risk.level, "high");
+  const ack = new AckSet();
+  ack.add(findingKeys(text, first.findings));
+  assert.equal(analyze(text, ack).risk.level, "none");
+  assert.equal(analyze(`otra vez: ${RFC}`, ack).findings.length, 0);
+});
+
+test("analyze counts by type", () => {
+  assert.deepEqual(analyze(`RFC ${RFC}, RFC IMS421231I45, CLABE ${CLABE}`).counts, { RFC: 2, CLABE: 1 });
+});
+
+test("maskedExcerpt shows placeholders and trims long text", () => {
+  const short = `Mi RFC es ${RFC}`;
+  assert.equal(maskedExcerpt(short, detect(short)), "Mi RFC es [RFC_1]");
+  const long = "texto de relleno ".repeat(40) + `RFC ${RFC} ` + "más relleno ".repeat(40);
+  const ex = maskedExcerpt(long, detect(long), 120);
+  assert.ok(ex.includes("[RFC_1]"));
+  assert.ok(ex.startsWith("…") && ex.endsWith("…"));
+  assert.ok(ex.length <= 122);
+});
+
+test("maskText accepts a custom placeholder format", () => {
+  const text = `RFC ${RFC}`;
+  assert.equal(maskText(text, detect(text), (type, n) => `<${type.toLowerCase()}${n}>`), "RFC <rfc1>");
+});
+
+test("scanText keeps positions while unglueing JSON escapes", () => {
+  const raw = String.raw`{"text":"Mi RFC:\n${RFC}"}`;
+  assert.equal(scanText(raw).length, raw.length);
+  assert.equal(detect(raw).length, 0, "without scanText the escape hides the RFC");
+  assert.equal(detect(scanText(raw)).length, 1);
+});
+
+test("network: JSON body is flagged and masked as valid JSON", () => {
+  const raw = JSON.stringify({ action: "next", messages: [{ content: { parts: [`Mi RFC:\n${RFC}\nCLABE ${CLABE}`] } }] });
+  const insp = inspect(raw, "application/json", new AckSet());
+  assert.ok(insp);
+  assert.equal(insp.risk.level, "high");
+  assert.deepEqual(insp.keys.sort(), [CLABE, RFC]);
+  const masked = JSON.parse(String(insp.mask()));
+  assert.equal(masked.messages[0].content.parts[0], "Mi RFC:\n[RFC_1]\nCLABE [CLABE_1]");
+});
+
+test("network: double-encoded urlencoded body (Gemini-like) is flagged and masked", () => {
+  const inner = JSON.stringify([[`hola\n${RFC} es mi rfc`, 0, null]]);
+  const body = new URLSearchParams({ "f.req": JSON.stringify([null, inner]), at: "token123" }).toString();
+  const insp = inspect(body, "application/x-www-form-urlencoded;charset=UTF-8", new AckSet());
+  assert.ok(insp);
+  const out = new URLSearchParams(String(insp.mask()));
+  assert.equal(out.get("at"), "token123");
+  const decoded = JSON.parse(JSON.parse(out.get("f.req")!)[1]);
+  assert.equal(decoded[0][0], "hola\n[RFC_1] es mi rfc");
+});
+
+test("network: clean or acknowledged bodies pass untouched", () => {
+  const ack = new AckSet();
+  assert.equal(inspect(JSON.stringify({ text: "hola, ¿cómo estás?" }), "application/json", ack), null);
+  const raw = JSON.stringify({ text: `RFC ${RFC}` });
+  ack.add([RFC]);
+  assert.equal(inspect(raw, "application/json", ack), null);
+  assert.equal(inspect(new Blob(["x"]), null, ack), null, "binary bodies are not inspected");
+});
+
+test("network: only writes to the page's own host are inspected", () => {
+  const u = (s: string) => new URL(s);
+  assert.equal(isInspectable("POST", u("https://chatgpt.com/backend-api/conversation"), "chatgpt.com"), true);
+  assert.equal(isInspectable("post", u("https://api.claude.ai/x"), "claude.ai"), true);
+  assert.equal(isInspectable("GET", u("https://chatgpt.com/x"), "chatgpt.com"), false);
+  assert.equal(isInspectable("POST", u("https://telemetry.example.com/x"), "chatgpt.com"), false);
+  assert.equal(isInspectable("POST", u("https://evilchatgpt.com/x"), "chatgpt.com"), false);
+});
+
+test("sites: lookup and fallback", () => {
+  assert.equal(siteFor("claude.ai").id, "claude");
+  assert.equal(siteFor("chat.openai.com").id, "chatgpt");
+  assert.equal(siteFor("localhost"), GENERIC_SITE);
+  assert.deepEqual(SITES.map((s) => s.id), ["chatgpt", "claude", "gemini", "copilot"]);
+});
+
+for (const target of ["chrome", "firefox"] as const) {
+  test(`manifest (${target}): minimal permissions only (principle 3)`, () => {
+    const m = buildManifest(target, "1.2.3");
+    const json = JSON.stringify(m);
+    assert.equal(m["manifest_version"], 3);
+    assert.equal(m["version"], "1.2.3");
+    assert.deepEqual(m["host_permissions"], matchPatterns());
+    assert.equal("permissions" in m, false, "no API permissions requested");
+    assert.equal("optional_permissions" in m, false);
+    assert.equal("background" in m, false, "no background script in phase 2");
+    assert.ok(!json.includes("<all_urls>") && !json.includes("*://*/*"));
+    for (const p of matchPatterns()) assert.match(p, /^https:\/\/[a-z.]+\/\*$/);
+    const scripts = m["content_scripts"] as { js: string[]; world?: string; matches: string[] }[];
+    assert.deepEqual(scripts.map((s) => s.js[0]), ["main-world.js", "content.js"]);
+    assert.equal(scripts[0]!.world, "MAIN");
+    assert.ok(scripts.every((s) => JSON.stringify(s.matches) === JSON.stringify(matchPatterns())));
+  });
+}
+
+test("manifest: browser-specific keys", () => {
+  const ff = buildManifest("firefox", "0.1.0") as { browser_specific_settings: { gecko: { id: string; strict_min_version: string } } };
+  assert.match(ff.browser_specific_settings.gecko.id, /^\{[0-9a-f-]{36}\}$/);
+  assert.equal(ff.browser_specific_settings.gecko.strict_min_version, "128.0");
+  const chrome = buildManifest("chrome", "0.1.0");
+  assert.equal("browser_specific_settings" in chrome, false);
+  assert.equal(chrome["minimum_chrome_version"], "111");
+});
+
+test("locales: es and en define the same keys", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const load = async (l: string) => Object.keys(JSON.parse(await readFile(new URL(`../src/extension/_locales/${l}/messages.json`, import.meta.url), "utf8"))).sort();
+  assert.deepEqual(await load("es"), await load("en"));
+});

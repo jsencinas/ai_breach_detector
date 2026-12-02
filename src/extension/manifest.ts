@@ -1,0 +1,39 @@
+// Generates manifest.json per browser. Permissions are derived from SITES only:
+// principle 3 (minimal permissions). test/manifest.test.ts enforces it.
+import { matchPatterns } from "./sites.ts";
+
+export type Target = "chrome" | "firefox";
+
+/** Stable add-on id for Firefox (AMO). Do not change once published. */
+export const GECKO_ID = "{12ce8cc1-7f78-46ce-a697-ed53e2b6e344}";
+
+export function buildManifest(target: Target, version: string): Record<string, unknown> {
+  const matches = matchPatterns();
+  const manifest: Record<string, unknown> = {
+    manifest_version: 3,
+    name: "__MSG_extName__",
+    description: "__MSG_extDescription__",
+    version,
+    default_locale: "es",
+    host_permissions: matches,
+    action: { default_popup: "popup.html", default_title: "__MSG_extName__" },
+    content_scripts: [
+      // Network hook: must run in the page's own world, before the page grabs fetch.
+      { matches, js: ["main-world.js"], run_at: "document_start", world: "MAIN" },
+      // DOM layer + warning modal: isolated world, has the i18n API.
+      { matches, js: ["content.js"], run_at: "document_start" },
+    ],
+  };
+  if (target === "chrome") {
+    manifest["minimum_chrome_version"] = "111"; // content_scripts world: MAIN
+  } else {
+    manifest["browser_specific_settings"] = {
+      gecko: {
+        id: GECKO_ID,
+        strict_min_version: "128.0", // content_scripts world: MAIN
+        data_collection_permissions: { required: ["none"] },
+      },
+    };
+  }
+  return manifest;
+}

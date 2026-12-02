@@ -9,11 +9,13 @@
     "node": ">=22.18"
   },
   "scripts": {
+    "build": "node scripts/build.ts",
     "test": "node --test \"test/**/*.test.ts\"",
-    "typecheck": "tsc --noEmit",
-    "check": "npm run typecheck && npm test"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.extension.json",
+    "check": "npm run typecheck && npm test && npm run build"
   },
   "devDependencies": {
+    "esbuild": "0.28.2",
     "typescript": "7.0.2"
   }
 }
