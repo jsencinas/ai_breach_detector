@@ -1,0 +1,121 @@
+// Layers 1 (deterministic validators) and 2 (context scoring) of the detection strategy.
+import { validateClabe } from "./clabe.ts";
+import { validateCurp } from "./curp.ts";
+import { validateRfc } from "./rfc.ts";
+import { hasKeyword } from "./context.ts";
+import type { DataType, Finding } from "./types.ts";
+
+export interface DetectOptions {
+  /** Findings below this confidence are dropped. Default 0.3. */
+  readonly minConfidence?: number;
+  /** Characters on each side of a match searched for local context keywords. Default 50. */
+  readonly contextWindow?: number;
+}
+
+// Token boundaries: a match must not be glued to other letters or digits.
+const B = "(?<![\\p{L}\\p{N}])";
+const E = "(?![\\p{L}\\p{N}])";
+
+const PATTERNS: Readonly<Record<DataType, RegExp>> = {
+  // 18 contiguous digits, or 3-3-11-1 groups with one consistent separator.
+  CLABE: new RegExp(`${B}\\d{3}([ -]?)\\d{3}\\1\\d{11}\\1\\d${E}`, "gu"),
+  CURP: new RegExp(`${B}[A-ZÑ]{4}\\d{6}[A-Z]{6}[A-Z\\d]\\d${E}`, "giu"),
+  RFC: new RegExp(`${B}[A-ZÑ&]{3,4}\\d{6}[A-Z\\d]{3}${E}`, "giu"),
+};
+
+interface Candidate {
+  readonly type: DataType;
+  readonly start: number;
+  readonly end: number;
+  readonly base: number;
+  readonly checksumValid: boolean;
+  readonly signals: string[];
+}
+
+/** Base score from the validator alone, or null if the match is not this type at all. */
+function score(type: DataType, value: string): Omit<Candidate, "type" | "start" | "end"> | null {
+  switch (type) {
+    case "CLABE": {
+      const r = validateClabe(value);
+      // ~10% of random 18-digit strings pass the checksum, so a failed one is discarded.
+      if (!r.checksumValid) return null;
+      return r.bankKnown
+        ? { base: 0.55, checksumValid: true, signals: ["checksum", "bank-known"] }
+        : { base: 0.2, checksumValid: true, signals: ["checksum", "bank-unknown"] };
+    }
+    case "CURP": {
+      const r = validateCurp(value);
+      if (!r.formatValid) return null;
+      // A failed checksum lowers confidence but does not discard (spec).
+      return r.checksumValid
+        ? { base: 0.8, checksumValid: true, signals: ["checksum"] }
+        : { base: 0.5, checksumValid: false, signals: ["checksum-failed"] };
+    }
+    case "RFC": {
+      const r = validateRfc(value);
+      if (!r.formatValid) return null;
+      if (r.generic) return { base: 0.1, checksumValid: true, signals: ["generic"] };
+      return r.checksumValid
+        ? { base: 0.7, checksumValid: true, signals: ["checksum", r.kind ?? "person"] }
+        : { base: 0.4, checksumValid: false, signals: ["checksum-failed", r.kind ?? "person"] };
+    }
+  }
+}
+
+const CONTEXT_BOOST: Readonly<Record<DataType, { local: number; document: number; none: number }>> = {
+  CLABE: { local: 0.3, document: 0.1, none: -0.1 }, // a bare number with no context lowers it
+  CURP: { local: 0.15, document: 0.05, none: 0 },
+  RFC: { local: 0.2, document: 0.1, none: 0 },
+};
+
+const clamp = (n: number): number => Math.round(Math.min(0.99, Math.max(0, n)) * 100) / 100;
+
+/** Find RFC, CURP and CLABE in `text`. Returns findings sorted by position. */
+export function detect(text: string, options: DetectOptions = {}): Finding[] {
+  const minConfidence = options.minConfidence ?? 0.3;
+  const window = options.contextWindow ?? 50;
+  const candidates: Candidate[] = [];
+
+  for (const type of Object.keys(PATTERNS) as DataType[]) {
+    for (const m of text.matchAll(PATTERNS[type])) {
+      const s = score(type, m[0]);
+      if (s) candidates.push({ type, start: m.index, end: m.index + m[0].length, ...s });
+    }
+  }
+
+  const docContext = new Map<DataType, boolean>();
+  const findings: Finding[] = [];
+  for (const c of candidates) {
+    const before = text.slice(Math.max(0, c.start - window), c.start);
+    const after = text.slice(c.end, c.end + window);
+    const boost = CONTEXT_BOOST[c.type];
+    let confidence = c.base;
+    const signals = [...c.signals];
+    if (hasKeyword(c.type, before) || hasKeyword(c.type, after)) {
+      confidence += boost.local;
+      signals.push("context-local");
+    } else {
+      if (!docContext.has(c.type)) docContext.set(c.type, hasKeyword(c.type, text));
+      if (docContext.get(c.type)) {
+        confidence += boost.document;
+        signals.push("context-document");
+      } else {
+        confidence += boost.none;
+        signals.push("no-context");
+      }
+    }
+    if (signals.includes("generic")) confidence = Math.min(confidence, 0.2); // public code, not personal data
+    findings.push({ type: c.type, start: c.start, end: c.end, confidence: clamp(confidence), checksumValid: c.checksumValid, signals });
+  }
+
+  return resolveOverlaps(findings.filter((f) => f.confidence >= minConfidence));
+}
+
+/** Keep the highest-confidence finding where matches overlap. */
+function resolveOverlaps(findings: Finding[]): Finding[] {
+  const kept: Finding[] = [];
+  for (const f of [...findings].sort((a, b) => b.confidence - a.confidence)) {
+    if (!kept.some((k) => f.start < k.end && k.start < f.end)) kept.push(f);
+  }
+  return kept.sort((a, b) => a.start - b.start);
+}
