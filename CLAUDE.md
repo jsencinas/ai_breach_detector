@@ -9,7 +9,7 @@ This is a class project to build a startup. The deliverable is a product as comp
 - **Phase 1 rule engine: done** in `src/engine/` (TypeScript, strict, no runtime dependencies). It has CLABE/CURP/RFC validators, the official Banxico bank-code list, ES/EN context scoring, risk assessment and placeholder masking. Tests are in `test/`.
 - **Phase 2 extension: built** (`src/extension/`). Paste and send interception with the warning sheet, a MAIN-world network hook (fetch, XHR, WebSocket), and a popup. Builds for Chrome/Edge and Firefox.
   - **Verified on live Gemini (2026-12-01, Chromium, unpacked extension, signed out):** Enter + Cancel blocks; send button + Mask sends only placeholders; the network hook alone (DOM layer bypassed) catches the message and masks it inside Gemini's binary body, and Gemini accepts it.
-  - Not yet verified: paste on live sites (the headless clipboard was unavailable; paste works on the fixture), ChatGPT, Claude, Copilot, and Firefox.
+  - Not yet verified: paste on live sites (the headless clipboard was unavailable; paste works on the fixture), ChatGPT, Claude, Copilot (now at `copilot.com`, sign-in required; added 2026-12-01, selectors unverified), and Firefox.
 - Not yet in the repo: the Python prototype `validators.py`. It isn't needed: the TypeScript tests now cover every vector below.
 - Not started: the admin dashboard and the ML model.
 

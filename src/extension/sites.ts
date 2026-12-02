@@ -43,7 +43,9 @@ export const SITES: readonly Site[] = [
   {
     id: "copilot",
     name: "Copilot",
-    hosts: ["copilot.microsoft.com"],
+    // 2026-12-01: copilot.microsoft.com redirects to copilot.com and requires sign-in.
+    // Selectors below are unverified on copilot.com.
+    hosts: ["copilot.com", "copilot.microsoft.com"],
     composer: ["textarea#userInput"],
     send: ['button[data-testid="submit-button"]', 'button[aria-label="Submit message"]', 'button[aria-label="Enviar mensaje"]'],
   },
