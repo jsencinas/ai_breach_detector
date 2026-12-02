@@ -194,14 +194,14 @@ One codebase, built per browser. Keep browser-specific code behind a thin adapte
 - **Keep GitHub in sync:** after each finished, tested unit of work, commit, push the branch, and open or update its PR. Don't leave finished work only on the local machine.
 - **Branches:** never commit straight to `main`. Use short-lived branches named `<type>/<short-kebab-description>` (e.g. `feat/clabe-validator`, `docs/github-workflow`), created from an up-to-date `main` (`git pull` first).
 - **Commits:** [Conventional Commits](https://www.conventionalcommits.org/), in English, imperative mood: `type(scope): summary`. Types: `feat`, `fix`, `test`, `docs`, `refactor`, `chore`, `ci`, `build`. Scopes follow the architecture: `engine`, `extension`, `content`, `worker`, `ui`, `i18n`, `dashboard`, `model`, `eval`, `firefox`. Keep commits small and focused, and run the relevant tests before committing.
-- **Pull requests:** one PR per change, into `main`. Write the title in Conventional Commit style. The body covers what changed, why, and how it was tested (the test command and its result; which browsers it was checked in). The user reviews and merges. Claude never merges, never force-pushes, and never rewrites published history.
+- **Pull requests:** one PR per change, into `main`. Write the title in Conventional Commit style. The body covers what changed, why, and how it was tested (the test command and its result; which browsers it was checked in). Claude manages PRs end to end, including merging (authorized by the user 2026-12-02): merge into `main` only after `npm run check` passes on the branch, with a merge commit (not squash, so stacked PRs stay clean), and merge stacked PRs in order, retargeting each child to `main` before merging it. Claude never force-pushes and never rewrites published history.
 - **No GitHub Issues for now.** Track work in PR descriptions and the "MVP phases" section.
 - **Never commit** secrets, `.env` files, model weights or other large binaries, build output, or real personal data. Add a `.gitignore` before the first build artifacts appear.
 - **Keep this file current:** when a command, status or convention changes, update CLAUDE.md in the same PR.
 
 ## Working in this repo (for Claude)
 
-- Follow *Git and GitHub workflow* above. The user has authorized Claude to commit, push and open or update PRs without asking each time, but **not** to merge.
+- Follow *Git and GitHub workflow* above. The user has authorized Claude to commit, push, open, update and merge PRs without asking each time (merge rules above).
 - Ask before adding dependencies, extension permissions, or anything that sends data out of the browser.
 - If something conflicts with the non-negotiable principles, stop and say so instead of resolving it silently.
 - Do not invent build or test commands: verify they exist before documenting or running them.
