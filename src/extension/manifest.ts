@@ -1,5 +1,6 @@
-// Generates manifest.json per browser. Permissions are derived from SITES only:
-// principle 3 (minimal permissions). test/manifest.test.ts enforces it.
+// Generates manifest.json per browser. Host permissions are derived from SITES;
+// the only API permission is "storage". Principle 3 (minimal permissions);
+// test/extension.test.ts enforces it.
 import { matchPatterns } from "./sites.ts";
 
 export type Target = "chrome" | "firefox";
@@ -15,6 +16,8 @@ export function buildManifest(target: Target, version: string): Record<string, u
     description: "__MSG_extDescription__",
     version,
     default_locale: "es",
+    // storage: events and settings, kept in this browser only (phase 3).
+    permissions: ["storage"],
     host_permissions: matches,
     action: { default_popup: "popup.html", default_title: "__MSG_extName__" },
     content_scripts: [

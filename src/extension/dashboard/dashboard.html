@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guardia de IA</title>
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 2.5 4 5.6v6.1c0 4.9 3.4 8.7 8 9.8 4.6-1.1 8-4.9 8-9.8V5.6L12 2.5Z" fill="currentColor" opacity=".14"/>
+        <path d="M12 2.5 4 5.6v6.1c0 4.9 3.4 8.7 8 9.8 4.6-1.1 8-4.9 8-9.8V5.6L12 2.5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="m8.6 12.2 2.3 2.3 4.5-4.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span data-i18n="extName"></span>
+    </div>
+    <fieldset class="mode">
+      <legend data-i18n="modeLabel"></legend>
+      <label><input type="radio" name="mode" value="warn"><span data-i18n="modeWarn"></span></label>
+      <label><input type="radio" name="mode" value="monitor"><span data-i18n="modeMonitor"></span></label>
+    </fieldset>
+  </header>
+  <p id="mode-hint" class="mode-hint"></p>
+
+  <main>
+    <section class="report" aria-labelledby="report-title">
+      <div class="report-head">
+        <div>
+          <h1 id="report-title" data-i18n="dashWeekly"></h1>
+          <p id="range" class="range"></p>
+        </div>
+        <div class="actions">
+          <button id="export" type="button" class="secondary" data-i18n="dashExport"></button>
+          <button id="print" type="button" class="secondary" data-i18n="dashPrint"></button>
+        </div>
+      </div>
+
+      <div id="tiles" class="tiles"></div>
+      <p id="empty" class="empty" hidden data-i18n="dashEmpty"></p>
+
+      <div class="charts">
+        <figure class="chart daily">
+          <figcaption data-i18n="dashDaily"></figcaption>
+          <div id="daily" class="bars" role="list"></div>
+        </figure>
+        <figure class="chart">
+          <figcaption data-i18n="dashByType"></figcaption>
+          <div id="by-type" class="hbars" role="list"></div>
+        </figure>
+        <figure class="chart">
+          <figcaption data-i18n="dashBySite"></figcaption>
+          <div id="by-site" class="hbars" role="list"></div>
+        </figure>
+        <figure class="chart">
+          <figcaption data-i18n="dashByAction"></figcaption>
+          <div id="by-action" class="hbars" role="list"></div>
+        </figure>
+      </div>
+    </section>
+
+    <section class="recent" aria-labelledby="recent-title">
+      <h2 id="recent-title" data-i18n="dashRecent"></h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th scope="col" data-i18n="colTime"></th>
+            <th scope="col" data-i18n="colSite"></th>
+            <th scope="col" data-i18n="colWhere"></th>
+            <th scope="col" data-i18n="colTypes"></th>
+            <th scope="col" data-i18n="colAction"></th>
+          </tr></thead>
+          <tbody id="events"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p data-i18n="dashPrivacy"></p>
+    <button id="clear" type="button" class="danger" data-i18n="dashClear"></button>
+  </footer>
+  <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+  <script src="dashboard.js"></script>
+</body>
+</html>

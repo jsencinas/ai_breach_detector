@@ -14,7 +14,8 @@ This is a class project to build a startup. The deliverable is a product as comp
   - Like Gemini, ChatGPT draws the user's bubble locally, so it shows the original text even when only the masked text was sent.
   - Not yet verified: paste on live sites (the headless clipboard was unavailable; paste works on the fixture), Claude, Copilot (now at `copilot.com`, sign-in required; added 2026-12-01, selectors unverified), and Firefox.
 - Not yet in the repo: the Python prototype `validators.py`. It isn't needed: the TypeScript tests now cover every vector below.
-- Not started: the admin dashboard and the ML model.
+- **Phase 3 dashboard: built** (local, monitor mode). `src/extension/dashboard/` is an extension page with a weekly report (tiles, daily bars, by type/site/action), recent events, CSV export and print. Events are metadata only, stored in `chrome.storage.local` (one key per event, 90-day / 5000-event retention). Verified on live Gemini (2026-12-01): warn mode records the action; monitor mode shows a short notice, sends unchanged, and records "monitored"; storage held no values.
+- Not started: a multi-user server dashboard (events stay on the device for now) and the ML model.
 
 ## Commands
 
@@ -150,7 +151,10 @@ One codebase, built per browser. Keep browser-specific code behind a thin adapte
 - `guard.ts`: pure decision logic. `AckSet` remembers values the user chose to send unmasked, so they don't prompt again in this page. `network-guard.ts`: body inspection (JSON, double-encoded JSON, urlencoded) and masking that keeps the body valid.
 - `modal.ts`: the warning sheet, in a closed shadow root, built without `innerHTML` (Trusted Types). Styles go through a constructable sheet (bypasses page CSP), with a `<style>` fallback for Firefox.
 - `popup/`: shows where the guard is active and requests missing host permissions.
-- `manifest.ts`: generates per-browser manifests. Only `host_permissions`; no API permissions, no background script yet. `test/extension.test.ts` enforces this (principle 3).
+- `manifest.ts`: generates per-browser manifests. `host_permissions` plus the single API permission `storage` (approved 2026-12-01 for events and settings); no background script yet. `test/extension.test.ts` enforces this (principle 3).
+- `events.ts`: pure event model (`makeEvent` copies only known metadata fields), weekly report, CSV, retention. `store.ts`: `chrome.storage.local` access (settings + events). Tested in `test/events.test.ts`.
+- **Modes:** `warn` (default: the sheet) and `monitor` (no blocking; a short non-blocking notice from `notice.ts`; the event is recorded as `monitored`). Switched in the dashboard; the popup shows the current mode and links to the dashboard.
+- `dashboard/`: local report page. Chart bars use `#0D9488` (light) / `#10A596` (dark), validated with the dataviz palette checker; buttons keep the jade tokens.
 - UI design tokens: jade `#0F766E` (dark `#2DD4BF`) for protective actions; red `#B42318` / amber `#B54708` only for the risk glyph; system fonts only (no external assets). The masked-preview pills are the signature element; keep them.
 - **Manual test checklist per site and browser:** paste a fake RFC/CURP/CLABE → the sheet appears. "Enmascarar" inserts placeholders. Enter and the send button both prompt for typed data. "Enviar de todos modos" doesn't prompt twice. Check what the chatbot actually received.
 

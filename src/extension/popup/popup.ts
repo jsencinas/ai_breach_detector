@@ -4,6 +4,7 @@
 import { ext } from "../api.ts";
 import { t, uiLanguage, type MessageKey } from "../i18n.ts";
 import { SITES } from "../sites.ts";
+import { getSettings } from "../store.ts";
 
 const patternsFor = (hosts: readonly string[]): string[] => hosts.map((h) => `https://${h}/*`);
 
@@ -34,6 +35,8 @@ async function render(): Promise<void> {
     list.append(li);
   }
   document.getElementById("missing")!.hidden = !missing;
+  const { mode } = await getSettings();
+  document.getElementById("mode")!.textContent = t("popupMode", t(mode === "monitor" ? "modeMonitor" : "modeWarn"));
 }
 
 document.getElementById("grant")!.addEventListener("click", () => {

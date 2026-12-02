@@ -1,23 +1,203 @@
 {
-  "extName": { "message": "Guardia de IA" },
-  "extDescription": { "message": "Detecta RFC, CURP y CLABE antes de que los envíes a un chatbot de IA. Todo se revisa en tu navegador." },
-  "modalTitleHigh": { "message": "Tu mensaje incluye datos personales" },
-  "modalTitleMedium": { "message": "Tu mensaje podría incluir datos personales" },
-  "modalPreviewLabel": { "message": "Así quedaría al enmascararlo" },
-  "modalNetworkNote": { "message": "Lo detectamos justo cuando se iba a enviar." },
-  "modalLocalNote": { "message": "Revisado en tu navegador. Nada ha salido de tu equipo." },
-  "actionMaskSend": { "message": "Enmascarar y enviar" },
-  "actionMaskPaste": { "message": "Enmascarar y pegar" },
-  "actionCancel": { "message": "Cancelar" },
-  "actionSendAnyway": { "message": "Enviar de todos modos" },
-  "actionPasteAnyway": { "message": "Pegar de todos modos" },
-  "typeHintRFC": { "message": "Registro Federal de Contribuyentes" },
-  "typeHintCURP": { "message": "Clave Única de Registro de Población" },
-  "typeHintCLABE": { "message": "Cuenta bancaria CLABE" },
-  "popupSitesLabel": { "message": "Revisa lo que pegas y envías en:" },
-  "popupSiteOn": { "message": "Activo" },
-  "popupSiteOff": { "message": "Sin acceso" },
-  "popupMissing": { "message": "Sin acceso a estos sitios, Guardia de IA no puede revisar tus mensajes." },
-  "popupGrant": { "message": "Dar acceso a los sitios" },
-  "popupFooter": { "message": "Guardia de IA revisa todo en tu navegador y no envía tus textos a ningún servidor." }
+  "extName": {
+    "message": "Guardia de IA"
+  },
+  "extDescription": {
+    "message": "Detecta RFC, CURP y CLABE antes de que los envíes a un chatbot de IA. Todo se revisa en tu navegador."
+  },
+  "modalTitleHigh": {
+    "message": "Tu mensaje incluye datos personales"
+  },
+  "modalTitleMedium": {
+    "message": "Tu mensaje podría incluir datos personales"
+  },
+  "modalPreviewLabel": {
+    "message": "Así quedaría al enmascararlo"
+  },
+  "modalNetworkNote": {
+    "message": "Lo detectamos justo cuando se iba a enviar."
+  },
+  "modalLocalNote": {
+    "message": "Revisado en tu navegador. Nada ha salido de tu equipo."
+  },
+  "actionMaskSend": {
+    "message": "Enmascarar y enviar"
+  },
+  "actionMaskPaste": {
+    "message": "Enmascarar y pegar"
+  },
+  "actionCancel": {
+    "message": "Cancelar"
+  },
+  "actionSendAnyway": {
+    "message": "Enviar de todos modos"
+  },
+  "actionPasteAnyway": {
+    "message": "Pegar de todos modos"
+  },
+  "typeHintRFC": {
+    "message": "Registro Federal de Contribuyentes"
+  },
+  "typeHintCURP": {
+    "message": "Clave Única de Registro de Población"
+  },
+  "typeHintCLABE": {
+    "message": "Cuenta bancaria CLABE"
+  },
+  "popupSitesLabel": {
+    "message": "Revisa lo que pegas y envías en:"
+  },
+  "popupSiteOn": {
+    "message": "Activo"
+  },
+  "popupSiteOff": {
+    "message": "Sin acceso"
+  },
+  "popupMissing": {
+    "message": "Sin acceso a estos sitios, Guardia de IA no puede revisar tus mensajes."
+  },
+  "popupGrant": {
+    "message": "Dar acceso a los sitios"
+  },
+  "popupFooter": {
+    "message": "Guardia de IA revisa todo en tu navegador y no envía tus textos a ningún servidor."
+  },
+  "noticeMonitor": {
+    "message": "Detectamos $COUNTS$. Modo monitor: no se bloqueó nada.",
+    "placeholders": {
+      "counts": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupDashboard": {
+    "message": "Abrir panel"
+  },
+  "popupMode": {
+    "message": "Modo: $MODE$",
+    "placeholders": {
+      "mode": {
+        "content": "$1"
+      }
+    }
+  },
+  "modeLabel": {
+    "message": "Modo"
+  },
+  "modeWarn": {
+    "message": "Advertir"
+  },
+  "modeMonitor": {
+    "message": "Monitor"
+  },
+  "modeWarnHint": {
+    "message": "Muestra el aviso y te deja enmascarar, cancelar o enviar."
+  },
+  "modeMonitorHint": {
+    "message": "Solo cuenta y muestra una nota breve. Nunca bloquea."
+  },
+  "dashTitle": {
+    "message": "Panel"
+  },
+  "dashWeekly": {
+    "message": "Informe semanal"
+  },
+  "dashExport": {
+    "message": "Exportar CSV"
+  },
+  "dashPrint": {
+    "message": "Imprimir informe"
+  },
+  "dashTileDetections": {
+    "message": "Datos detectados"
+  },
+  "dashTileMessages": {
+    "message": "Mensajes con datos"
+  },
+  "dashTileMasked": {
+    "message": "Enmascarados"
+  },
+  "dashTileSent": {
+    "message": "Enviados sin cambios"
+  },
+  "dashVsPrev": {
+    "message": "$DELTA$ frente a la semana anterior",
+    "placeholders": {
+      "delta": {
+        "content": "$1"
+      }
+    }
+  },
+  "dashSame": {
+    "message": "Igual que la semana anterior"
+  },
+  "dashDaily": {
+    "message": "Datos detectados por día"
+  },
+  "dashByType": {
+    "message": "Por tipo de dato"
+  },
+  "dashBySite": {
+    "message": "Por sitio"
+  },
+  "dashByAction": {
+    "message": "Qué se hizo"
+  },
+  "dashRecent": {
+    "message": "Eventos recientes"
+  },
+  "colTime": {
+    "message": "Fecha"
+  },
+  "colSite": {
+    "message": "Sitio"
+  },
+  "colWhere": {
+    "message": "Momento"
+  },
+  "colTypes": {
+    "message": "Datos"
+  },
+  "colAction": {
+    "message": "Acción"
+  },
+  "layerPaste": {
+    "message": "Al pegar"
+  },
+  "layerSend": {
+    "message": "Al enviar"
+  },
+  "layerNetwork": {
+    "message": "Red (respaldo)"
+  },
+  "actionMasked": {
+    "message": "Enmascarado"
+  },
+  "actionCancelled": {
+    "message": "Cancelado"
+  },
+  "actionSent": {
+    "message": "Enviado sin cambios"
+  },
+  "actionMonitored": {
+    "message": "Solo registrado"
+  },
+  "siteOther": {
+    "message": "Otro sitio"
+  },
+  "dashEmpty": {
+    "message": "Aún no hay detecciones esta semana. Pega un dato de prueba en un chatbot y aparecerá aquí."
+  },
+  "dashNoEvents": {
+    "message": "Sin eventos todavía."
+  },
+  "dashPrivacy": {
+    "message": "Aquí solo se guardan metadatos: tipo de dato, cantidad, sitio, fecha y acción. Nunca el texto ni los valores. Todo se queda en este navegador y se borra a los 90 días."
+  },
+  "dashClear": {
+    "message": "Borrar datos"
+  },
+  "dashClearConfirm": {
+    "message": "¿Borrar todos los eventos guardados? No se puede deshacer."
+  }
 }

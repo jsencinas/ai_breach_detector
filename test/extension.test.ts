@@ -106,7 +106,7 @@ for (const target of ["chrome", "firefox"] as const) {
     assert.equal(m["manifest_version"], 3);
     assert.equal(m["version"], "1.2.3");
     assert.deepEqual(m["host_permissions"], matchPatterns());
-    assert.equal("permissions" in m, false, "no API permissions requested");
+    assert.deepEqual(m["permissions"], ["storage"], "storage is the only API permission");
     assert.equal("optional_permissions" in m, false);
     assert.equal("background" in m, false, "no background script in phase 2");
     assert.ok(!json.includes("<all_urls>") && !json.includes("*://*/*"));
