@@ -1,0 +1,157 @@
+# AI Guard (Guardia de IA)
+
+A browser extension (Chrome, Edge and Firefox; Manifest V3) that detects **RFC, CURP and CLABE** (Mexican tax ID, population ID and bank account number), plus other personal data, in text a user pastes or sends to AI chatbots (ChatGPT, Claude, Gemini, Copilot). Before the text is sent, it warns, masks or blocks. Detection must work in **English, Spanish and mixed-language text**.
+
+This is a class project to build a startup. The deliverable is a product as complete as possible plus a **live demo**. The target market (Mexican SMBs: accounting firms, payroll/HR, clinics, real estate, notaries) is an **unvalidated hypothesis**, not a fact.
+
+## Current status
+
+- Not yet in the repo: the Python prototype of the CLABE/CURP/RFC validators (`validators.py`). The test vectors below were checked against an earlier local prototype; re-verify them when the validators are rebuilt.
+- Not started: TypeScript port of the engine, the extension, the admin dashboard, and the ML model.
+- There is no `package.json` and no web build/test commands yet. Document them here once they exist.
+
+## Non-negotiable principles
+
+1. **Local processing.** User text never leaves the browser. Both the rule engine and the ML model run on-device.
+2. **Metadata only to the dashboard.** Allowed: data type, count, site, time, action taken. Never the original text or detected values (not even partial ones).
+3. **Minimal permissions.** `host_permissions` only for chatbot domains. No `<all_urls>` without a written reason in this file. Trust is part of the product: this extension reads what people type.
+4. **Synthetic or public data only.** No real personal data in tests, training sets, screenshots, examples, logs or commits. This includes model training data.
+5. **No legal-compliance claims.** Never state in the UI, README or pitch that the product "complies with" a law (e.g. the Mexican LFPDPPP). That needs a lawyer.
+
+## Detection strategy (layered)
+
+1. **Deterministic validators** for structured IDs (RFC, CURP, CLABE, later cards, NSS). They are the source of truth: cheap, explainable, near-zero latency, and a checksum beats a model on these formats.
+2. **Context scoring.** Keywords near a match raise confidence, in both languages (`CLABE`, `account`, `cuenta`, `transfer`, `transferencia`, `RFC`, `CURP`, `tax ID`...). A bare number with no context lowers it. Several data types together (name + RFC + CLABE) raise risk more than each alone.
+3. **On-device bilingual ML model (EN + ES)** for unstructured personal data that rules cannot catch well: person names, addresses, organizations, free-text context. It can add detections and raise risk. It must **not** override a validator's verdict on RFC, CURP or CLABE.
+
+Actions by risk level: none → pass; medium → warn; high → mask or block.
+
+### Languages (decision: one extension, optional model packs)
+
+- **One extension** for every language. Do not split it into separate per-language extensions: that duplicates store listings and permission reviews, and breaks on mixed-language text.
+- Layers 1 and 2 (validators + ES/EN context keywords) are **always on**. They don't depend on language and add negligible size.
+- UI defaults to **Spanish**, with English through i18n.
+- The ML model ships as **optional language packs**, installed and removed from the extension settings, downloaded on first enable and cached locally. Nothing downloads unless the user enables a pack. First pack: Spanish, or the bilingual EN+ES model if the benchmark shows it's light enough.
+
+### Model plan (decision: bilingual EN + ES)
+
+- **Fine-tune a small existing model; do not train from scratch.** Training from scratch is expensive and unnecessary here.
+- **Train and evaluate on mixed data:** English, Spanish (including Mexican Spanish) and code-switched text, with hard negatives (long numbers, order IDs, tracking codes that look like CLABEs).
+- **Candidates to evaluate (nothing decided; all numbers below are the authors' own claims, not verified by us):**
+  - `AtomicoLabs/ALF-pii-nano`: bilingual EN+ES token classifier, under 100M parameters, self-reported F1 of 0.897 (EN) and 0.939 (ES). Its label set has generic classes such as `ID_NUMBER` and `ACCOUNT_IBAN`, not RFC/CURP/CLABE.
+  - `gpancardo/beto-pii`: Spanish-only (BETO-based), 24 PII types. Would need an English counterpart.
+  - `OpenMed/privacy-filter-multilingual` family: 16 languages, but built on a 1.4B-parameter MoE (about 50M active per token). Probably too heavy for an extension; useful as a quality reference.
+- **Training data options:** the AI4Privacy datasets (synthetic, include Spanish and English). **Check the license before any commercial use**: they are marked `license: other`, and at least one mirror is CC BY-NC (non-commercial). Their Spanish data is labelled Spain, with Mexico mentioned in the larger release; verify real Mexican coverage. They have no RFC/CURP/CLABE classes, so generate our own synthetic examples with valid check digits.
+- **Runtime:** Transformers.js + ONNX Runtime Web (WASM or WebGPU), quantized weights. Under Manifest V3, run inference in an **offscreen document** on Chrome/Edge (Firefox: background page; see *Browser support*), not in the service worker (WebGPU in service workers has been reported as problematic; verify). Measure model size, memory, first-load time and per-prompt latency before committing to a model. Do not assume they are acceptable.
+- **Resource notes:** MoE models keep all experts in memory, so "active params" do not reduce RAM. The model runs asynchronously after the rules and only adds findings. Skip it on weak devices (e.g. low `navigator.deviceMemory`) and enforce a timeout, falling back to rules only.
+- **Feasibility benchmark first (before MVP phase 4):** load the top candidate (`ALF-pii-nano`, 8-bit ONNX) with Transformers.js in the inference host (Chrome offscreen document / Firefox background page), then measure download size, peak memory, first-load time and p95 latency on short, medium and long synthetic prompts, on a mid-range and a low-end machine, in Chrome and Firefox.
+- **The model is optional in the MVP.** The demo must work with layers 1 and 2 alone, with no large download.
+
+## Detection spec
+
+| Data | Structure | Validation | Notes |
+|---|---|---|---|
+| CLABE | 18 digits: bank (3) + plaza (3) + account (11) + check (1) | Weights 3, 7, 1 repeated over the first 17 digits; take only the units digit of each product; check = (10 − sum mod 10) mod 10 | About 10% of random 18-digit strings pass the check alone. Add a bank-code filter (use the **official Banxico list**, not the approximate one used in early tests) and context. |
+| CURP | 18 chars: valid date, sex H/M/X, valid state code | Check digit over the first 17 chars: sum of (char value × (18 − position)) using the dictionary `0-9A-ZÑ` (Ñ between N and O); check = (10 − sum mod 10) mod 10 | A failed checksum lowers confidence; do not discard. |
+| RFC | 13 chars (individual) or 12 (company): letters + valid date + homoclave | Last char via mod 11 over the first 12 (company: left-pad with a space), weights 13 down to 2, SAT dictionary; result 11 → `0`, 10 → `A` | `XAXX010101000` (generic national RFC) **does not satisfy** the rule: special-case it. `XEXX010101000` does. |
+
+Phase 2 detectors: credit cards (Luhn), NSS, voter ID, phone numbers, emails.
+
+## Test vectors (all public or invented)
+
+Verified with an earlier local Python prototype (not in the repo); re-verify them when the validators are rebuilt. Reuse them in the TypeScript tests.
+
+| Case | Value | Expected |
+|---|---|---|
+| Valid CLABE (example from the `clabe-validator` library) | `002010077777777771` | valid |
+| CLABE with altered check digit | `002010077777777772` | invalid |
+| Random CLABE | `123456789012345678` | invalid |
+| Example CURP | `HEGG560427MVZRRL04` | valid |
+| CURP with altered check digit | `HEGG560427MVZRRL05` | invalid |
+| Individual RFC | `GODE561231GR8` | valid |
+| RFC with altered check digit | `GODE561231GR9` | invalid |
+| Company RFC (SAT) | `SAT970701NN3` | valid |
+| Company RFC (IMSS) | `IMS421231I45` | valid |
+| Company RFC (BBVA) | `BBA830831LJ2` | valid |
+| Generic foreign RFC | `XEXX010101000` | valid |
+| Generic national RFC | `XAXX010101000` | special case (fails mod 11) |
+
+Coverage is small: a few public examples, not thousands of real records. Do not assume the checksums are infallible.
+
+## Evaluation (required before trusting any detector)
+
+- Build a **labelled synthetic test set** in English, Spanish and mixed text, with hard negatives and realistic documents (payroll sheet, invoice email, support chat).
+- Report **precision and recall per language and per data type**, plus the false-positive rate on ordinary text. False positives make users uninstall the extension.
+- Report model size, memory, first-load time and p95 latency per prompt.
+- Keep the test set separate from training data.
+
+## Planned architecture
+
+- **Detection module** (shared; rule layers with no runtime dependencies so it stays auditable): takes text, returns findings with type, position and confidence.
+- **Content script** on chatbot sites: intercepts the paste event (capture phase) and send. Combine DOM event listeners with MAIN-world injection to intercept network calls, because chatbot UIs change often and relying only on selectors breaks.
+- **Background** (MV3, non-persistent: service worker on Chrome/Edge, event page on Firefox): state, active policy, metadata reporting.
+- **Inference host**: runs ML inference if a model pack is enabled. On Chrome/Edge this is an offscreen document; on Firefox, the background page.
+- **Warning UI**: modal with three options ("Mask and send", "Cancel", "Send anyway"). Strings go through an i18n layer, Spanish and English.
+- **Admin dashboard** (later): events per user and data type, weekly report. Metadata only.
+
+### Browser support (Chrome, Edge, Firefox)
+
+One codebase, built per browser. Keep browser-specific code behind a thin adapter; the detection module must not know which browser it runs in. Differences to handle (verify each against current docs before relying on it):
+
+- **Manifests:** generate one manifest per target at build time. Firefox needs `browser_specific_settings.gecko.id` and a `strict_min_version`.
+- **Background:** Chrome/Edge use `background.service_worker`. Firefox MV3 uses an event page (`background.scripts`), which has DOM access.
+- **ML host:** Firefox has no `chrome.offscreen` API. Run inference in the Firefox background page (or a hidden extension page) and in an offscreen document on Chrome/Edge, behind the same messaging interface.
+- **APIs:** use promise-based `browser.*` via a small wrapper (or `webextension-polyfill`; ask before adding the dependency). Don't use Chrome-only APIs without a Firefox fallback.
+- **MAIN-world scripts:** check minimum Firefox versions for `content_scripts` `world: "MAIN"` and `scripting.executeScript({world: "MAIN"})`.
+- **Host permissions:** Firefox may treat MV3 `host_permissions` as user-granted/optional. Detect a missing grant and prompt the user from the popup.
+- **WebGPU:** availability in Firefox is limited by platform and version. Always keep a WASM fallback.
+- **Distribution:** Chrome Web Store + Edge Add-ons + addons.mozilla.org (AMO). AMO reviews source, so keep builds reproducible and avoid minified-only code.
+- Firefox for Android is out of scope for now.
+
+## MVP phases
+
+1. TypeScript rule engine with the test vectors above as tests.
+2. Working extension on ChatGPT, Claude and Gemini (paste and send) with the warning modal, in Chrome, Edge and Firefox.
+3. Dashboard and weekly report in **monitor mode** (counts, does not block).
+4. ML model language packs: run the feasibility benchmark, pick a candidate, fine-tune on synthetic EN/ES data, evaluate, run on-device.
+5. Extras: reversible masking (`[RFC_1]` before sending, restored locally in the reply) and scanning uploaded files (CSV/XLSX/PDF).
+
+**Live demo:** paste a **fake** payroll sheet into a chatbot, show detection and masking, then show the event in the dashboard.
+
+## Conventions
+
+- Code, identifiers and docs in English. UI strings in Spanish and English through i18n.
+- TypeScript in strict mode. Keep the rule engine free of runtime dependencies.
+- Tests use the vectors in this file. Add new cases here once verified.
+- Before changing a validator, run its tests. Never edit a test just to make it pass; if it fails, find out why.
+
+## Known risks and open items
+
+- **Incomplete coverage:** it does not see desktop apps, phones, other browsers or screenshots, and someone can evade it by typing digit by digit.
+- **Maintenance:** chatbot UIs change and selectors break.
+- **False positives**, especially for CLABE. Measure them on realistic text.
+- **Model weight:** install size, memory and latency may rule out larger models. Unmeasured.
+- **Synthetic-to-real gap:** models trained on synthetic data may underperform on real documents, and the training data may under-represent Mexican Spanish.
+- **Weak moat:** copying detectors is easy. The value is distribution, trust and per-vertical policy packs.
+- **Competition:** Nightfall, Strac and free local extensions exist. Microsoft Purview ships a CURP type without checksum validation; RFC and CLABE were not seen as native types.
+- **Not validated with customers:** interview accountants and payroll teams before investing in new features.
+- **Public repo (MIT):** the code can be copied by competitors. This is a conscious choice for now.
+- **Cross-browser drift:** Chrome and Firefox MV3 differ (background, offscreen, permissions). Test every feature in both before merging.
+
+## Git and GitHub workflow
+
+- Remote: `git@github.com:jsencinas/ai_breach_detector.git`, default branch `main`. The repo is **public** (MIT), so everything pushed is visible to the world. Principle 4 (synthetic data only) applies to every commit, branch name, PR title and PR body.
+- **Keep GitHub in sync:** after each finished, tested unit of work, commit, push the branch, and open or update its PR. Don't leave finished work only on the local machine.
+- **Branches:** never commit straight to `main`. Use short-lived branches named `<type>/<short-kebab-description>` (e.g. `feat/clabe-validator`, `docs/github-workflow`), created from an up-to-date `main` (`git pull` first).
+- **Commits:** [Conventional Commits](https://www.conventionalcommits.org/), in English, imperative mood: `type(scope): summary`. Types: `feat`, `fix`, `test`, `docs`, `refactor`, `chore`, `ci`, `build`. Scopes follow the architecture: `engine`, `extension`, `content`, `worker`, `ui`, `i18n`, `dashboard`, `model`, `eval`, `firefox`. Keep commits small and focused, and run the relevant tests before committing.
+- **Pull requests:** one PR per change, into `main`. Write the title in Conventional Commit style. The body covers what changed, why, and how it was tested (the test command and its result; which browsers it was checked in). The user reviews and merges. Claude never merges, never force-pushes, and never rewrites published history.
+- **No GitHub Issues for now.** Track work in PR descriptions and the "MVP phases" section.
+- **Never commit** secrets, `.env` files, model weights or other large binaries, build output, or real personal data. Add a `.gitignore` before the first build artifacts appear.
+- **Keep this file current:** when a command, status or convention changes, update CLAUDE.md in the same PR.
+
+## Working in this repo (for Claude)
+
+- Follow *Git and GitHub workflow* above. The user has authorized Claude to commit, push and open or update PRs without asking each time, but **not** to merge.
+- Ask before adding dependencies, extension permissions, or anything that sends data out of the browser.
+- If something conflicts with the non-negotiable principles, stop and say so instead of resolving it silently.
+- Do not invent build or test commands: verify they exist before documenting or running them.
