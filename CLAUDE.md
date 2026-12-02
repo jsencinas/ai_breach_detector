@@ -6,9 +6,30 @@ This is a class project to build a startup. The deliverable is a product as comp
 
 ## Current status
 
-- Not yet in the repo: the Python prototype of the CLABE/CURP/RFC validators (`validators.py`). The test vectors below were checked against an earlier local prototype; re-verify them when the validators are rebuilt.
-- Not started: TypeScript port of the engine, the extension, the admin dashboard, and the ML model.
-- There is no `package.json` and no web build/test commands yet. Document them here once they exist.
+- **Phase 1 rule engine: done** in `src/engine/` (TypeScript, strict, no runtime dependencies). It has CLABE/CURP/RFC validators, the official Banxico bank-code list, ES/EN context scoring, risk assessment and placeholder masking. Tests are in `test/`.
+- Not yet in the repo: the Python prototype `validators.py`. It isn't needed: the TypeScript tests now cover every vector below.
+- Not started: the extension, the admin dashboard, and the ML model.
+
+## Commands
+
+Requires Node ≥ 22.18 (runs `.ts` files natively; no build step for the engine). Only dev dependency: `typescript`.
+
+| Command | What it does |
+|---|---|
+| `npm install` | Install dev dependencies |
+| `npm test` | Run all tests (`node --test`) |
+| `npm run typecheck` | Strict type check of `src/` (`tsc --noEmit`) |
+| `npm run check` | Typecheck + tests. Run before every commit. |
+
+`tsconfig.json` type-checks `src/` with no DOM and no Node types, so the engine stays environment-free. Tests run in Node but aren't type-checked (that would need `@types/node`).
+
+## Rule engine (`src/engine/`)
+
+- `index.ts`: public API. `detect(text)` → `Finding[]`, `assessRisk(findings)` → `{level, score, types}`, `maskText(text, findings)`.
+- `clabe.ts`, `curp.ts`, `rfc.ts`: validators (layer 1). `context.ts`: keywords (layer 2). `detect.ts`: scanning, scoring, overlap resolution. `risk.ts`: thresholds (medium ≥ 0.4, high ≥ 0.75).
+- `banks.ts`: Banxico list from `https://www.banxico.org.mx/cep-scl/listaInstituciones.do`, retrieved 2026-12-01, 97 institutions. CLABE bank code = last 3 digits of the institution key. Refresh it periodically.
+- A `Finding` holds type, position, confidence, checksum result and signals, **never the matched value**. Keep it that way (principle 2). A test enforces it.
+- Scoring summary: a CLABE with a failed checksum is discarded. A CLABE from an unknown bank with no context falls below the threshold. A CURP or RFC with a failed checksum is kept at lower confidence. Generic RFCs are capped below the threshold. Tune the numbers in `detect.ts` only against the evaluation set, not by feel.
 
 ## Non-negotiable principles
 
@@ -59,7 +80,7 @@ Phase 2 detectors: credit cards (Luhn), NSS, voter ID, phone numbers, emails.
 
 ## Test vectors (all public or invented)
 
-Verified with an earlier local Python prototype (not in the repo); re-verify them when the validators are rebuilt. Reuse them in the TypeScript tests.
+Verified by the TypeScript tests in `test/validators.test.ts`.
 
 | Case | Value | Expected |
 |---|---|---|
