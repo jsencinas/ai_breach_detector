@@ -22,6 +22,7 @@ for (const target of targets) {
       content: new URL("isolated.ts", src).pathname,
       "main-world": new URL("main-world.ts", src).pathname,
       popup: new URL("popup/popup.ts", src).pathname,
+      dashboard: new URL("dashboard/dashboard.ts", src).pathname,
     },
     outdir: out.pathname,
     bundle: true,
@@ -34,5 +35,6 @@ for (const target of targets) {
   await writeFile(new URL("manifest.json", out), JSON.stringify(buildManifest(target, version), null, 2) + "\n");
   await cp(new URL("_locales/", src), new URL("_locales/", out), { recursive: true });
   for (const f of ["popup.html", "popup.css"]) await cp(new URL(`popup/${f}`, src), new URL(f, out));
+  for (const f of ["dashboard.html", "dashboard.css"]) await cp(new URL(`dashboard/${f}`, src), new URL(f, out));
   console.log(`built dist/${target}`);
 }

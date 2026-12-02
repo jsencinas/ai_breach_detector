@@ -7,6 +7,16 @@ export interface ExtensionApi {
     getMessage(name: string, substitutions?: string | string[]): string;
     getUILanguage(): string;
   };
+  storage?: {
+    local: {
+      get(keys?: string | string[] | null): Promise<Record<string, unknown>>;
+      set(items: Record<string, unknown>): Promise<void>;
+      remove(keys: string | string[]): Promise<void>;
+    };
+    onChanged: {
+      addListener(cb: (changes: Record<string, { newValue?: unknown; oldValue?: unknown }>, area: string) => void): void;
+    };
+  };
   permissions?: {
     contains(p: { origins: string[] }): Promise<boolean>;
     request(p: { origins: string[] }): Promise<boolean>;

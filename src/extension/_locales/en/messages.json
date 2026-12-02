@@ -1,23 +1,203 @@
 {
-  "extName": { "message": "AI Guard" },
-  "extDescription": { "message": "Detects RFC, CURP and CLABE before you send them to an AI chatbot. Everything is checked in your browser." },
-  "modalTitleHigh": { "message": "Your message includes personal data" },
-  "modalTitleMedium": { "message": "Your message may include personal data" },
-  "modalPreviewLabel": { "message": "How it looks once masked" },
-  "modalNetworkNote": { "message": "Caught just as it was being sent." },
-  "modalLocalNote": { "message": "Checked in your browser. Nothing has left your device." },
-  "actionMaskSend": { "message": "Mask and send" },
-  "actionMaskPaste": { "message": "Mask and paste" },
-  "actionCancel": { "message": "Cancel" },
-  "actionSendAnyway": { "message": "Send anyway" },
-  "actionPasteAnyway": { "message": "Paste anyway" },
-  "typeHintRFC": { "message": "Mexican tax ID" },
-  "typeHintCURP": { "message": "Mexican population ID" },
-  "typeHintCLABE": { "message": "Mexican bank account (CLABE)" },
-  "popupSitesLabel": { "message": "Checks what you paste and send on:" },
-  "popupSiteOn": { "message": "On" },
-  "popupSiteOff": { "message": "No access" },
-  "popupMissing": { "message": "Without access to these sites, AI Guard can't check your messages." },
-  "popupGrant": { "message": "Allow access to these sites" },
-  "popupFooter": { "message": "AI Guard checks everything in your browser and never sends your text to any server." }
+  "extName": {
+    "message": "AI Guard"
+  },
+  "extDescription": {
+    "message": "Detects RFC, CURP and CLABE before you send them to an AI chatbot. Everything is checked in your browser."
+  },
+  "modalTitleHigh": {
+    "message": "Your message includes personal data"
+  },
+  "modalTitleMedium": {
+    "message": "Your message may include personal data"
+  },
+  "modalPreviewLabel": {
+    "message": "How it looks once masked"
+  },
+  "modalNetworkNote": {
+    "message": "Caught just as it was being sent."
+  },
+  "modalLocalNote": {
+    "message": "Checked in your browser. Nothing has left your device."
+  },
+  "actionMaskSend": {
+    "message": "Mask and send"
+  },
+  "actionMaskPaste": {
+    "message": "Mask and paste"
+  },
+  "actionCancel": {
+    "message": "Cancel"
+  },
+  "actionSendAnyway": {
+    "message": "Send anyway"
+  },
+  "actionPasteAnyway": {
+    "message": "Paste anyway"
+  },
+  "typeHintRFC": {
+    "message": "Mexican tax ID"
+  },
+  "typeHintCURP": {
+    "message": "Mexican population ID"
+  },
+  "typeHintCLABE": {
+    "message": "Mexican bank account (CLABE)"
+  },
+  "popupSitesLabel": {
+    "message": "Checks what you paste and send on:"
+  },
+  "popupSiteOn": {
+    "message": "On"
+  },
+  "popupSiteOff": {
+    "message": "No access"
+  },
+  "popupMissing": {
+    "message": "Without access to these sites, AI Guard can't check your messages."
+  },
+  "popupGrant": {
+    "message": "Allow access to these sites"
+  },
+  "popupFooter": {
+    "message": "AI Guard checks everything in your browser and never sends your text to any server."
+  },
+  "noticeMonitor": {
+    "message": "Detected $COUNTS$. Monitor mode: nothing was blocked.",
+    "placeholders": {
+      "counts": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupDashboard": {
+    "message": "Open dashboard"
+  },
+  "popupMode": {
+    "message": "Mode: $MODE$",
+    "placeholders": {
+      "mode": {
+        "content": "$1"
+      }
+    }
+  },
+  "modeLabel": {
+    "message": "Mode"
+  },
+  "modeWarn": {
+    "message": "Warn"
+  },
+  "modeMonitor": {
+    "message": "Monitor"
+  },
+  "modeWarnHint": {
+    "message": "Shows the warning and lets you mask, cancel or send."
+  },
+  "modeMonitorHint": {
+    "message": "Only counts and shows a short note. Never blocks."
+  },
+  "dashTitle": {
+    "message": "Dashboard"
+  },
+  "dashWeekly": {
+    "message": "Weekly report"
+  },
+  "dashExport": {
+    "message": "Export CSV"
+  },
+  "dashPrint": {
+    "message": "Print report"
+  },
+  "dashTileDetections": {
+    "message": "Data detected"
+  },
+  "dashTileMessages": {
+    "message": "Messages with data"
+  },
+  "dashTileMasked": {
+    "message": "Masked"
+  },
+  "dashTileSent": {
+    "message": "Sent unchanged"
+  },
+  "dashVsPrev": {
+    "message": "$DELTA$ vs. previous week",
+    "placeholders": {
+      "delta": {
+        "content": "$1"
+      }
+    }
+  },
+  "dashSame": {
+    "message": "Same as previous week"
+  },
+  "dashDaily": {
+    "message": "Data detected per day"
+  },
+  "dashByType": {
+    "message": "By data type"
+  },
+  "dashBySite": {
+    "message": "By site"
+  },
+  "dashByAction": {
+    "message": "What happened"
+  },
+  "dashRecent": {
+    "message": "Recent events"
+  },
+  "colTime": {
+    "message": "Date"
+  },
+  "colSite": {
+    "message": "Site"
+  },
+  "colWhere": {
+    "message": "When"
+  },
+  "colTypes": {
+    "message": "Data"
+  },
+  "colAction": {
+    "message": "Action"
+  },
+  "layerPaste": {
+    "message": "On paste"
+  },
+  "layerSend": {
+    "message": "On send"
+  },
+  "layerNetwork": {
+    "message": "Network (safety net)"
+  },
+  "actionMasked": {
+    "message": "Masked"
+  },
+  "actionCancelled": {
+    "message": "Cancelled"
+  },
+  "actionSent": {
+    "message": "Sent unchanged"
+  },
+  "actionMonitored": {
+    "message": "Logged only"
+  },
+  "siteOther": {
+    "message": "Other site"
+  },
+  "dashEmpty": {
+    "message": "No detections this week yet. Paste a test value into a chatbot and it will show up here."
+  },
+  "dashNoEvents": {
+    "message": "No events yet."
+  },
+  "dashPrivacy": {
+    "message": "Only metadata is stored here: data type, count, site, date and action. Never the text or the values. Everything stays in this browser and is deleted after 90 days."
+  },
+  "dashClear": {
+    "message": "Delete data"
+  },
+  "dashClearConfirm": {
+    "message": "Delete all saved events? This can't be undone."
+  }
 }

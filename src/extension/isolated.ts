@@ -6,7 +6,12 @@ import { maskText } from "../engine/index.ts";
 import { analyze, findingKeys, maskedExcerpt, needsPrompt, AckSet, type Analysis, type Decision } from "./guard.ts";
 import { askUser } from "./modal.ts";
 import { onBridge, post } from "./bridge.ts";
-import { siteFor } from "./sites.ts";
+import { siteFor, GENERIC_SITE } from "./sites.ts";
+import { makeEvent, type Action, type Layer, type Mode } from "./events.ts";
+import { getSettings, onSettingsChange, recordEvent } from "./store.ts";
+import { showNotice } from "./notice.ts";
+import type { Counts } from "./guard.ts";
+import type { RiskLevel } from "../engine/index.ts";
 import {
   editableFrom, isComposer, composerFor, sendButtonFrom, findSendButton,
   readText, saveSelection, restoreSelection, insertText, replaceAll, type Editable,
@@ -14,6 +19,26 @@ import {
 
 const site = siteFor(location.hostname);
 const ack = new AckSet();
+
+// Policy mode. "warn" until storage answers (a few ms after document_start).
+let mode: Mode = "warn";
+void getSettings().then((s) => (mode = s.mode));
+onSettingsChange((s) => (mode = s.mode));
+
+const ACTION: Record<Decision, Action> = { mask: "masked", cancel: "cancelled", send: "sent" };
+
+/** Saves a metadata-only event (principle 2). Fire-and-forget. */
+function record(layer: Layer, action: Action, level: RiskLevel, counts: Counts): void {
+  const event = makeEvent({ ts: Date.now(), site: site === GENERIC_SITE ? "other" : site.id, layer, action, level, counts });
+  void recordEvent(event).catch(() => undefined);
+}
+
+/** Monitor mode: count, show a short note, never block. */
+function monitor(layer: Layer, text: string, a: Analysis): void {
+  acknowledge(text, a); // so the network hook doesn't count the same values again
+  record(layer, "monitored", a.risk.level, a.counts);
+  showNotice(a.counts);
+}
 
 function acknowledge(text: string, a: Analysis): void {
   const keys = findingKeys(text, a.findings);
@@ -40,11 +65,13 @@ window.addEventListener(
     if (!target || !text) return; // files and images: not scanned yet (phase 5)
     const a = analyze(text, ack);
     if (!needsPrompt(a)) return;
+    if (mode === "monitor") return monitor("paste", text, a);
     block(e);
     const selection = saveSelection(target);
     void askUser({ context: "paste", level: a.risk.level, counts: a.counts, excerpt: maskedExcerpt(text, a.findings) }).then(
       (d: Decision) => {
         restoreSelection(target, selection);
+        record("paste", ACTION[d], a.risk.level, a.counts);
         if (d === "cancel") return;
         if (d === "send") acknowledge(text, a);
         insertText(target, d === "mask" ? maskText(text, a.findings) : text);
@@ -60,9 +87,11 @@ async function guardSend(e: Event, composer: Editable, resend: () => void): Prom
   const text = readText(composer);
   const a = analyze(text, ack);
   if (!needsPrompt(a)) return;
+  if (mode === "monitor") return monitor("send", text, a);
   block(e);
   const d = await askUser({ context: "send", level: a.risk.level, counts: a.counts, excerpt: maskedExcerpt(text, a.findings) });
   composer.focus();
+  record("send", ACTION[d], a.risk.level, a.counts);
   if (d === "cancel") return;
   if (d === "send") acknowledge(text, a);
   else replaceAll(composer, maskText(text, a.findings));
@@ -122,7 +151,14 @@ window.addEventListener(
 onBridge((m) => {
   if (m.kind !== "guard-request") return;
   post({ kind: "guard-received", id: m.id });
-  void askUser({ context: "network", level: m.level, counts: m.counts }).then((decision) =>
-    post({ kind: "guard-response", id: m.id, decision }),
-  );
+  if (mode === "monitor") {
+    record("network", "monitored", m.level, m.counts);
+    showNotice(m.counts);
+    post({ kind: "guard-response", id: m.id, decision: "send" });
+    return;
+  }
+  void askUser({ context: "network", level: m.level, counts: m.counts }).then((decision) => {
+    record("network", ACTION[decision], m.level, m.counts);
+    post({ kind: "guard-response", id: m.id, decision });
+  });
 });
