@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>AI Guard model benchmark (dev only)</title>
+<style>body{font:14px/1.5 system-ui,sans-serif;margin:24px;max-width:1100px}pre{white-space:pre-wrap;background:#f3f4f6;padding:12px;border-radius:8px}</style></head>
+<body>
+  <h1>Model benchmark (dev only)</h1>
+  <p>Query: <code>?models=a,b&amp;threads=1&amp;device=wasm&amp;runs=20&amp;host=page&amp;auto=1</code>. Synthetic data only; nothing is sent anywhere.</p>
+  <button id="run" type="button">Run</button>
+  <pre id="log"></pre>
+  <pre id="out" hidden></pre>
+  <script type="module" src="bench.js"></script>
+</body>
+</html>

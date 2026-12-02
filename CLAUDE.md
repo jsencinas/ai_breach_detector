@@ -15,11 +15,12 @@ This is a class project to build a startup. The deliverable is a product as comp
   - Not yet verified: paste on live sites (the headless clipboard was unavailable; paste works on the fixture), Claude, Copilot (now at `copilot.com`, sign-in required; added 2026-12-01, selectors unverified), and Firefox.
 - Not yet in the repo: the Python prototype `validators.py`. It isn't needed: the TypeScript tests now cover every vector below.
 - **Phase 3 dashboard: built** (local, monitor mode). `src/extension/dashboard/` is an extension page with a weekly report (tiles, daily bars, by type/site/action), recent events, CSV export and print. Events are metadata only, stored in `chrome.storage.local` (one key per event, 90-day / 5000-event retention). Verified on live Gemini (2026-12-01): warn mode records the action; monitor mode shows a short notice, sends unchanged, and records "monitored"; storage held no values.
-- Not started: a multi-user server dashboard (events stay on the device for now) and the ML model.
+- **Phase 4 step 1, model feasibility benchmark: done** (2026-12-02, `docs/model-benchmark.md`, dev-only build in `src/bench/`). Leading candidate: `Wismut/nym-pii-multilingual-small` `edge-int8` (≈120 MB download; short prompts < 50 ms; ≈ +300 MB RAM in Chrome, +600–800 MB in Firefox). Verdict: feasible only as an opt-in pack on machines with ≥ 8 GB. Open: training-data license (ai4privacy), a real evaluation set, memory reduction, chunking, real low-end/WebGPU/Firefox-extension measurements. Nothing model-related ships in the extension yet.
+- Not started: a multi-user server dashboard (events stay on the device for now), the language-pack install flow, and fine-tuning.
 
 ## Commands
 
-Requires Node ≥ 22.18 (runs `.ts` files natively). Dev dependencies: `typescript`, `esbuild`.
+Requires Node ≥ 22.18 (runs `.ts` files natively). Dev dependencies: `typescript`, `esbuild`, and `@huggingface/transformers` (Transformers.js; used **only** by the dev-only model benchmark, approved 2026-12-02).
 
 | Command | What it does |
 |---|---|
@@ -28,6 +29,9 @@ Requires Node ≥ 22.18 (runs `.ts` files natively). Dev dependencies: `typescri
 | `npm run typecheck` | Strict type check: engine (`tsconfig.json`, no DOM) and extension (`tsconfig.extension.json`, DOM) |
 | `npm run build` | Bundle the extension into `dist/chrome/` (also used for Edge) and `dist/firefox/`. `node scripts/build.ts firefox` builds one target. |
 | `npm run check` | Typecheck + tests + build. Run before every commit. |
+| `node scripts/models/fetch-nym.ts` | Download the nym-pii-multilingual-small ONNX variants (pinned commit) into `.models/` (gitignored). Benchmark only. |
+| `python scripts/models/convert_alf.py` | Convert ALF-pii-nano to ONNX + int8 into `.models/`. Needs a throwaway venv with `torch transformers>=5 onnxruntime onnx sentencepiece`. Benchmark only. |
+| `npm run build:bench` | Build the **dev-only** model benchmark extension into `dist/bench/` (own manifest: `offscreen` + `'wasm-unsafe-eval'`; never shipped). Load unpacked, open `bench.html`. See `docs/model-benchmark.md`. |
 
 `tsconfig.json` type-checks `src/engine/` with no DOM and no Node types, so the engine stays environment-free. Tests run in Node but aren't type-checked (that would need `@types/node`).
 
