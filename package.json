@@ -13,7 +13,10 @@
     "test": "node --test \"test/**/*.test.ts\"",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.extension.json",
     "check": "npm run typecheck && npm test && npm run build",
-    "build:bench": "node scripts/build-bench.ts"
+    "build:bench": "node scripts/build-bench.ts",
+    "eval:generate": "node scripts/eval/generate.ts",
+    "eval:rules": "node scripts/eval/rules.ts",
+    "eval:model": "node scripts/eval/model.ts"
   },
   "devDependencies": {
     "@huggingface/transformers": "4.3.2",

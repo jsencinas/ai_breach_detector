@@ -16,7 +16,10 @@ This is a class project to build a startup. The deliverable is a product as comp
 - Not yet in the repo: the Python prototype `validators.py`. It isn't needed: the TypeScript tests now cover every vector below.
 - **Phase 3 dashboard: built** (local, monitor mode). `src/extension/dashboard/` is an extension page with a weekly report (tiles, daily bars, by type/site/action), recent events, CSV export and print. Events are metadata only, stored in `chrome.storage.local` (one key per event, 90-day / 5000-event retention). Verified on live Gemini (2026-12-01): warn mode records the action; monitor mode shows a short notice, sends unchanged, and records "monitored"; storage held no values.
 - **Phase 4 step 1, model feasibility benchmark: done** (2026-12-02, `docs/model-benchmark.md`, dev-only build in `src/bench/`). Leading candidate: `Wismut/nym-pii-multilingual-small` `edge-int8` (≈120 MB download; short prompts < 50 ms; ≈ +300 MB RAM in Chrome, +600–800 MB in Firefox). Verdict: feasible only as an opt-in pack on machines with ≥ 8 GB. Open: training-data license (ai4privacy), a real evaluation set, memory reduction, chunking, real low-end/WebGPU/Firefox-extension measurements. Nothing model-related ships in the extension yet.
-- Not started: a multi-user server dashboard (events stay on the device for now), the language-pack install flow, and fine-tuning.
+- **Evaluation set: built** (2026-12-02, `eval/`, generator in `src/eval/`). 720 synthetic ES/EN/mixed documents, 1,563 labelled IDs, 1,269 model-target spans, 211 documents with no personal data, 241 look-alike decoys. Results in `eval/results/`:
+  - **Rules:** 100% recall on well-formed RFC/CURP/CLABE; precision 92% RFC, 99% CURP, 96% CLABE. Every false positive comes from a look-alike: RFC-shaped batch codes with a failed checksum score exactly 0.40 (the prompt threshold); checksum-valid 18-digit order numbers with a real bank prefix score 0.45. No prompts on plain text or names-only documents. CLABEs with a typo are never caught (by design: a failed CLABE checksum is discarded).
+  - **Model:** `nym-small-edge-int8` leads (with sanity filters: PERSON 100/99.6, ADDRESS 79/82, ORG 89/74, EMAIL 94/100, PHONE 79/100 P/R; flags 1 of 211 documents with no personal data). ALF-pii-nano is far weaker in Spanish.
+- Not started: a multi-user server dashboard (events stay on the device for now), the language-pack install flow, fine-tuning, and rule tuning against the evaluation set (see `eval/README.md`: tune on a dev set with another seed).
 
 ## Commands
 
@@ -31,6 +34,9 @@ Requires Node ≥ 22.18 (runs `.ts` files natively). Dev dependencies: `typescri
 | `npm run check` | Typecheck + tests + build. Run before every commit. |
 | `node scripts/models/fetch-nym.ts` | Download the nym-pii-multilingual-small ONNX variants (pinned commit) into `.models/` (gitignored). Benchmark only. |
 | `python scripts/models/convert_alf.py` | Convert ALF-pii-nano to ONNX + int8 into `.models/`. Needs a throwaway venv with `torch transformers>=5 onnxruntime onnx sentencepiece`. Benchmark only. |
+| `npm run eval:generate` | Regenerate `eval/dataset.jsonl` from `src/eval/generate.ts` (deterministic; a test checks they match). |
+| `npm run eval:rules` | Score the rule engine on the evaluation set → `eval/results/rules.md`. |
+| `npm run eval:model` | Score the model candidates (needs `.models/`) → `eval/results/model.md`. |
 | `npm run build:bench` | Build the **dev-only** model benchmark extension into `dist/bench/` (own manifest: `offscreen` + `'wasm-unsafe-eval'`; never shipped). Load unpacked, open `bench.html`. See `docs/model-benchmark.md`. |
 
 `tsconfig.json` type-checks `src/engine/` with no DOM and no Node types, so the engine stays environment-free. Tests run in Node but aren't type-checked (that would need `@types/node`).
@@ -120,7 +126,7 @@ Coverage is small: a few public examples, not thousands of real records. Do not 
 - Build a **labelled synthetic test set** in English, Spanish and mixed text, with hard negatives and realistic documents (payroll sheet, invoice email, support chat).
 - Report **precision and recall per language and per data type**, plus the false-positive rate on ordinary text. False positives make users uninstall the extension.
 - Report model size, memory, first-load time and p95 latency per prompt.
-- Keep the test set separate from training data.
+- Keep the test set separate from training data. The set lives in `eval/` (see `eval/README.md`): never train on it, its seed or its templates.
 
 ## Planned architecture
 

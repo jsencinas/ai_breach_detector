@@ -77,6 +77,9 @@ WebGPU on a real GPU is **untested**. WASM is the baseline and must stay the fal
 
 ### Quality (smoke set, Chrome; Firefox gave the same detections for nym-edge)
 
+> **Update:** the full evaluation set (720 documents) is now in `eval/`; its results in
+> `eval/results/model.md` supersede this smoke set and confirm the ranking.
+
 Precision / recall per category, all languages:
 
 | Model | PERSON | ADDRESS | ORG | EMAIL | PHONE | No-PII sentences flagged |
