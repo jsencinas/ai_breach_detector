@@ -9,7 +9,10 @@ This is a class project to build a startup. The deliverable is a product as comp
 - **Phase 1 rule engine: done** in `src/engine/` (TypeScript, strict, no runtime dependencies). It has CLABE/CURP/RFC validators, the official Banxico bank-code list, ES/EN context scoring, risk assessment and placeholder masking. Tests are in `test/`.
 - **Phase 2 extension: built** (`src/extension/`). Paste and send interception with the warning sheet, a MAIN-world network hook (fetch, XHR, WebSocket), and a popup. Builds for Chrome/Edge and Firefox.
   - **Verified on live Gemini (2026-12-01, Chromium, unpacked extension, signed out):** Enter + Cancel blocks; send button + Mask sends only placeholders; the network hook alone (DOM layer bypassed) catches the message and masks it inside Gemini's binary body, and Gemini accepts it.
-  - Not yet verified: paste on live sites (the headless clipboard was unavailable; paste works on the fixture), ChatGPT, Claude, Copilot (now at `copilot.com`, sign-in required; added 2026-12-01, selectors unverified), and Firefox.
+  - **Verified on live ChatGPT (2026-12-01, signed out):** Enter + Cancel blocks; send button + Mask sends placeholders; the network hook alone (synthetic submit) catches the message and masks it, and ChatGPT replied quoting `[CURP_1]`. Harmless messages still get replies with the extension on (the hook doesn't break streaming).
+  - ChatGPT's signed-out page in the Playwright browser runs away (CPU, GBs of RAM) about a minute after a reply **with the extension disabled too**. It's not caused by AI Guard; don't chase it as our bug.
+  - Like Gemini, ChatGPT draws the user's bubble locally, so it shows the original text even when only the masked text was sent.
+  - Not yet verified: paste on live sites (the headless clipboard was unavailable; paste works on the fixture), Claude, Copilot (now at `copilot.com`, sign-in required; added 2026-12-01, selectors unverified), and Firefox.
 - Not yet in the repo: the Python prototype `validators.py`. It isn't needed: the TypeScript tests now cover every vector below.
 - Not started: the admin dashboard and the ML model.
 

@@ -21,8 +21,9 @@ export const SITES: readonly Site[] = [
     id: "chatgpt",
     name: "ChatGPT",
     hosts: ["chatgpt.com", "chat.openai.com"],
-    composer: ["#prompt-textarea", 'div.ProseMirror[contenteditable="true"]'],
-    send: ['button[data-testid="send-button"]', "#composer-submit-button"],
+    // Verified 2026-12-01 (signed out): plain <textarea name="prompt">, submit button labelled "Send message".
+    composer: ['textarea[name="prompt"]', "#prompt-textarea", 'div.ProseMirror[contenteditable="true"]'],
+    send: ['button[type="submit"][aria-label="Send message"]', 'button[data-testid="send-button"]', "#composer-submit-button"],
   },
   {
     id: "claude",
