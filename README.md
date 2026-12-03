@@ -27,9 +27,10 @@ catches those IDs at the moment they would leave the browser and lets the person
 - **Paste:** a sheet appears *before* the text lands in the message box, with a masked preview.
 - **Typing:** a small badge shows "1 CURP en tu mensaje" as soon as an ID is complete, with one-click masking.
 - **Send:** Enter and the send button are checked too, so typed data can't slip through.
-- **File uploads:** files attached, dropped or pasted are read in the browser first.
-  - Excel (`.xlsx`) and text files (CSV, TXT, JSON…): **Mask and attach** sends a copy with labels; your file isn't changed.
-  - Word (`.docx`) and PDF: detected; you can cancel or attach anyway.
+- **File uploads:** files attached, dropped or pasted are read in the browser first, and **Mask and attach** sends a copy with labels; your own file isn't changed.
+  - Excel (`.xlsx`) and Word (`.docx`): the copy keeps the original formatting.
+  - Text files (CSV, TXT, JSON…): the copy keeps the original encoding.
+  - PDF: the copy is a new PDF with only the text (the layout is lost, the content stays readable).
   - Files it can't read (images, old `.xls`, password-protected, over 25 MB): it asks before attaching.
 - **Network safety net:** the message is checked again as it leaves the page (`fetch`, XHR, WebSocket), in case a site's interface changes.
 - **Local dashboard:** a weekly report of what was detected and what people chose, with CSV export.
