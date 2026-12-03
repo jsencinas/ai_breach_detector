@@ -81,12 +81,12 @@ AI Guard reduces risk; it doesn't make anyone compliant with a data-protection l
 | | Chrome / Edge | Firefox |
 |---|---|---|
 | Build | ✅ | ✅ |
-| Gemini | ✅ verified live: paste, typing, send, network layer | not yet verified live |
-| ChatGPT | ✅ verified live: send and network layer | not yet verified live |
-| Claude | ✅ verified live: paste, typing, send, file uploads | ✅ verified live: paste, typing, send, file uploads |
+| Gemini | ✅ verified live | ✅ verified live |
+| ChatGPT | ✅ verified live | ✅ verified live |
+| Claude | ✅ verified live | ✅ verified live |
 
-File uploads are verified live on Claude (signed in) in both browsers, and on a local test page in
-Chromium and Firefox.
+Verified by hand on each site in Chrome, Edge and Firefox: paste, typing, send and file uploads
+(signed in), with masking.
 
 ## Install from source
 
