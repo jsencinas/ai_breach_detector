@@ -6,7 +6,7 @@
 <title>Guardia de IA: cómo se usa</title>
 <!--
   Presentación de uso, 5 minutos, 11 diapositivas.
-  Teclas: ← → o espacio para avanzar, N notas y cronómetro, F pantalla completa, R repite la animación de la portada.
+  Teclas: ← → o espacio para avanzar, N notas y cronómetro, F pantalla completa, R repite la animación de la diapositiva.
   Datos ficticios (demo/nomina-demo.txt y vectores públicos de prueba).
   Fuente: Archivo (SIL Open Font License 1.1), incrustada; no carga nada de internet.
 -->
@@ -218,6 +218,37 @@ td { padding: 9px 0; border-bottom: 1px solid var(--ui-line); }
 .recap p { font-size: 25px; font-weight: 650; line-height: 1.3; padding-left: 20px; border-left: 3px solid var(--jade); }
 .got { margin: 14px 0 0 42px; align-self: flex-start; font-size: 15px; color: var(--jade); font-weight: 650; }
 
+/* entrance animations: played when a slide is shown (class .play), never in print */
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes zoom { from { opacity: 0; transform: scale(.94); } }
+@keyframes side { from { opacity: 0; transform: translateX(-18px); } }
+@keyframes grow { from { transform: scaleY(0); } }
+@keyframes draw { from { transform: scaleX(0); } }
+@keyframes ring { from { box-shadow: 0 0 0 0 rgb(253 176 34 / .55); } to { box-shadow: 0 0 0 14px rgb(253 176 34 / 0); } }
+@keyframes knob { from { right: 23px; } }
+@keyframes swbg { from { background: #4A4F5C; } }
+.play [data-a] { animation: rise 560ms cubic-bezier(.2,.7,.2,1) var(--d, 0s) backwards; }
+.play [data-a="fade"] { animation-name: fade; }
+.play [data-a="zoom"] { animation-name: zoom; }
+.play [data-a="side"] { animation-name: side; }
+.play .win { animation: rise 650ms cubic-bezier(.2,.7,.2,1) 120ms backwards; }
+.play h1, .play h2 { animation: side 600ms cubic-bezier(.2,.7,.2,1) backwards; }
+.play .page > .sheet[data-a] { animation-name: sheetin; }
+@keyframes sheetin { from { opacity: 0; transform: translate(-50%, -44%) scale(.96); } }
+.play td.hit { animation: ring 900ms ease-out var(--d, 0s) 2 backwards; }
+.play .sw { animation: swbg 300ms ease var(--d, 0s) backwards; }
+.play .sw::after { animation: knob 300ms ease var(--d, 0s) backwards; }
+.play .bars span { transform-origin: bottom; animation: grow 700ms cubic-bezier(.2,.7,.2,1) var(--d, 0s) backwards; }
+.play .st + .st::before { transform-origin: left; animation: draw 300ms ease var(--d, 0s) backwards; }
+.play .wire::before { transform-origin: top; animation: grow 500ms ease 1.5s backwards; }
+.play.typing:not(.typed) .badge { opacity: 0; transform: translateY(6px); }
+.badge { transition: opacity 220ms ease, transform 220ms ease; }
+@media (prefers-reduced-motion: reduce) {
+  .play *, .play *::before, .play *::after { animation: none !important; }
+  .play.typing:not(.typed) .badge { opacity: 1; transform: none; }
+}
+
 /* chrome: folio, progress, notes */
 .folio { position: absolute; left: 96px; bottom: 34px; font-size: 17px; font-weight: 600; color: var(--faint); font-variant-numeric: tabular-nums; }
 .progress { position: absolute; left: 0; bottom: 0; height: 4px; background: var(--jade); transition: width 300ms ease; }
@@ -271,9 +302,9 @@ td { padding: 9px 0; border-bottom: 1px solid var(--ui-line); }
     <div class="txt">
       <h2>Una fila basta para suplantar a alguien</h2>
       <div class="defs">
-        <div><b>RFC</b>Identifica a la persona ante el SAT: facturas, declaraciones, nómina.</div>
-        <div><b>CURP</b>Identidad oficial para trámites, créditos y contratos.</div>
-        <div><b>CLABE</b>A dónde llega el dinero. Con ella se puede redirigir un pago.</div>
+        <div data-a="side" style="--d:1.0s"><b>RFC</b>Identifica a la persona ante el SAT: facturas, declaraciones, nómina.</div>
+        <div data-a="side" style="--d:1.35s"><b>CURP</b>Identidad oficial para trámites, créditos y contratos.</div>
+        <div data-a="side" style="--d:1.7s"><b>CLABE</b>A dónde llega el dinero. Con ella se puede redirigir un pago.</div>
       </div>
     </div>
     <div class="win">
@@ -282,14 +313,14 @@ td { padding: 9px 0; border-bottom: 1px solid var(--ui-line); }
         <table class="sheetgrid" aria-label="Nómina de ejemplo con datos ficticios">
           <thead><tr><th>Nombre</th><th>RFC</th><th>CURP</th><th>CLABE</th><th>Neto</th></tr></thead>
           <tbody>
-            <tr><td>Mariana Esparza V.</td><td class="id hit">EAVM910314P25</td><td class="id hit">EAVM910314MQTSLR18</td><td class="id hit">012163276778165952</td><td class="r">$23,940.00</td></tr>
-            <tr><td>Emiliano Ochoa M.</td><td class="id">OOME9811023X4</td><td class="id">OOME981102HJCCNM79</td><td class="id">072913075670502648</td><td class="r">$13,608.00</td></tr>
-            <tr><td>Itzel Zamora C.</td><td class="id">ZACI870627335</td><td class="id">ZACI870627MPLMLT68</td><td class="id">014364496179891965</td><td class="r">$20,832.00</td></tr>
-            <tr><td>Joaquín Ibarra N.</td><td class="id">IANJ9309098U0</td><td class="id">IANJ930909HNLBNQ31</td><td class="id">002682226582411252</td><td class="r">$17,892.00</td></tr>
-            <tr><td>Ximena Peña R.</td><td class="id">PERX010130PD0</td><td class="id">PERX010130MDFNJMG6</td><td class="id">137779766785127513</td><td class="r">$10,836.00</td></tr>
+            <tr data-a="fade" style="--d:0.35s"><td>Mariana Esparza V.</td><td class="id hit" style="--d:1.0s">EAVM910314P25</td><td class="id hit" style="--d:1.35s">EAVM910314MQTSLR18</td><td class="id hit" style="--d:1.7s">012163276778165952</td><td class="r">$23,940.00</td></tr>
+            <tr data-a="fade" style="--d:0.43s"><td>Emiliano Ochoa M.</td><td class="id">OOME9811023X4</td><td class="id">OOME981102HJCCNM79</td><td class="id">072913075670502648</td><td class="r">$13,608.00</td></tr>
+            <tr data-a="fade" style="--d:0.51s"><td>Itzel Zamora C.</td><td class="id">ZACI870627335</td><td class="id">ZACI870627MPLMLT68</td><td class="id">014364496179891965</td><td class="r">$20,832.00</td></tr>
+            <tr data-a="fade" style="--d:0.59s"><td>Joaquín Ibarra N.</td><td class="id">IANJ9309098U0</td><td class="id">IANJ930909HNLBNQ31</td><td class="id">002682226582411252</td><td class="r">$17,892.00</td></tr>
+            <tr data-a="fade" style="--d:0.6699999999999999s"><td>Ximena Peña R.</td><td class="id">PERX010130PD0</td><td class="id">PERX010130MDFNJMG6</td><td class="id">137779766785127513</td><td class="r">$10,836.00</td></tr>
           </tbody>
         </table>
-        <p class="under">Pegados en ChatGPT, Gemini, Claude o Copilot, <b>salen de tu equipo y quedan en los servidores de otra empresa.</b></p>
+        <p class="under" data-a style="--d:2.2s">Pegados en ChatGPT, Gemini, Claude o Copilot, <b>salen de tu equipo y quedan en los servidores de otra empresa.</b></p>
       </div>
     </div>
   </section>
@@ -299,9 +330,9 @@ td { padding: 9px 0; border-bottom: 1px solid var(--ui-line); }
     <div class="txt">
       <h2>Todo pasa en tu navegador</h2>
       <div class="steps">
-        <div><span class="n">1</span><b>Pegas o escribes</b>En ChatGPT, Gemini, Claude o Copilot, como siempre.</div>
-        <div><span class="n">2</span><b>Se revisa en tu equipo</b>En milisegundos, antes de que el chatbot reciba el texto. Sin cuenta ni servidor.</div>
-        <div><span class="n">3</span><b>Tú decides</b>Si hay datos personales: enmascarar, cancelar o enviar así.</div>
+        <div data-a="side" style="--d:0.4s"><span class="n">1</span><b>Pegas o escribes</b>En ChatGPT, Gemini, Claude o Copilot, como siempre.</div>
+        <div data-a="side" style="--d:1.0s"><span class="n">2</span><b>Se revisa en tu equipo</b>En milisegundos, antes de que el chatbot reciba el texto. Sin cuenta ni servidor.</div>
+        <div data-a="side" style="--d:1.6s"><span class="n">3</span><b>Tú decides</b>Si hay datos personales: enmascarar, cancelar o enviar así.</div>
       </div>
     </div>
     <div class="win">
@@ -310,11 +341,11 @@ td { padding: 9px 0; border-bottom: 1px solid var(--ui-line); }
         <div class="flow">
           <div class="mine">
             <span class="tag">Tu computadora</span>
-            <span class="chk"><svg><use href="#ok"/></svg>Guardia de IA revisó el mensaje: 1 RFC</span>
-            <div class="comp typed">Mi RFC es <span class="pill">RFC_1</span>, ¿qué régimen me conviene?</div>
+            <span class="chk" data-a="zoom" style="--d:0.9s"><svg><use href="#ok"/></svg>Guardia de IA revisó el mensaje: 1 RFC</span>
+            <div class="comp typed" data-a style="--d:0.5s">Mi RFC es <span class="pill">RFC_1</span>, ¿qué régimen me conviene?</div>
           </div>
-          <div class="wire"><span>Solo sale lo que tú apruebas</span></div>
-          <div class="cloud">
+          <div class="wire"><span data-a="fade" style="--d:1.8s">Solo sale lo que tú apruebas</span></div>
+          <div class="cloud" data-a style="--d:2.1s">
             <span class="tag">Servidor del chatbot</span>
             <p>Recibe: «Mi RFC es <span class="pill">RFC_1</span>, ¿qué régimen me conviene?»</p>
           </div>
@@ -349,15 +380,15 @@ td { padding: 9px 0; border-bottom: 1px solid var(--ui-line); }
     <div class="win">
       <div class="bar"><i></i><i></i><i></i><span class="url">chrome://extensions</span><svg class="ext"><use href="#shield"/></svg></div>
       <div class="page">
-        <div class="ext-hd"><h4>Extensiones</h4><span class="toggle">Modo de desarrollador <span class="sw"></span></span></div>
-        <div class="dev"><span class="hot">Cargar descomprimida</span><span>Empaquetar extensión</span><span>Actualizar</span></div>
-        <div class="card"><svg><use href="#shield"/></svg><div><b>Guardia de IA</b><span>Detecta RFC, CURP y CLABE antes de enviar.</span></div><span class="sw"></span></div>
-        <div class="popup" style="top:auto;bottom:30px">
+        <div class="ext-hd"><h4>Extensiones</h4><span class="toggle">Modo de desarrollador <span class="sw" style="--d:.9s"></span></span></div>
+        <div class="dev" data-a style="--d:1.3s"><span class="hot">Cargar descomprimida</span><span>Empaquetar extensión</span><span>Actualizar</span></div>
+        <div class="card" data-a style="--d:1.8s"><svg><use href="#shield"/></svg><div><b>Guardia de IA</b><span>Detecta RFC, CURP y CLABE antes de enviar.</span></div><span class="sw" style="--d:2.3s"></span></div>
+        <div class="popup" style="top:auto;bottom:30px;--d:2.7s" data-a>
           <b>Guardia de IA</b>
-          <div>ChatGPT <em>Activo</em></div>
-          <div>Claude <em>Activo</em></div>
-          <div>Gemini <em>Activo</em></div>
-          <div>Copilot <em>Activo</em></div>
+          <div>ChatGPT <em data-a="fade" style="--d:3.0s">Activo</em></div>
+          <div>Claude <em data-a="fade" style="--d:3.15s">Activo</em></div>
+          <div>Gemini <em data-a="fade" style="--d:3.3s">Activo</em></div>
+          <div>Copilot <em data-a="fade" style="--d:3.45s">Activo</em></div>
         </div>
       </div>
     </div>
@@ -368,17 +399,17 @@ td { padding: 9px 0; border-bottom: 1px solid var(--ui-line); }
     <div class="txt">
       <h2>Al pegar, te avisa</h2>
       <div class="list">
-        <div class="on"><b>Enmascarar y pegar</b>Cada dato se vuelve una etiqueta como <span class="pill">RFC_1</span>. El chatbot entiende la tabla y responde igual.</div>
-        <div><b>Cancelar</b>No se pega nada.</div>
-        <div><b>Pegar de todos modos</b>Cuando sí debes compartirlo. No vuelve a preguntar por ese dato.</div>
+        <div class="on" data-a="side" style="--d:1.4s"><b>Enmascarar y pegar</b>Cada dato se vuelve una etiqueta como <span class="pill">RFC_1</span>. El chatbot entiende la tabla y responde igual.</div>
+        <div data-a="side" style="--d:1.6s"><b>Cancelar</b>No se pega nada.</div>
+        <div data-a="side" style="--d:1.8s"><b>Pegar de todos modos</b>Cuando sí debes compartirlo. No vuelve a preguntar por ese dato.</div>
       </div>
     </div>
     <div class="win">
       <div class="bar"><i></i><i></i><i></i><span class="url">chatbot.ejemplo</span><svg class="ext"><use href="#shield"/></svg></div>
       <div class="page">
         <div class="comp">Pregúntale lo que quieras…</div>
-        <div class="dim"></div>
-        <div class="sheet" role="img" aria-label="Aviso de Guardia de IA con 5 RFC, 5 CURP y 5 CLABE y la vista previa enmascarada">
+        <div class="dim" data-a="fade" style="--d:0.5s"></div>
+        <div class="sheet" data-a style="--d:0.8s" role="img" aria-label="Aviso de Guardia de IA con 5 RFC, 5 CURP y 5 CLABE y la vista previa enmascarada">
           <div class="hd"><svg><use href="#shield"/></svg><div><h4>Tu mensaje incluye datos personales</h4><div class="chips"><span><b>5</b>RFC</span><span><b>5</b>CURP</span><span><b>5</b>CLABE</span></div></div></div>
           <p class="pl">Así quedaría al enmascararlo</p>
           <p class="ex">Mariana Esparza Villalobos Contadora <span class="pill">RFC_1</span> <span class="pill">CURP_1</span> <span class="pill">CLABE_1</span> 28,500.00 4,560.00 23,940.00 Emiliano Ochoa Montiel Auxiliar contable <span class="pill">RFC_2</span> <span class="pill">CURP_2</span>…</p>
@@ -390,7 +421,7 @@ td { padding: 9px 0; border-bottom: 1px solid var(--ui-line); }
   </section>
 
   <!-- 6 -->
-  <section class="slide" data-notes="'Con 17 de 18 caracteres no dice nada: todavía no es una CURP. Al completarla aparece el aviso pequeño. Y si das Enter sin enmascarar, sale el aviso completo.' (25 s)">
+  <section class="slide typing" data-notes="'Con 17 de 18 caracteres no dice nada: todavía no es una CURP. Al completarla aparece el aviso pequeño. Y si das Enter sin enmascarar, sale el aviso completo.' (25 s)">
     <div class="txt">
       <h2>Al escribir, también</h2>
       <div class="list">
@@ -402,11 +433,11 @@ td { padding: 9px 0; border-bottom: 1px solid var(--ui-line); }
     <div class="win">
       <div class="bar"><i></i><i></i><i></i><span class="url">chatbot.ejemplo</span><svg class="ext"><use href="#shield"/></svg></div>
       <div class="page">
-        <div class="msg">¿Qué documentos necesito para darme de alta en el IMSS?</div>
-        <p class="ans">Necesitas tu CURP, una identificación oficial y un comprobante de domicilio…</p>
+        <div class="msg" data-a style="--d:0.3s">¿Qué documentos necesito para darme de alta en el IMSS?</div>
+        <p class="ans" data-a="fade" style="--d:0.6s">Necesitas tu CURP, una identificación oficial y un comprobante de domicilio…</p>
         <div class="comp typed">
           <span class="badge"><svg><use href="#shield"/></svg>1 CURP en tu mensaje<span class="go">Enmascarar</span></span>
-          Mi CURP es <span class="id" style="font-size:22px">PERX010130MDFNJMG6</span><span class="caret"></span>
+          Mi CURP es <span class="id" style="font-size:22px" data-type="PERX010130MDFNJMG6" data-at="900" data-step="110" data-hold="17" data-holdms="1100">PERX010130MDFNJMG6</span><span class="caret"></span>
         </div>
       </div>
     </div>
@@ -417,15 +448,15 @@ td { padding: 9px 0; border-bottom: 1px solid var(--ui-line); }
     <div class="txt">
       <h2>No busca números. Los comprueba.</h2>
       <p class="sub">Cada dato se valida con su dígito verificador, el banco y las palabras de alrededor.</p>
-      <p class="result">En 720 textos de prueba ficticios (español, inglés y mezclados) encontró todos los RFC, CURP y CLABE bien escritos y no avisó en ningún texto sin datos personales.</p>
+      <p class="result" data-a="fade" style="--d:2.6s">En 720 textos de prueba ficticios (español, inglés y mezclados) encontró todos los RFC, CURP y CLABE bien escritos y no avisó en ningún texto sin datos personales.</p>
     </div>
     <div class="win">
       <div class="bar"><i></i><i></i><i></i><span class="url">chatbot.ejemplo</span><svg class="ext"><use href="#shield"/></svg></div>
       <div class="page ver">
-        <div class="row"><div class="msg">Transfiere a la CLABE <span class="id">002010077777777771</span></div><span class="verdict"><b class="y">Avisa</b>Verificador correcto, banco real y la palabra «CLABE» al lado.</span></div>
-        <div class="row"><div class="msg">Transfiere a la CLABE <span class="id">002010077777777772</span></div><span class="verdict"><b class="n">Ignora</b>Un dígito distinto: el verificador no cuadra.</span></div>
-        <div class="row"><div class="msg">Mi número de pedido es <span class="id">123456789012345678</span></div><span class="verdict"><b class="n">Ignora</b>Dieciocho dígitos que no forman una CLABE.</span></div>
-        <div class="row"><div class="msg">El modelo <span class="id">GODE561231GR8</span> llega el lunes</div><span class="verdict"><b class="n">No avisa</b>Parece RFC, pero «modelo» indica un código de producto.</span></div>
+        <div class="row" data-a style="--d:0.4s"><div class="msg">Transfiere a la CLABE <span class="id">002010077777777771</span></div><span class="verdict"><b class="y">Avisa</b>Verificador correcto, banco real y la palabra «CLABE» al lado.</span></div>
+        <div class="row" data-a style="--d:0.9s"><div class="msg">Transfiere a la CLABE <span class="id">002010077777777772</span></div><span class="verdict"><b class="n">Ignora</b>Un dígito distinto: el verificador no cuadra.</span></div>
+        <div class="row" data-a style="--d:1.4s"><div class="msg">Mi número de pedido es <span class="id">123456789012345678</span></div><span class="verdict"><b class="n">Ignora</b>Dieciocho dígitos que no forman una CLABE.</span></div>
+        <div class="row" data-a style="--d:1.9s"><div class="msg">El modelo <span class="id">GODE561231GR8</span> llega el lunes</div><span class="verdict"><b class="n">No avisa</b>Parece RFC, pero «modelo» indica un código de producto.</span></div>
       </div>
     </div>
   </section>
@@ -440,16 +471,16 @@ td { padding: 9px 0; border-bottom: 1px solid var(--ui-line); }
       <div class="bar"><i></i><i></i><i></i><span class="url">Guardia de IA: motor de detección</span><svg class="ext"><use href="#shield"/></svg></div>
       <div class="page">
         <div class="pipe">
-          <div class="st"><span class="k">Paso 1</span><h3>Buscar candidatos</h3><dl><dt>Algoritmo</dt><dd>Expresiones regulares: un recorrido del texto por tipo de dato.</dd><dt>Estructura</dt><dd>Arreglo de intervalos [inicio, fin) con tipo y confianza. Nunca guarda el valor.</dd></dl><span class="o">O(n)</span></div>
-          <div class="st"><span class="k">Paso 2</span><h3>Validar</h3><dl><dt>Algoritmo</dt><dd>Suma ponderada y módulo: CLABE pesos 3-7-1 mod 10, CURP mod 10, RFC pesos 13…2 mod 11.</dd><dt>Estructura</dt><dd>Conjunto hash (Set) con los 97 bancos de Banxico.</dd></dl><span class="o">O(1) por candidato</span></div>
-          <div class="st"><span class="k">Paso 3</span><h3>Contexto</h3><dl><dt>Algoritmo</dt><dd>Ventana de ±50 caracteres; todas las palabras clave en una sola expresión con alternancia.</dd><dt>Estructura</dt><dd>Mapa hash (Map) como caché: busca en todo el documento una sola vez por tipo (memoización).</dd></dl><span class="o">O(n)</span></div>
-          <div class="st"><span class="k">Paso 4</span><h3>Resolver traslapes</h3><dl><dt>Algoritmo</dt><dd>Ordenar por confianza y selección voraz de intervalos que no se cruzan.</dd><dt>Estructura</dt><dd>Lista de intervalos aceptados, ordenada al final por posición.</dd></dl><span class="o">O(k log k + k²)</span></div>
-          <div class="st"><span class="k">Paso 5</span><h3>Enmascarar</h3><dl><dt>Algoritmo</dt><dd>Ordenar por posición y reconstruir el texto en un solo recorrido.</dd><dt>Estructura</dt><dd>Map de contadores por tipo para numerar <span class="pill">RFC_1</span>, <span class="pill">RFC_2</span>…</dd></dl><span class="o">O(n + k log k)</span></div>
+          <div class="st" data-a style="--d:0.35s"><span class="k">Paso 1</span><h3>Buscar candidatos</h3><dl><dt>Algoritmo</dt><dd>Expresiones regulares: un recorrido del texto por tipo de dato.</dd><dt>Estructura</dt><dd>Arreglo de intervalos [inicio, fin) con tipo y confianza. Nunca guarda el valor.</dd></dl><span class="o">O(n)</span></div>
+          <div class="st" data-a style="--d:0.6499999999999999s"><span class="k">Paso 2</span><h3>Validar</h3><dl><dt>Algoritmo</dt><dd>Suma ponderada y módulo: CLABE pesos 3-7-1 mod 10, CURP mod 10, RFC pesos 13…2 mod 11.</dd><dt>Estructura</dt><dd>Conjunto hash (Set) con los 97 bancos de Banxico.</dd></dl><span class="o">O(1) por candidato</span></div>
+          <div class="st" data-a style="--d:0.95s"><span class="k">Paso 3</span><h3>Contexto</h3><dl><dt>Algoritmo</dt><dd>Ventana de ±50 caracteres; todas las palabras clave en una sola expresión con alternancia.</dd><dt>Estructura</dt><dd>Mapa hash (Map) como caché: busca en todo el documento una sola vez por tipo (memoización).</dd></dl><span class="o">O(n)</span></div>
+          <div class="st" data-a style="--d:1.25s"><span class="k">Paso 4</span><h3>Resolver traslapes</h3><dl><dt>Algoritmo</dt><dd>Ordenar por confianza y selección voraz de intervalos que no se cruzan.</dd><dt>Estructura</dt><dd>Lista de intervalos aceptados, ordenada al final por posición.</dd></dl><span class="o">O(k log k + k²)</span></div>
+          <div class="st" data-a style="--d:1.5499999999999998s"><span class="k">Paso 5</span><h3>Enmascarar</h3><dl><dt>Algoritmo</dt><dd>Ordenar por posición y reconstruir el texto en un solo recorrido.</dd><dt>Estructura</dt><dd>Map de contadores por tipo para numerar <span class="pill">RFC_1</span>, <span class="pill">RFC_2</span>…</dd></dl><span class="o">O(n + k log k)</span></div>
         </div>
         <div class="side">
-          <div><b>No preguntar dos veces</b>Conjunto hash con los datos que el usuario decidió enviar: consulta O(1).</div>
-          <div><b>Reporte semanal</b>Mapas hash que agregan eventos por día, tipo y sitio en una pasada: O(e).</div>
-          <div><b>Retención</b>Ordenar eventos por fecha y podar los de más de 90 días o más de 5 000: O(e log e).</div>
+          <div data-a style="--d:2.0s"><b>No preguntar dos veces</b>Conjunto hash con los datos que el usuario decidió enviar: consulta O(1).</div>
+          <div data-a style="--d:2.15s"><b>Reporte semanal</b>Mapas hash que agregan eventos por día, tipo y sitio en una pasada: O(e).</div>
+          <div data-a style="--d:2.3s"><b>Retención</b>Ordenar eventos por fecha y podar los de más de 90 días o más de 5 000: O(e log e).</div>
         </div>
       </div>
     </div>
@@ -470,13 +501,13 @@ td { padding: 9px 0; border-bottom: 1px solid var(--ui-line); }
       <div class="page dash">
         <h4>Esta semana</h4>
         <div class="tiles">
-          <div class="tile"><div class="n">42</div><div class="l">datos detectados</div></div>
-          <div class="tile"><div class="n">11</div><div class="l">mensajes con datos</div></div>
-          <div class="tile"><div class="n">9</div><div class="l">enmascarados antes de enviar</div></div>
+          <div class="tile"><div class="n" data-count="42">42</div><div class="l">datos detectados</div></div>
+          <div class="tile"><div class="n" data-count="11">11</div><div class="l">mensajes con datos</div></div>
+          <div class="tile"><div class="n" data-count="9">9</div><div class="l">enmascarados antes de enviar</div></div>
         </div>
-        <div class="bars" aria-hidden="true"><span style="height:30%"></span><span style="height:55%"></span><span style="height:100%"></span><span style="height:20%"></span><span style="height:45%"></span><span style="height:8%"></span><span style="height:4%"></span></div>
+        <div class="bars" aria-hidden="true"><span style="--d:0.70s;height:30%"></span><span style="--d:0.78s;height:55%"></span><span style="--d:0.86s;height:100%"></span><span style="--d:0.94s;height:20%"></span><span style="--d:1.02s;height:45%"></span><span style="--d:1.10s;height:8%"></span><span style="--d:1.18s;height:4%"></span></div>
         <div class="days" aria-hidden="true"><span>lun</span><span>mar</span><span>mié</span><span>jue</span><span>vie</span><span>sáb</span><span>dom</span></div>
-        <table aria-label="Eventos recientes de ejemplo">
+        <table aria-label="Eventos recientes de ejemplo" data-a="fade" style="--d:1.4s">
           <thead><tr><th>Tipo</th><th>Cantidad</th><th>Sitio</th><th>Hora</th><th>Acción</th></tr></thead>
           <tbody>
             <tr><td>RFC, CURP, CLABE</td><td>15</td><td>Gemini</td><td>10:42</td><td>Enmascarado</td></tr>
@@ -503,9 +534,9 @@ td { padding: 9px 0; border-bottom: 1px solid var(--ui-line); }
     <div class="win">
       <div class="bar"><i></i><i></i><i></i><span class="url">chatbot.ejemplo</span><svg class="ext"><use href="#shield"/></svg></div>
       <div class="page">
-        <div class="file"><i>XLSX</i><div>nomina-demo.xlsx<span>Hoja de cálculo, 18 KB</span></div></div>
-        <p class="miss">Un archivo adjunto todavía no se revisa.</p>
-        <div class="msg" style="margin-top:22px">Calcula el ISR de cada empleado de este archivo.</div>
+        <div class="file" data-a style="--d:0.4s"><i>XLSX</i><div>nomina-demo.xlsx<span>Hoja de cálculo, 18 KB</span></div></div>
+        <p class="miss" data-a="fade" style="--d:1.1s">Un archivo adjunto todavía no se revisa.</p>
+        <div class="msg" data-a style="--d:0.8s;margin-top:22px">Calcula el ISR de cada empleado de este archivo.</div>
         <div class="comp">Pregúntale lo que quieras…</div>
       </div>
     </div>
@@ -516,18 +547,18 @@ td { padding: 9px 0; border-bottom: 1px solid var(--ui-line); }
     <div class="txt">
       <h2>Que se vaya la pregunta, no los datos.</h2>
       <div class="recap">
-        <p>Se revisa en tu equipo, sin cuenta ni servidor.</p>
-        <p>Enmascaras y el chatbot igual responde.</p>
-        <p>El reporte cuenta, pero nunca guarda datos.</p>
+        <p data-a="side" style="--d:0.5s">Se revisa en tu equipo, sin cuenta ni servidor.</p>
+        <p data-a="side" style="--d:0.8s">Enmascaras y el chatbot igual responde.</p>
+        <p data-a="side" style="--d:1.1s">El reporte cuenta, pero nunca guarda datos.</p>
       </div>
       <p class="foot">Pruébalo con la nómina ficticia <code>demo/nomina-demo.txt</code><br>github.com/jsencinas/ai_breach_detector</p>
     </div>
     <div class="win">
       <div class="bar"><i></i><i></i><i></i><span class="url">chatbot.ejemplo</span><svg class="ext"><use href="#shield"/></svg></div>
       <div class="page">
-        <div class="msg">Repite exactamente este texto, sin cambios: Mi CLABE es <span class="pill">CLABE_1</span></div>
-        <p class="ans">Mi CLABE es [CLABE_1]</p>
-        <span class="got">Esto es lo único que recibió el chatbot.</span>
+        <div class="msg" data-a style="--d:0.4s">Repite exactamente este texto, sin cambios: Mi CLABE es <span class="pill">CLABE_1</span></div>
+        <p class="ans" data-a="fade" style="--d:1.0s"><span data-type="Mi CLABE es [CLABE_1]" data-at="1300" data-step="55">Mi CLABE es [CLABE_1]</span></p>
+        <span class="got" data-a="fade" style="--d:2.8s">Esto es lo único que recibió el chatbot.</span>
         <div class="comp">Pregúntale lo que quieras…</div>
       </div>
     </div>
@@ -558,7 +589,6 @@ td { padding: 9px 0; border-bottom: 1px solid var(--ui-line); }
 
   // The one motion moment: mask the IDs in the message one at a time, then the reply appears.
   function runMask() {
-    timers.forEach(clearTimeout);
     const s = slides[0];
     const ids = [...s.querySelectorAll(".m")];
     ids.forEach((el) => el.classList.remove("on"));
@@ -566,6 +596,35 @@ td { padding: 9px 0; border-bottom: 1px solid var(--ui-line); }
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     ids.forEach((el, k) => timers.push(setTimeout(() => el.classList.add("on"), reduce ? 0 : 1200 + k * 550)));
     timers.push(setTimeout(() => s.classList.add("done"), reduce ? 0 : 1200 + ids.length * 550 + 500));
+  }
+
+  // Entrance animations: restart the CSS ones, then the scripted ones (typing, count-up).
+  function play(s) {
+    timers.forEach(clearTimeout); timers = [];
+    slides.forEach((x) => x.classList.remove("play", "typed"));
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      s.querySelectorAll("[data-type]").forEach((el) => { el.textContent = el.dataset.type; });
+      s.querySelectorAll("[data-count]").forEach((el) => { el.textContent = el.dataset.count; });
+      s.classList.add("typed");
+      return;
+    }
+    void s.offsetWidth;
+    s.classList.add("play");
+    const typers = [...s.querySelectorAll("[data-type]")];
+    typers.forEach((el) => {
+      // data-hold: pause after that many characters (the CURP at 17 of 18 doesn't warn yet).
+      const full = el.dataset.type, at = +el.dataset.at, step = +el.dataset.step;
+      const hold = +(el.dataset.hold || 0), holdMs = +(el.dataset.holdms || 0);
+      const when = (c) => at + c * step + (hold && c > hold ? holdMs : 0);
+      el.textContent = "";
+      for (let c = 1; c <= full.length; c++) timers.push(setTimeout(() => { el.textContent = full.slice(0, c); }, when(c)));
+      timers.push(setTimeout(() => s.classList.add("typed"), when(full.length) + 150));
+    });
+    s.querySelectorAll("[data-count]").forEach((el) => {
+      const to = +el.dataset.count, t0 = 600, dur = 900, frames = 24;
+      el.textContent = "0";
+      for (let f = 1; f <= frames; f++) timers.push(setTimeout(() => { el.textContent = String(Math.round(to * (1 - (1 - f / frames) ** 3))); }, t0 + (dur * f) / frames));
+    });
   }
 
   function show(n) {
@@ -576,6 +635,7 @@ td { padding: 9px 0; border-bottom: 1px solid var(--ui-line); }
     history.replaceState(null, "", `#${i + 1}`);
     document.getElementById("nslide").textContent = `Diapositiva ${i + 1} de ${slides.length}`;
     document.getElementById("ntext").textContent = slides[i].dataset.notes || "";
+    play(slides[i]);
     if (i === 0) runMask();
     if (started === null && i > 0) started = Date.now();
   }
@@ -597,7 +657,7 @@ td { padding: 9px 0; border-bottom: 1px solid var(--ui-line); }
     else if (k === "end") show(slides.length - 1);
     else if (k === "n") notes.classList.toggle("on");
     else if (k === "f") (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())?.catch?.(() => {});
-    else if (k === "r" && i === 0) runMask();
+    else if (k === "r") { play(slides[i]); if (i === 0) runMask(); }
   });
   addEventListener("click", (e) => {
     if (e.target.closest(".notes")) return;
