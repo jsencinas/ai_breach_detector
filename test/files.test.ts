@@ -120,6 +120,56 @@ test("docx: text split across runs, tracked deletions and headers are read and m
   assert.equal(readDocx(masked).includes(RFC) || readDocx(masked).includes(CURP) || readDocx(masked).includes(CLABE), false);
 });
 
+test("docx: values outside the body text are found and masked too (alt text, field codes, embedded workbook); authors cleared", async () => {
+  const { archiveStrings } = await import("../src/extension/files/sweep.ts");
+  const doc = `<w:document xmlns:w="w" xmlns:wp="wp"><w:body>` +
+    `<w:p><w:r><w:t>Contrato de servicios</w:t></w:r></w:p>` +
+    `<w:p><w:r><wp:docPr id="1" name="Foto" descr="Credencial con CURP ${CURP}"/></w:r></w:p>` +
+    `<w:p><w:r><w:instrText xml:space="preserve"> HYPERLINK "https://example.com/?rfc=${RFC}" </w:instrText></w:r></w:p>` +
+    `</w:body></w:document>`;
+  const core = `<cp:coreProperties xmlns:cp="cp" xmlns:dc="dc"><dc:title>Contrato</dc:title><dc:creator>Persona Inventada</dc:creator><cp:lastModifiedBy>Otra Persona</cp:lastModifiedBy></cp:coreProperties>`;
+  const embedded = await buildXlsx([["Banco", "Cuenta CLABE"], ["BBVA", CLABE]], "Pagos");
+  const entries = [
+    { name: "word/document.xml", data: enc.encode(doc) },
+    { name: "docProps/core.xml", data: enc.encode(core) },
+    { name: "word/embeddings/hoja.xlsx", data: embedded },
+  ];
+  const scan = await scanFile({ name: "contrato.docx", type: "", bytes: await writeZip(entries) });
+  assert.ok(scan.status === "read");
+  if (scan.status !== "read") return;
+  // None of the three is in the body text, and the warning still counts them.
+  assert.deepEqual(scan.analysis.counts, { CURP: 1, RFC: 1, CLABE: 1 });
+  const masked = await readZip((await scan.mask!())!);
+  const everything = await archiveStrings(masked);
+  for (const v of [RFC, CURP, CLABE]) assert.ok(!everything.includes(v), v);
+  assert.match(everything, /Credencial con CURP \[CURP_1\]/);
+  assert.match(everything, /Contrato de servicios/);
+  const props = dec.decode(masked.find((e) => e.name === "docProps/core.xml")!.data);
+  assert.match(props, /<dc:creator><\/dc:creator>/);
+  assert.match(props, /<cp:lastModifiedBy><\/cp:lastModifiedBy>/);
+  assert.match(props, /<dc:title>Contrato<\/dc:title>/, "non-author fields stay");
+  // The embedded workbook is still a valid archive, with the cell masked.
+  const inner = await readZip(masked.find((e) => e.name === "word/embeddings/hoja.xlsx")!.data);
+  assert.match(readXlsx(inner).text, /\[CLABE_1\]/);
+});
+
+test("xlsx: chart caches and attribute values are swept; a clean result is required", async () => {
+  const { archiveStrings } = await import("../src/extension/files/sweep.ts");
+  const base = await readZip(await buildXlsx([["Nombre", "RFC"], ["Persona Inventada", RFC]], "Nomina"));
+  const chart = `<c:chartSpace xmlns:c="c"><c:title><c:v>RFC ${RFC}</c:v></c:title><c:pt idx="0" v="CURP ${CURP}"/></c:chartSpace>`;
+  const entries = [...base, { name: "xl/charts/chart1.xml", data: enc.encode(chart) }];
+  const scan = await scanFile(xlsxFile(await writeZip(entries)));
+  assert.ok(scan.status === "read");
+  if (scan.status !== "read") return;
+  assert.deepEqual(scan.analysis.counts, { RFC: 1, CURP: 1 });
+  const masked = await readZip((await scan.mask!())!);
+  const everything = await archiveStrings(masked);
+  assert.ok(!everything.includes(RFC) && !everything.includes(CURP));
+  // The same RFC gets the same label in the cell and in the chart.
+  assert.match(everything, /RFC \[RFC_1\]/);
+  assert.match(readXlsx(masked).text, /\[RFC_1\]/);
+});
+
 test("text files: UTF-8 masked; Windows-1252 keeps its bytes", async () => {
   const utf = await scanFile({ name: "nomina.csv", type: "text/csv", bytes: enc.encode(`Nombre,RFC\nPeña,${RFC}\n`) });
   assert.ok(utf.status === "read");
@@ -242,6 +292,56 @@ test("pdf redaction (MuPDF): IDs removed from the page content, labels written, 
   const raw = mupdf.Document.openDocument(out!, "application/pdf").asPDF()!.saveToBuffer("decompress").asUint8Array();
   const latin = new TextDecoder("latin1").decode(raw);
   assert.ok(!latin.includes(RFC) && !latin.includes(CLABE));
+});
+
+/** A PDF with IDs hidden outside the visible text: document info, a bookmark, an attached file,
+ *  a link, a hidden layer, accessibility text and a marked-content ActualText. */
+function makeHostilePdf(): Uint8Array {
+  const stream = `BT /F1 12 Tf 72 720 Td (Contrato de servicios) Tj ET\n` +
+    `/OC /oc1 BDC BT /F1 12 Tf 72 690 Td (CURP oculta ${CURP}) Tj ET EMC\n` +
+    `/Span << /ActualText (RFC del cliente IMS421231I45) >> BDC BT /F1 12 Tf 72 660 Td (Cliente) Tj ET EMC`;
+  const file = `Cuenta CLABE ${CLABE}`;
+  const objs = [
+    "<< /Type /Catalog /Pages 2 0 R /Outlines 6 0 R /Names << /EmbeddedFiles << /Names [(datos.txt) 8 0 R] >> >> /OCProperties << /OCGs [10 0 R] /D << /OFF [10 0 R] >> >> /StructTreeRoot 11 0 R >>",
+    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> /Properties << /oc1 10 0 R >> >> /Annots [12 0 R] >>",
+    `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`,
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    "<< /Type /Outlines /First 7 0 R /Last 7 0 R /Count 1 >>",
+    `<< /Title (CURP ${CURP}) /Parent 6 0 R /Dest [3 0 R /Fit] >>`,
+    "<< /Type /Filespec /F (datos.txt) /EF << /F 9 0 R >> >>",
+    `<< /Type /EmbeddedFile /Length ${file.length} >>\nstream\n${file}\nendstream`,
+    "<< /Type /OCG /Name (oculto) >>",
+    `<< /Type /StructTreeRoot /K << /S /Figure /Alt (RFC ${RFC}) >> >>`,
+    `<< /Type /Annot /Subtype /Link /Rect [72 600 300 620] /A << /S /URI /URI (https://example.com/?clabe=${CLABE}) >> >>`,
+    `<< /Title (RFC ${RFC}) /Author (Persona Inventada) >>`,
+  ];
+  let out = "%PDF-1.5\n";
+  const offsets: number[] = [];
+  objs.forEach((o, i) => {
+    offsets.push(out.length);
+    out += `${i + 1} 0 obj\n${o}\nendobj\n`;
+  });
+  const xref = out.length;
+  out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n${offsets.map((o) => `${String(o).padStart(10, "0")} 00000 n \n`).join("")}`;
+  out += `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R /Info 13 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  return enc.encode(out);
+}
+
+test("pdf redaction: nothing is left outside the page either (info, bookmarks, attachments, links, hidden layer, accessibility text)", async () => {
+  const { redactPdf, pdfText, pdfStrings } = await import("../src/extension/pdf/redact.ts");
+  const { analyze } = await import("../src/extension/guard.ts");
+  const bytes = makeHostilePdf();
+  // The final check sees every one of them in the original.
+  const before = pdfStrings(bytes);
+  for (const v of [RFC, CURP, CLABE, "IMS421231I45"]) assert.ok(before.includes(v), `check sees ${v}`);
+  const out = redactPdf(bytes, (t) => analyze(t).findings);
+  assert.ok(out);
+  const after = `${pdfText(out!)}\n${pdfStrings(out!)}`;
+  for (const v of [RFC, CURP, CLABE, "IMS421231I45", "Persona Inventada"]) assert.ok(!after.includes(v), `${v} left in the file`);
+  assert.equal(analyze(after).risk.level, "none");
+  assert.match(pdfText(out!), /Contrato de servicios/);
+  assert.match(pdfText(out!), /\[CURP_1\]/, "the hidden layer's text was redacted and labelled");
 });
 
 test("pdf: masking prefers MuPDF redaction and falls back to text-only when the copy isn't clean", async () => {

@@ -3,7 +3,7 @@
 //   → {op: "open", bytes}            ← {texts} | {error}
 //   → {op: "apply", spans}           ← {bytes, text} | {error}
 // The port is closed after "apply"; the content script then removes the frame.
-import { openRedaction, pdfText, type Redaction } from "./redact.ts";
+import { openRedaction, pdfText, pdfStrings, type Redaction } from "./redact.ts";
 
 addEventListener("message", (e: MessageEvent) => {
   const port = e.ports[0];
@@ -19,7 +19,8 @@ addEventListener("message", (e: MessageEvent) => {
         const out = doc.apply(req.spans);
         doc.close();
         doc = null;
-        port.postMessage(out ? { bytes: out, text: pdfText(out) } : { error: "unsupported" });
+        // `text` is what the content script checks: the page text plus every string stored in the file.
+        port.postMessage(out ? { bytes: out, text: `${pdfText(out)}\n${pdfStrings(out)}` } : { error: "unsupported" });
         port.close();
       }
     } catch {

@@ -2,13 +2,13 @@
 // masked copy when the format allows it. Pure (no DOM, no extension APIs):
 // it runs in the content script and in Node tests.
 import type { DataType, Finding } from "../../engine/index.ts";
-import { analyze, type AckSet, type Analysis } from "../guard.ts";
+import { analyze, findingKeys, type AckSet, type Analysis } from "../guard.ts";
 import { decodeText, encodeMasked } from "./text.ts";
 import { readZip, writeZip, ZipError, type ZipEntry } from "./zip.ts";
 import { readXlsx, maskXlsx } from "./xlsx.ts";
 import { readDocx, readDocxNodes, maskDocx } from "./docx.ts";
 import { textToPdf } from "./pdf-write.ts";
-import { allText } from "./xml.ts";
+import { Labeler, sweepArchive, archiveStrings } from "./sweep.ts";
 
 export type FileKind = "text" | "xlsx" | "docx" | "pdf";
 export type Unreadable = "unsupported" | "too-big" | "damaged" | "encrypted";
@@ -82,12 +82,35 @@ function applyLabels(text: string, edits: readonly { start: number; end: number;
   return out + text.slice(pos);
 }
 
-/** True when no text inside the archive's XML parts would still prompt. */
-function zipIsClean(entries: readonly ZipEntry[], ack?: AckSet): boolean {
-  const dec = new TextDecoder();
-  const text = entries.filter((e) => /\.(xml|rels)$/i.test(e.name)).map((e) => allText(dec.decode(e.data))).join("\n");
-  return analyze(text, ack).risk.level === "none";
+/** True when nothing anywhere in the archive (every part, attribute and nested file) would still prompt. */
+async function archiveClean(entries: readonly ZipEntry[], ack?: AckSet): Promise<boolean> {
+  const text = await archiveStrings(entries).catch(() => null);
+  return text !== null && analyze(text, ack).risk.level === "none";
 }
+
+/**
+ * Text from places the format reader doesn't show (attributes, embedded files,
+ * chart caches...) that holds values the main text doesn't: added to the scan
+ * so the warning counts them. One line per string that holds a new value.
+ */
+async function extraText(entries: readonly ZipEntry[], main: string, ack?: AckSet): Promise<string> {
+  const all = await archiveStrings(entries).catch(() => "");
+  const known = new Set(findingKeys(main, analyze(main, ack).findings));
+  const lines = new Set<string>();
+  for (const f of analyze(all, ack).findings) {
+    if (known.has(findingKeys(all, [f])[0]!)) continue;
+    const from = all.lastIndexOf("\n", f.start) + 1;
+    const to = all.indexOf("\n", f.end);
+    lines.add(all.slice(from, to < 0 ? undefined : to));
+  }
+  return [...lines].join("\n");
+}
+
+const withExtra = (main: string, extra: string): string => (extra ? `${main}\n\n${extra}` : main);
+
+/** Main-pass labels as {value, label} pairs, to seed the sweep's numbering. */
+const seed = (text: string, edits: readonly { start: number; end: number; label: string }[]) =>
+  edits.map((e) => ({ value: text.slice(e.start, e.end), label: e.label }));
 
 export async function scanFile(file: { name: string; type: string; bytes: Uint8Array }, ack?: AckSet, readPdf?: PdfReader, redactPdf?: PdfRedactor): Promise<FileScan> {
   const kind = kindOf(file.name, file.type);
@@ -121,26 +144,33 @@ export async function scanFile(file: { name: string; type: string; bytes: Uint8A
       return { status: "read", kind, text, analysis, mask, textOnly: true };
     }
     const entries = await readZip(file.bytes);
+    const find = (t: string) => analyze(t, ack).findings;
     if (kind === "docx") {
       const doc = readDocxNodes(entries);
-      const analysis = analyze(doc.text, ack);
+      const text = withExtra(doc.text, await extraText(entries, doc.text, ack));
+      const analysis = analyze(text, ack);
       const mask = async (): Promise<Uint8Array | null> => {
-        const masked = maskDocx(entries, doc, labels(analysis.findings));
-        // Check both the document text (runs joined) and every XML part on its own.
-        if (analyze(readDocx(masked), ack).risk.level !== "none" || !zipIsClean(masked, ack)) return null;
+        const edits = labels(analysis.findings.filter((f) => f.end <= doc.text.length));
+        const masked = await sweepArchive(maskDocx(entries, doc, edits), find, new Labeler(seed(doc.text, edits)));
+        // Check the document text (runs joined) and every string in the archive.
+        if (analyze(readDocx(masked), ack).risk.level !== "none" || !(await archiveClean(masked, ack))) return null;
         return writeZip(masked);
       };
-      return { status: "read", kind, text: doc.text, analysis, mask };
+      return { status: "read", kind, text, analysis, mask };
     }
     const sheet = readXlsx(entries);
-    const analysis = analyze(sheet.text, ack);
+    const text = withExtra(sheet.text, await extraText(entries, sheet.text, ack));
+    const analysis = analyze(text, ack);
     const mask = async (): Promise<Uint8Array | null> => {
-      const masked = maskXlsx(entries, sheet, analysis.findings);
+      const inSheet = analysis.findings.filter((f) => f.end <= sheet.text.length);
+      const cells = maskXlsx(entries, sheet, inSheet);
+      if (!cells) return null;
+      const masked = await sweepArchive(cells, find, new Labeler(seed(sheet.text, labels(inSheet))));
       // Never hand over a "masked" file that still holds data the user didn't approve.
-      if (!masked || !zipIsClean(masked, ack)) return null;
+      if (!(await archiveClean(masked, ack))) return null;
       return writeZip(masked);
     };
-    return { status: "read", kind, text: sheet.text, analysis, mask };
+    return { status: "read", kind, text, analysis, mask };
   } catch (e) {
     if (e instanceof ZipError) return { status: "unreadable", reason: e.reason === "too-big" ? "too-big" : e.reason };
     if (e instanceof PdfError) return { status: "unreadable", reason: e.reason };
