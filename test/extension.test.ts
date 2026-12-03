@@ -176,3 +176,26 @@ test("network: site API hosts are inspected (Gemini)", () => {
   assert.equal(isInspectable("POST", url, "gemini.google.com", gemini.apiHosts), true);
   assert.equal(isInspectable("POST", new URL("https://play.google.com/log"), "gemini.google.com", gemini.apiHosts), false);
 });
+
+test("indicator: sits above the composer's right edge", async () => {
+  const { placeIndicator } = await import("../src/extension/layout.ts");
+  const vp = { width: 1280, height: 900 };
+  const size = { width: 240, height: 34 };
+  // Room above: right-aligned, 8px over the composer.
+  assert.deepEqual(placeIndicator({ top: 700, left: 300, right: 980, bottom: 780 }, size, vp), { top: 658, left: 740 });
+  // No room above (composer at the top): goes below.
+  assert.deepEqual(placeIndicator({ top: 10, left: 300, right: 980, bottom: 90 }, size, vp), { top: 98, left: 740 });
+  // No room either way (composer fills the viewport): inside its top-right corner.
+  assert.deepEqual(placeIndicator({ top: 0, left: 0, right: 1280, bottom: 900 }, size, vp), { top: 8, left: 1032 });
+  // Narrow composer near the left edge: kept inside the viewport.
+  assert.deepEqual(placeIndicator({ top: 500, left: 0, right: 100, bottom: 560 }, size, vp).left, 8);
+});
+
+test("indicator: typed data is flagged as it appears, and masking clears it", () => {
+  const partial = analyze("Mi CURP es HEGG560427MVZR");
+  assert.equal(partial.risk.level, "none");
+  const full = analyze("Mi CURP es HEGG560427MVZRRL04");
+  assert.equal(full.risk.level, "high");
+  assert.deepEqual(full.counts, { CURP: 1 });
+  assert.equal(analyze(maskText("Mi CURP es HEGG560427MVZRRL04", full.findings)).risk.level, "none");
+});

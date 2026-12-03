@@ -10,7 +10,7 @@ const $ = <T extends HTMLElement = HTMLElement>(id: string): T => document.getEl
 const lang = isSpanish() ? "es-MX" : "en-US";
 const num = new Intl.NumberFormat(lang);
 const ACTION_KEY: Record<Action, MessageKey> = { masked: "actionMasked", cancelled: "actionCancelled", sent: "actionSent", monitored: "actionMonitored" };
-const LAYER_KEY: Record<Layer, MessageKey> = { paste: "layerPaste", send: "layerSend", network: "layerNetwork" };
+const LAYER_KEY: Record<Layer, MessageKey> = { paste: "layerPaste", typing: "layerTyping", send: "layerSend", network: "layerNetwork" };
 const TYPE_HINT: Record<DataType, MessageKey> = { RFC: "typeHintRFC", CURP: "typeHintCURP", CLABE: "typeHintCLABE" };
 const siteName = (id: string): string => SITES.find((s) => s.id === id)?.name ?? t("siteOther");
 
