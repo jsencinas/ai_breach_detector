@@ -10,6 +10,7 @@ import { siteFor, GENERIC_SITE } from "./sites.ts";
 import { makeEvent, type Action, type Layer, type Mode } from "./events.ts";
 import { getSettings, onSettingsChange, recordEvent } from "./store.ts";
 import { showNotice } from "./notice.ts";
+import { showIndicator, hideIndicator, indicatorVisible } from "./indicator.ts";
 import type { Counts } from "./guard.ts";
 import type { RiskLevel } from "../engine/index.ts";
 import {
@@ -23,7 +24,10 @@ const ack = new AckSet();
 // Policy mode. "warn" until storage answers (a few ms after document_start).
 let mode: Mode = "warn";
 void getSettings().then((s) => (mode = s.mode));
-onSettingsChange((s) => (mode = s.mode));
+onSettingsChange((s) => {
+  mode = s.mode;
+  if (mode === "monitor") hideIndicator();
+});
 
 const ACTION: Record<Decision, Action> = { mask: "masked", cancel: "cancelled", send: "sent" };
 
@@ -142,6 +146,55 @@ window.addEventListener(
     const composer = [...form.querySelectorAll<HTMLElement>("textarea, [contenteditable]")].find((c) => isComposer(c, site));
     if (!composer) return;
     void guardSend(e, composer, () => form.requestSubmit());
+  },
+  true,
+);
+
+// ---- Live typing indicator -------------------------------------------------
+// While the user types, a badge next to the composer shows what it holds right
+// now, with a one-click mask. Read-only until clicked; never blocks. Hidden in
+// monitor mode (measure without changing behaviour).
+
+let live: Editable | null = null;
+let liveTimer = 0;
+let livePoll = 0;
+
+function refreshLive(): void {
+  liveTimer = 0;
+  const composer = live;
+  if (!composer || !composer.isConnected || mode === "monitor") return stopLive();
+  const a = analyze(readText(composer), ack);
+  if (!needsPrompt(a)) return stopLive();
+  showIndicator(composer, { level: a.risk.level, counts: a.counts, onMask: () => maskLive(composer) });
+  // Editors clear or rewrite the composer without input events (after send, for
+  // example), so re-check every so often while the badge is up.
+  if (!livePoll) livePoll = window.setInterval(refreshLive, 700);
+}
+
+function stopLive(): void {
+  hideIndicator();
+  if (livePoll) clearInterval(livePoll);
+  livePoll = 0;
+}
+
+function maskLive(composer: Editable): void {
+  const text = readText(composer);
+  const a = analyze(text, ack);
+  stopLive();
+  if (!needsPrompt(a)) return;
+  replaceAll(composer, maskText(text, a.findings));
+  record("typing", "masked", a.risk.level, a.counts);
+}
+
+window.addEventListener(
+  "input",
+  (e: Event) => {
+    const target = editableFrom(e.target);
+    if (!target || !isComposer(target, site)) return;
+    live = target;
+    if (liveTimer) clearTimeout(liveTimer);
+    // Rules take well under a millisecond; the delay only avoids flicker mid-word.
+    liveTimer = window.setTimeout(refreshLive, indicatorVisible() ? 120 : 250);
   },
   true,
 );

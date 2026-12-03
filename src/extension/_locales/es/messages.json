@@ -199,5 +199,19 @@
   },
   "dashClearConfirm": {
     "message": "¿Borrar todos los eventos guardados? No se puede deshacer."
+  },
+  "layerTyping": {
+    "message": "Al escribir"
+  },
+  "indicatorFound": {
+    "message": "$COUNTS$ en tu mensaje",
+    "placeholders": {
+      "counts": {
+        "content": "$1"
+      }
+    }
+  },
+  "indicatorMask": {
+    "message": "Enmascarar"
   }
 }

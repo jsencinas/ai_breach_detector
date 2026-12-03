@@ -59,11 +59,18 @@ Click **Enmascarar y pegar**, then send the message.
 - If someone asks: the chatbot's own bubble may redraw what was typed, but the network request
   carries only placeholders (AI Guard also checks the request itself as it leaves).
 
-### 4. Typing it by hand doesn't get past it either (30 s, optional)
+### 4. Typing it by hand doesn't get past it either (1 min)
 
 Type `Mi CURP es ` and then the CURP from the sheet's last row **by hand** (pasting it would
-trigger the paste warning instead), then press Enter. The warning appears on send too. Click
-**Cancelar**: nothing is sent.
+trigger the paste warning instead).
+
+- As soon as the CURP is complete, a small badge appears above the message box: "1 CURP en tu
+  mensaje" with **Enmascarar**. Pause before the last character: with 17 of 18 characters
+  there's no badge, because it isn't a CURP yet. (A wrong last digit still shows a softer,
+  amber badge on purpose: it's probably a mistyped real CURP.)
+- Press Enter without masking: the warning sheet appears on send too. Click **Cancelar**:
+  nothing is sent.
+- Click **Enmascarar** on the badge: the CURP becomes `[CURP_1]` right in the box.
 
 ### 5. The manager's view (1 min)
 

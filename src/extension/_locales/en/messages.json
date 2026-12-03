@@ -199,5 +199,19 @@
   },
   "dashClearConfirm": {
     "message": "Delete all saved events? This can't be undone."
+  },
+  "layerTyping": {
+    "message": "While typing"
+  },
+  "indicatorFound": {
+    "message": "$COUNTS$ in your message",
+    "placeholders": {
+      "counts": {
+        "content": "$1"
+      }
+    }
+  },
+  "indicatorMask": {
+    "message": "Mask"
   }
 }
