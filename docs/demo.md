@@ -13,15 +13,19 @@ that the engine catches all 15 IDs.
 
 1. `npm run build`, then load `dist/chrome` in Chrome: `chrome://extensions` → Developer mode →
    "Load unpacked". Pin the AI Guard icon to the toolbar.
-2. Open the popup: every site should show **Activo**. Click **Abrir panel**:
+2. Set Chrome's language to **Español** (Settings → Languages, "Display Google Chrome in this
+   language") and restart it: the warning and the dashboard follow Chrome's own language, not the
+   page's. With Chrome in English, everything below shows in English ("Mask and paste",
+   "Cancel"...).
+3. Open the popup: every site should show **Activo**. Click **Abrir panel**:
    - mode **Advertir**;
    - **Borrar datos**, so the dashboard starts empty.
-3. Open `demo/nomina-demo.txt` in a text editor, ready to copy.
-4. Open the chatbot in a tab: **Gemini** (`gemini.google.com`, verified 2026-12-01, works signed
+4. Open `demo/nomina-demo.txt` in a text editor, ready to copy.
+5. Open the chatbot in a tab: **Gemini** (`gemini.google.com`, verified 2026-12-01, works signed
    out). ChatGPT is the backup (verified, but its signed-out page can hang the browser about a
    minute after a reply; that happens without the extension too).
-5. Do one dry run of steps 1 to 3 below, then **Borrar datos** again.
-6. Fallback with no internet: serve the repo (`python3 -m http.server 8765 --bind 127.0.0.1`) and
+6. Do one dry run of steps 1 to 3 below, then **Borrar datos** again.
+7. Fallback with no internet: serve the repo (`python3 -m http.server 8765 --bind 127.0.0.1`) and
    open `http://127.0.0.1:8765/test/fixture/composer.html`. Same warning, no chatbot reply.
 
 ## On stage
@@ -41,6 +45,9 @@ Copy the whole sheet and paste it into the chatbot's message box.
 - Point at the preview **"Así quedaría al enmascararlo"**: the IDs become `[RFC_1]`, `[CURP_1]`,
   `[CLABE_1]`...
 - Point at the note at the bottom: checked in the browser, nothing has left the device.
+
+Verified 2026-12-02 on live Gemini with this exact sheet: the warning counts 5 RFC, 5 CURP and
+5 CLABE, masking pastes only placeholders, and Gemini answers the ISR question.
 
 ### 3. Mask and still get the answer (1 min)
 
