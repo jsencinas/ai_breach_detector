@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { analyze, AckSet, valueKey, findingKeys, maskedExcerpt } from "../src/extension/guard.ts";
 import { inspect, scanText, isInspectable } from "../src/extension/network-guard.ts";
-import { buildManifest } from "../src/extension/manifest.ts";
+import { buildManifest, ICONS } from "../src/extension/manifest.ts";
 import { SITES, siteFor, matchPatterns, GENERIC_SITE } from "../src/extension/sites.ts";
 import { maskText, detect } from "../src/engine/index.ts";
 
@@ -213,5 +213,21 @@ test("manifest: the CSP only adds WebAssembly compilation for extension pages (M
     assert.deepEqual(buildManifest(target, "0.1.0")["content_security_policy"], {
       extension_pages: "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'",
     });
+  }
+});
+
+test("manifest: the logo is set for the extension and the toolbar, and every icon file exists at its size", async () => {
+  const { readFile } = await import("node:fs/promises");
+  for (const target of ["chrome", "firefox"] as const) {
+    const m = buildManifest(target, "0.1.0") as { icons: Record<string, string>; action: { default_icon: Record<string, string> } };
+    assert.deepEqual(m.icons, ICONS);
+    assert.deepEqual(m.action.default_icon, { "16": ICONS["16"], "32": ICONS["32"] });
+  }
+  for (const [size, path] of Object.entries(ICONS)) {
+    const png = await readFile(new URL(`../src/extension/${path}`, import.meta.url));
+    assert.equal(png.toString("latin1", 1, 4), "PNG", path);
+    // IHDR width and height (big-endian at bytes 16 and 20).
+    assert.equal(png.readUInt32BE(16), Number(size), `${path} width`);
+    assert.equal(png.readUInt32BE(20), Number(size), `${path} height`);
   }
 });

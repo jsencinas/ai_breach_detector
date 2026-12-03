@@ -303,20 +303,21 @@ td { padding: 9px 0; border-bottom: 1px solid var(--ui-line); }
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="shield" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Zm-1 6h2v6h-2V8Zm0 8h2v2h-2v-2Z"/></symbol>
+  <symbol id="logo" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#0F766E"/><path d="M40 32H28v64h12M88 32h12v64H88" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><rect x="44" y="53" width="40" height="22" rx="11" fill="#99F6E4"/></symbol>
   <symbol id="ok" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Zm-1.2 13.6-3.5-3.5 1.4-1.4 2.1 2.1 4.9-4.9 1.4 1.4-6.3 6.3Z"/></symbol>
 </svg>
 
 <main class="stage" id="stage">
 
   <!-- 1 -->
-  <section class="slide slide1" data-notes="Abran con la ventana. El nombre: protege lo que mandas a la IA, pero no usa IA. Mientras se cubren los datos: 'Esto hace Guardia de IA: antes de que la nómina llegue a un chatbot, cambia el RFC, la CURP y la cuenta por etiquetas. El nombre y el sueldo se quedan, así el chatbot sigue ayudando.' (20 s)">
+  <section class="slide slide1" data-notes="Abran con la ventana. El nombre: detecta fugas de datos hacia la IA, pero no usa IA. En el navegador la extensión se llama Guardia de IA. Mientras se cubren los datos: 'Esto hace Guardia de IA: antes de que la nómina llegue a un chatbot, cambia el RFC, la CURP y la cuenta por etiquetas. El nombre y el sueldo se quedan, así el chatbot sigue ayudando.' (20 s)">
     <div class="txt">
-      <h1>Guardia de IA</h1>
+      <h1>AI Breach Detector</h1>
       <p class="sub">Revisa tu nómina antes de que llegue a un chatbot: al pegarla, escribirla o adjuntarla.</p>
       <p class="foot">Extensión para Chrome, Edge y Firefox, en ChatGPT, Gemini y Claude.<br>Persona y datos ficticios, con dígitos verificadores válidos.</p>
     </div>
     <div class="win" aria-label="Chatbot con un mensaje de nómina cuyos datos personales se enmascaran">
-      <div class="bar"><i></i><i></i><i></i><span class="url">chatbot.ejemplo</span><svg class="ext"><use href="#shield"/></svg></div>
+      <div class="bar"><i></i><i></i><i></i><span class="url">chatbot.ejemplo</span><svg class="ext"><use href="#logo"/></svg></div>
       <div class="page">
         <div class="msg">Calcula el ISR de esta nómina:<br>Mariana Esparza Villalobos
           <span class="m"><span class="raw id">EAVM910314P25</span><span class="ph pill">RFC_1</span></span>
@@ -368,7 +369,7 @@ td { padding: 9px 0; border-bottom: 1px solid var(--ui-line); }
       </div>
     </div>
     <div class="win">
-      <div class="bar"><i></i><i></i><i></i><span class="url">chatbot.ejemplo</span><svg class="ext"><use href="#shield"/></svg></div>
+      <div class="bar"><i></i><i></i><i></i><span class="url">chatbot.ejemplo</span><svg class="ext"><use href="#logo"/></svg></div>
       <div class="page">
         <div class="flow">
           <div class="mine">
@@ -387,7 +388,7 @@ td { padding: 9px 0; border-bottom: 1px solid var(--ui-line); }
   </section>
 
   <!-- 4 -->
-  <section class="slide inst" data-notes="Dos navegadores, tres pasos cada uno. En Firefox el complemento es temporal: se quita al cerrar Firefox, hasta que esté en la tienda de Mozilla. Al final, el escudo debe decir Activo en ChatGPT, Claude y Gemini. (25 s)">
+  <section class="slide inst" data-notes="Dos navegadores, tres pasos cada uno. En Firefox el complemento es temporal: se quita al cerrar Firefox, hasta que esté en la tienda de Mozilla. Al final, el ícono de la extensión debe decir Activo en ChatGPT, Claude y Gemini. (25 s)">
     <div class="txt">
       <h2>Se instala en un minuto</h2>
       <div class="br">
@@ -407,14 +408,14 @@ td { padding: 9px 0; border-bottom: 1px solid var(--ui-line); }
         </ol>
         <p class="note">Firefox 128 o más reciente. Es temporal: se quita al cerrar Firefox.</p>
       </div>
-      <p class="foot">Al final, abre el escudo: cada sitio debe decir «Activo». Si dice «Sin acceso», toca «Dar acceso a los sitios».</p>
+      <p class="foot">Al final, abre el ícono de la extensión: cada sitio debe decir «Activo». Si dice «Sin acceso», toca «Dar acceso a los sitios».</p>
     </div>
     <div class="win">
-      <div class="bar"><i></i><i></i><i></i><span class="url">chrome://extensions</span><svg class="ext"><use href="#shield"/></svg></div>
+      <div class="bar"><i></i><i></i><i></i><span class="url">chrome://extensions</span><svg class="ext"><use href="#logo"/></svg></div>
       <div class="page">
         <div class="ext-hd"><h4>Extensiones</h4><span class="toggle">Modo de desarrollador <span class="sw" style="--d:.9s"></span></span></div>
         <div class="dev" data-a style="--d:1.3s"><span class="hot">Cargar descomprimida</span><span>Empaquetar extensión</span><span>Actualizar</span></div>
-        <div class="card" data-a style="--d:1.8s"><svg><use href="#shield"/></svg><div><b>Guardia de IA</b><span>Detecta RFC, CURP y CLABE antes de enviar.</span></div><span class="sw" style="--d:2.3s"></span></div>
+        <div class="card" data-a style="--d:1.8s"><svg><use href="#logo"/></svg><div><b>Guardia de IA</b><span>Detecta RFC, CURP y CLABE antes de enviar.</span></div><span class="sw" style="--d:2.3s"></span></div>
         <div class="popup" style="top:auto;bottom:30px;--d:2.7s" data-a>
           <b>Guardia de IA</b>
           <div>ChatGPT <em data-a="fade" style="--d:3.0s">Activo</em></div>
@@ -436,7 +437,7 @@ td { padding: 9px 0; border-bottom: 1px solid var(--ui-line); }
       </div>
     </div>
     <div class="win">
-      <div class="bar"><i></i><i></i><i></i><span class="url">chatbot.ejemplo</span><svg class="ext"><use href="#shield"/></svg></div>
+      <div class="bar"><i></i><i></i><i></i><span class="url">chatbot.ejemplo</span><svg class="ext"><use href="#logo"/></svg></div>
       <div class="page">
         <div class="comp">Pregúntale lo que quieras…</div>
         <div class="dim" data-a="fade" style="--d:0.5s"></div>
@@ -462,7 +463,7 @@ td { padding: 9px 0; border-bottom: 1px solid var(--ui-line); }
       </div>
     </div>
     <div class="win">
-      <div class="bar"><i></i><i></i><i></i><span class="url">chatbot.ejemplo</span><svg class="ext"><use href="#shield"/></svg></div>
+      <div class="bar"><i></i><i></i><i></i><span class="url">chatbot.ejemplo</span><svg class="ext"><use href="#logo"/></svg></div>
       <div class="page">
         <div class="msg" data-a style="--d:0.3s">¿Qué documentos necesito para darme de alta en el IMSS?</div>
         <p class="ans" data-a="fade" style="--d:0.6s">Necesitas tu CURP, una identificación oficial y un comprobante de domicilio…</p>
@@ -486,7 +487,7 @@ td { padding: 9px 0; border-bottom: 1px solid var(--ui-line); }
       <p class="foot">Probado en ChatGPT, Gemini y Claude, en Chrome, Edge y Firefox: el chatbot respondió sobre el archivo y solo vio las etiquetas.</p>
     </div>
     <div class="win">
-      <div class="bar"><i></i><i></i><i></i><span class="url">chatbot.ejemplo</span><svg class="ext"><use href="#shield"/></svg></div>
+      <div class="bar"><i></i><i></i><i></i><span class="url">chatbot.ejemplo</span><svg class="ext"><use href="#logo"/></svg></div>
       <div class="page">
         <div class="file pdf"><i>PDF</i><div>nomina-quincena.pdf<span>PDF, 1 página</span></div></div>
         <div class="comp">Revisa si el ISR de esta nómina cuadra.</div>
@@ -511,7 +512,7 @@ td { padding: 9px 0; border-bottom: 1px solid var(--ui-line); }
       <p class="result" data-a="fade" style="--d:2.6s">En 720 textos de prueba ficticios (español, inglés y mezclados) encontró todos los RFC, CURP y CLABE bien escritos y no avisó en ningún texto sin datos personales.</p>
     </div>
     <div class="win">
-      <div class="bar"><i></i><i></i><i></i><span class="url">chatbot.ejemplo</span><svg class="ext"><use href="#shield"/></svg></div>
+      <div class="bar"><i></i><i></i><i></i><span class="url">chatbot.ejemplo</span><svg class="ext"><use href="#logo"/></svg></div>
       <div class="page ver">
         <div class="row" data-a style="--d:0.4s"><div class="msg">Transfiere a la CLABE <span class="id">002010077777777771</span></div><span class="verdict"><b class="y">Avisa</b>Verificador correcto, banco real y la palabra «CLABE» al lado.</span></div>
         <div class="row" data-a style="--d:0.9s"><div class="msg">Transfiere a la CLABE <span class="id">002010077777777772</span></div><span class="verdict"><b class="n">Ignora</b>Un dígito distinto: el verificador no cuadra.</span></div>
@@ -528,7 +529,7 @@ td { padding: 9px 0; border-bottom: 1px solid var(--ui-line); }
       <p>Si eliges «de todos modos» (al enviar, pegar o adjuntar), ese dato no vuelve a pedir confirmación en la página, aunque se revise otra vez. Lo resuelve un conjunto hash (<code>Set</code>).</p>
     </div>
     <div class="win">
-      <div class="bar"><i></i><i></i><i></i><span class="url">Guardia de IA: datos que ya aprobaste, solo en memoria</span><svg class="ext"><use href="#shield"/></svg></div>
+      <div class="bar"><i></i><i></i><i></i><span class="url">Guardia de IA: datos que ya aprobaste, solo en memoria</span><svg class="ext"><use href="#logo"/></svg></div>
       <div class="page">
         <div class="hs">
           <div class="hc" data-a style="--d:0.35s">
@@ -587,7 +588,7 @@ td { padding: 9px 0; border-bottom: 1px solid var(--ui-line); }
       <p class="foot" style="color:var(--ink);font-size:22px;font-weight:600">Guarda tipo, cantidad, sitio, fecha, momento y acción. Nunca el texto ni los datos. Se exporta a CSV.</p>
     </div>
     <div class="win">
-      <div class="bar"><i></i><i></i><i></i><span class="url">Guardia de IA: panel</span><svg class="ext"><use href="#shield"/></svg></div>
+      <div class="bar"><i></i><i></i><i></i><span class="url">Guardia de IA: panel</span><svg class="ext"><use href="#logo"/></svg></div>
       <div class="page dash">
         <h4>Esta semana</h4>
         <div class="tiles">
@@ -628,7 +629,7 @@ td { padding: 9px 0; border-bottom: 1px solid var(--ui-line); }
       </div>
     </div>
     <div class="win">
-      <div class="bar"><i></i><i></i><i></i><span class="url">chatbot.ejemplo</span><svg class="ext"><use href="#shield"/></svg></div>
+      <div class="bar"><i></i><i></i><i></i><span class="url">chatbot.ejemplo</span><svg class="ext"><use href="#logo"/></svg></div>
       <div class="page">
         <div class="comp">Calcula el ISR de cada empleado de esta captura.</div>
         <div class="dim" data-a="fade" style="--d:0.5s"></div>
@@ -654,7 +655,7 @@ td { padding: 9px 0; border-bottom: 1px solid var(--ui-line); }
       <p class="foot">Pruébalo con la nómina ficticia <code>demo/nomina-demo.txt</code> o los archivos de <code>demo/archivos</code><br>github.com/jsencinas/ai_breach_detector<br>Código abierto, licencia AGPL-3.0.</p>
     </div>
     <div class="win">
-      <div class="bar"><i></i><i></i><i></i><span class="url">chatbot.ejemplo</span><svg class="ext"><use href="#shield"/></svg></div>
+      <div class="bar"><i></i><i></i><i></i><span class="url">chatbot.ejemplo</span><svg class="ext"><use href="#logo"/></svg></div>
       <div class="page">
         <div class="msg" data-a style="--d:0.4s">Repite exactamente este texto, sin cambios: Mi CLABE es <span class="pill">CLABE_1</span></div>
         <p class="ans" data-a="fade" style="--d:1.0s"><span data-type="Mi CLABE es [CLABE_1]" data-at="1300" data-step="55">Mi CLABE es [CLABE_1]</span></p>

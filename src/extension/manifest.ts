@@ -8,6 +8,9 @@ export type Target = "chrome" | "firefox";
 /** Stable add-on id for Firefox (AMO). Do not change once published. */
 export const GECKO_ID = "{12ce8cc1-7f78-46ce-a697-ed53e2b6e344}";
 
+/** The logo (src/extension/icons/): PNGs for every browser; 16 and 32 px are pixel-aligned drawings. */
+export const ICONS = { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png", "128": "icons/icon-128.png" } as const;
+
 export function buildManifest(target: Target, version: string): Record<string, unknown> {
   const matches = matchPatterns();
   const manifest: Record<string, unknown> = {
@@ -19,7 +22,8 @@ export function buildManifest(target: Target, version: string): Record<string, u
     // storage: events and settings, kept in this browser only (phase 3).
     permissions: ["storage"],
     host_permissions: matches,
-    action: { default_popup: "popup.html", default_title: "__MSG_extName__" },
+    icons: ICONS,
+    action: { default_popup: "popup.html", default_title: "__MSG_extName__", default_icon: { "16": ICONS["16"], "32": ICONS["32"] } },
     content_scripts: [
       // Network hook: must run in the page's own world, before the page grabs fetch.
       { matches, js: ["main-world.js"], run_at: "document_start", world: "MAIN" },

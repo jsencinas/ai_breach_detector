@@ -49,6 +49,7 @@ for (const target of targets) {
   await cp(new URL("node_modules/mupdf/dist/mupdf-wasm.wasm", root), new URL("mupdf-wasm.wasm", out));
   await writeFile(new URL("manifest.json", out), JSON.stringify(buildManifest(target, version), null, 2) + "\n");
   await cp(new URL("_locales/", src), new URL("_locales/", out), { recursive: true });
+  await cp(new URL("icons/", src), new URL("icons/", out), { recursive: true });
   for (const f of ["popup.html", "popup.css"]) await cp(new URL(`popup/${f}`, src), new URL(f, out));
   for (const f of ["dashboard.html", "dashboard.css"]) await cp(new URL(`dashboard/${f}`, src), new URL(f, out));
   console.log(`built dist/${target}`);
