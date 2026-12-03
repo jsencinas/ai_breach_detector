@@ -56,7 +56,14 @@ test("Hard negative: ordinary text and long numbers", () => {
   const text =
     "The meeting is on 2026-12-01 at 10:00. Call 5512345678. " +
     "Ticket 4000123412341234 is closed. La reunión es el lunes, total $12,345.67 MXN.";
-  assert.deepEqual(detect(text), []);
+  // Since card detection, the ticket number (a Luhn-valid Visa shape) is found, but "Ticket"
+  // caps it below the prompt threshold, like a CLABE-shaped order number: masked only if the
+  // user masks the message for other data, never a warning on its own.
+  const found = detect(text);
+  assert.deepEqual(types(found), ["CARD"]);
+  assert.ok(found[0]!.signals.includes("context-negative"));
+  assert.equal(assessRisk(found).level, "none");
+  assert.deepEqual(detect(text.replace("4000123412341234", "4000123412341235")), [], "with a bad Luhn digit: nothing");
 });
 
 test("Generic RFC is not reported by default", () => {
@@ -142,4 +149,40 @@ test("RFC with a failed checksum and no context is masked but does not prompt al
   assert.equal(fs[0]!.confidence, 0.35);
   assert.equal(assessRisk(fs).level, "none");
   assert.equal(assessRisk(detect("Mi RFC es GODE561231GR9")).level, "medium"); // context still prompts
+});
+
+test("Card: grouped with context is high risk; bare prompts; label is [TARJETA_n]", () => {
+  const text = "Pagué con mi tarjeta de débito 4111 1111 1111 1111 y me cobraron dos veces.";
+  const f = detect(text);
+  assert.deepEqual(types(f), ["CARD"]);
+  assert.equal(assessRisk(f).level, "high");
+  assert.equal(maskText(text, f), "Pagué con mi tarjeta de débito [TARJETA_1] y me cobraron dos veces.");
+  // A bare 16-digit card number still warns (medium): that's what a pasted card looks like.
+  assert.equal(assessRisk(detect("4111111111111111")).level, "medium");
+  assert.equal(assessRisk(detect("My card is 5555-5555-5555-4444, exp 08/29")).level, "high");
+  assert.equal(assessRisk(detect("Amex 3782 822463 10005")).level, "high"); // 4-6-5 groups
+});
+
+test("Card: no Luhn, no network, or order context means no warning", () => {
+  assert.deepEqual(detect("tarjeta 4111111111111112"), []);
+  assert.deepEqual(detect("tarjeta 9111111111111110"), []);
+  assert.equal(assessRisk(detect("Pedido 4111111111111111 enviado")).level, "none");
+  assert.deepEqual(detect("timestamp 1764633600000"), []); // 13 digits starting with 1
+  assert.deepEqual(detect("1234 5678 9012 3456 7890 1234"), [], "a longer digit run is not cut into a card");
+});
+
+test("Card vs CLABE: an 18-digit valid CLABE of a known bank stays a CLABE", () => {
+  // Build CLABEs of brokerage/STP-style codes (6xx), whose leading 6 is also Maestro/Discover's,
+  // and keep the ones that also pass Luhn: they must still be reported as CLABE.
+  const both: string[] = [];
+  for (const bank of ["600", "601", "646", "659"]) {
+    for (let i = 0; both.length < 8 && i < 400; i++) {
+      const first17 = bank + String(10_000_000_000_000 + i * 7919).padStart(14, "0");
+      const c = first17 + clabeCheckDigit(first17);
+      const sum = [...c].reverse().reduce((s, d, k) => s + (k % 2 ? ((+d * 2) % 10) + Math.floor((+d * 2) / 10) : +d), 0);
+      if (sum % 10 === 0) both.push(c);
+    }
+  }
+  assert.ok(both.length >= 4);
+  for (const c of both) assert.deepEqual(types(detect(`tarjeta o cuenta ${c}`)), ["CLABE"], c);
 });
