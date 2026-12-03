@@ -1,1 +1,155 @@
-# ai_breach_detector
+# AI Guard · Guardia de IA
+
+**A browser extension that stops Mexican personal data — RFC, CURP and CLABE — from reaching AI chatbots.**
+It checks what you paste, type, send and attach on ChatGPT, Claude, Gemini and Copilot, and offers to
+replace each ID with a label like `[RFC_1]` before anything leaves your computer. The chatbot still
+helps; it just never sees the real data.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/img/warning-sheet-dark.png">
+    <img src="docs/img/warning-sheet-light.png" alt="AI Guard warning: the attached payroll file contains 5 RFC, 5 CURP and 5 CLABE, with a preview of the masked rows and the buttons Attach anyway, Cancel, and Mask and attach" width="560">
+  </picture>
+</p>
+
+> Everything runs in your browser. No account, no server, and the extension never sends your text anywhere.
+> All data in this repository and its screenshots is fictitious.
+
+## Why
+
+Accounting firms, payroll and HR teams, clinics and notaries paste spreadsheets and documents into
+AI chatbots every day. A single payroll row holds an RFC (tax ID), a CURP (national population ID)
+and a CLABE (bank account): enough to impersonate an employee or redirect a payment. AI Guard
+catches those IDs at the moment they would leave the browser and lets the person decide.
+
+## What it does
+
+- **Paste:** a sheet appears *before* the text lands in the message box, with a masked preview.
+- **Typing:** a small badge shows "1 CURP en tu mensaje" as soon as an ID is complete, with one-click masking.
+- **Send:** Enter and the send button are checked too, so typed data can't slip through.
+- **File uploads:** files attached, dropped or pasted are read in the browser first, and **Mask and attach** sends a copy with labels; your own file isn't changed.
+  - Excel (`.xlsx`) and Word (`.docx`): the copy keeps the original formatting.
+  - Text files (CSV, TXT, JSON…): the copy keeps the original encoding.
+  - PDF: the copy is the same PDF with each ID removed and its label written in its place; the rest of the page is untouched. If that isn't possible, the copy is a new PDF with only the text.
+  - Files it can't read (images, old `.xls`, password-protected, over 25 MB): it asks before attaching.
+- **Network safety net:** the message is checked again as it leaves the page (`fetch`, XHR, WebSocket), in case a site's interface changes.
+- **Local dashboard:** a weekly report of what was detected and what people chose, with CSV export.
+  It stores only metadata (data type, count, site, time, action), never text or values.
+- **Monitor mode:** count without blocking, to measure for a week before enforcing.
+- **Spanish and English** interface, following the browser's language.
+
+## How detection works
+
+There is no AI model inside: detection is deterministic, explainable and takes well under a millisecond.
+
+1. **Validators.** Regular expressions find candidates; each is confirmed with its official check
+   digit (CLABE: weights 3‑7‑1 mod 10; CURP: mod 10 over the RENAPO alphabet; RFC: SAT mod 11),
+   valid dates and state codes, and the official Banxico list of bank codes.
+2. **Context.** Nearby words in Spanish and English raise confidence ("cuenta", "transferencia",
+   "tax ID") or lower it ("pedido", "lote", "serie", "tracking"), so an 18-digit order number
+   doesn't trigger a warning.
+3. **Risk.** Several kinds of data together (name + RFC + CLABE) raise the risk; low-confidence matches are masked but don't prompt.
+
+An optional on-device model for names and addresses has been benchmarked (`docs/model-benchmark.md`)
+but is not part of the extension.
+
+### Evaluation
+
+Measured on a synthetic set of 720 documents in Spanish, English and mixed text, with 1,563
+labelled IDs and 241 look-alike decoys (`eval/`):
+
+| | RFC | CURP | CLABE |
+|---|---|---|---|
+| Recall (well-formed IDs) | 100% | 100% | 100% |
+| Precision at the warning threshold | 100% | 100% | 100% |
+
+Documents without IDs that trigger a warning: 0%. The rules were tuned on a separate set built from
+the same templates, so these numbers are optimistic; real documents will be harder. A CLABE with a
+typo is never flagged, by design. Full results: [`eval/results/rules.md`](eval/results/rules.md).
+
+## Privacy by design
+
+1. **Local processing.** Text and files are checked inside the browser; nothing is sent to us or anyone else.
+2. **Metadata only.** The dashboard keeps the type, count, site, time and action, never the text, the values or file names. It stays in the browser and is deleted after 90 days.
+3. **Minimal permissions.** Access only to the chatbot sites, plus `storage`. No access to other websites.
+4. **Synthetic data only** in tests, examples and screenshots.
+
+AI Guard reduces risk; it doesn't make anyone compliant with a data-protection law.
+
+## Browser and site support
+
+| | Chrome / Edge | Firefox |
+|---|---|---|
+| Build | ✅ | ✅ |
+| Gemini | ✅ verified live: paste, typing, send, network layer | not yet verified live |
+| ChatGPT | ✅ verified live: send and network layer | not yet verified live |
+| Claude, Copilot | supported, not yet verified live | not yet verified live |
+
+File uploads are verified on a local test page in both Chromium and Firefox; a live check on a
+signed-in chatbot is pending.
+
+## Install from source
+
+Requires [Node.js](https://nodejs.org/) 22.18 or newer.
+
+```sh
+git clone https://github.com/jsencinas/ai_breach_detector.git
+cd ai_breach_detector
+npm install
+npm run build
+```
+
+- **Chrome / Edge:** open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and choose `dist/chrome`.
+- **Firefox:** open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on** and choose `dist/firefox/manifest.json` (removed when Firefox closes).
+
+Then open the extension's popup: every site should show as active.
+
+### Try it
+
+- Copy `demo/nomina-demo.txt` (a fake payroll sheet) and paste it into a chatbot.
+- Attach any file from [`demo/archivos/`](demo/archivos/): fake IMSS forms, a severance agreement, a tax certificate, supplier payments and more.
+- No internet? Serve the repo (`python3 -m http.server 8765 --bind 127.0.0.1`) and open `http://127.0.0.1:8765/test/fixture/composer.html`.
+
+A step-by-step script for a live demo is in [`docs/demo.md`](docs/demo.md), and a 5-minute
+presentation (Spanish) in [`docs/presentacion/index.html`](docs/presentacion/index.html).
+
+## Development
+
+| Command | What it does |
+|---|---|
+| `npm run check` | Type check, tests and build. Run before every commit. |
+| `npm test` | All tests (`node --test`) |
+| `npm run typecheck` | Strict TypeScript check of the engine (no DOM) and the extension |
+| `npm run build` | Build `dist/chrome` (also for Edge) and `dist/firefox` |
+| `npm run eval:rules` | Score the rule engine on the evaluation set |
+| `npm run demo:generate` | Regenerate the fake payroll sheet |
+| `npm run demo:files` | Regenerate the upload demo files |
+
+```
+src/engine/       Rule engine: validators, context scoring, risk, masking. No dependencies, no DOM.
+src/extension/    The extension: content scripts, warning sheet, network hook, popup, dashboard.
+  files/          File readers for uploads (ZIP, XLSX, DOCX, text).
+  pdf/            PDF reading with pdf.js and redaction with MuPDF, each loaded only when needed.
+src/eval/         Synthetic evaluation set generator.
+test/             Unit tests and a local test page.
+eval/             Evaluation set and results.
+docs/             Demo script, model benchmark, presentation.
+```
+
+The rule engine has no runtime dependencies so it stays easy to audit. Contributor and agent
+conventions live in [`CLAUDE.md`](CLAUDE.md).
+
+## Known limitations
+
+- Only RFC, CURP and CLABE today; names, addresses and other IDs are not detected.
+- It doesn't see desktop apps, phones, other browsers, images or scanned PDFs.
+- Chatbot interfaces change often; the network check is the safety net when they do.
+- Someone determined to bypass it can (for example, by splitting an ID). It guards against mistakes, not against intent.
+
+## License
+
+[GNU AGPL-3.0-or-later](LICENSE) © 2026 Jorge Sánchez Encinas. Versions published before December 3, 2026 were released under MIT.
+
+PDF reading uses [pdf.js](https://github.com/mozilla/pdf.js) by Mozilla (Apache-2.0), and PDF redaction uses [MuPDF](https://mupdf.com) by Artifex (AGPL-3.0). The
+presentation embeds the [Archivo](https://github.com/Omnibus-Type/Archivo) typeface (SIL Open Font
+License 1.1).

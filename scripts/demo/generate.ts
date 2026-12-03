@@ -1,5 +1,6 @@
-// Writes the fake payroll sheet used in the live demo to demo/nomina-demo.txt.
-// Usage: node scripts/demo/generate.ts   (deterministic; a test checks the file matches)
+// Writes the fake payroll sheet used in the live demo to demo/nomina-demo.txt,
+// and the same table as a spreadsheet, demo/nomina-demo.xlsx (for the upload demo).
+// Usage: node scripts/demo/generate.ts   (deterministic; a test checks both files match)
 //
 // Invented people with RFC, CURP and CLABE built like the real ones (valid check digits,
 // real bank codes) so the extension reacts as it would to a real sheet. Any match with a
@@ -7,6 +8,7 @@
 import { writeFile } from "node:fs/promises";
 import { Rng } from "../../src/eval/rng.ts";
 import { curp, rfcPerson, clabe, type Person } from "../../src/eval/ids.ts";
+import { buildXlsx } from "./xlsx.ts";
 
 export const DEMO_SEED = 777;
 
@@ -18,24 +20,33 @@ const STAFF: readonly (Omit<Person, "year" | "month" | "day"> & { role: string; 
   { first: "Ximena", last1: "Peña", last2: "Rojas", sex: "M", state: "DF", role: "Recepción", born: [2001, 1, 30], bank: "137", salary: 12900 },
 ];
 
-export function demoSheet(): string {
+const HEADER = ["Nombre", "Puesto", "RFC", "CURP", "CLABE", "Bruto", "ISR", "Neto"];
+
+/** The payroll rows: name, role, RFC, CURP, CLABE, gross, ISR, net. */
+export function demoRows(): (string | number)[][] {
   const rng = new Rng(DEMO_SEED);
-  const money = (n: number): string => n.toLocaleString("en-US", { minimumFractionDigits: 2 });
-  const rows = STAFF.map((s) => {
+  return STAFF.map((s) => {
     const p: Person = { ...s, year: s.born[0], month: s.born[1], day: s.born[2] };
     const isr = Math.round(s.salary * 0.16 * 100) / 100;
-    return [`${s.first} ${s.last1} ${s.last2}`, s.role, rfcPerson(rng, p), curp(rng, p), clabe(rng, s.bank), money(s.salary), money(isr), money(s.salary - isr)].join("\t");
+    return [`${s.first} ${s.last1} ${s.last2}`, s.role, rfcPerson(rng, p), curp(rng, p), clabe(rng, s.bank), s.salary, isr, Math.round((s.salary - isr) * 100) / 100];
   });
+}
+
+export function demoSheet(): string {
+  const money = (n: string | number): string => (typeof n === "number" ? n.toLocaleString("en-US", { minimumFractionDigits: 2 }) : n);
   return [
     "Hola, revisa esta nómina de la quincena y dime si el ISR y los netos cuadran:",
     "",
-    ["Nombre", "Puesto", "RFC", "CURP", "CLABE", "Bruto", "ISR", "Neto"].join("\t"),
-    ...rows,
+    HEADER.join("\t"),
+    ...demoRows().map((r) => r.map(money).join("\t")),
     "",
   ].join("\n");
 }
 
+export const demoXlsx = (): Promise<Uint8Array> => buildXlsx([HEADER, ...demoRows()], "Nómina");
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   await writeFile(new URL("../../demo/nomina-demo.txt", import.meta.url), demoSheet());
+  await writeFile(new URL("../../demo/nomina-demo.xlsx", import.meta.url), await demoXlsx());
   console.log(demoSheet());
 }

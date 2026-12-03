@@ -72,6 +72,20 @@ trigger the paste warning instead).
   nothing is sent.
 - Click **Enmascarar** on the badge: the CURP becomes `[CURP_1]` right in the box.
 
+### Optional: attach the spreadsheet (30 s)
+
+Only if the chatbot account is **signed in** (signed-out Gemini disables uploads) and you did a
+dry run with it: uploads on a live chatbot haven't been verified yet. Otherwise show it on the
+local fixture (Uploads section).
+
+Attach `demo/nomina-demo.xlsx` with the chatbot's attach button.
+
+- The same warning appears, titled "Tu archivo incluye datos personales" (5 RFC, 5 CURP,
+  5 CLABE), with the file name and a preview of the masked rows.
+- Click **Enmascarar y adjuntar**: the chatbot gets a copy of the spreadsheet with
+  `[RFC_1]`-style labels; the file on the laptop doesn't change.
+- Ask the chatbot to list the RFC column: it answers with the placeholders.
+
 ### 5. The manager's view (1 min)
 
 Open the popup → **Abrir panel**.

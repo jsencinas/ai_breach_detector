@@ -5,7 +5,7 @@ import type { DataType, RiskLevel } from "../engine/index.ts";
 import type { Counts } from "./guard.ts";
 
 export type Mode = "warn" | "monitor";
-export type Layer = "paste" | "typing" | "send" | "network";
+export type Layer = "paste" | "typing" | "send" | "network" | "upload";
 export type Action = "masked" | "cancelled" | "sent" | "monitored";
 
 export interface GuardEvent {
