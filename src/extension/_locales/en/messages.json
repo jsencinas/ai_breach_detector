@@ -258,5 +258,26 @@
   },
   "modalFileMaskPdfNote": {
     "message": "A copy with the data covered by labels is attached, looking the same; if a PDF can't be edited that way, the copy keeps only the text. Your original file doesn't change."
+  },
+  "perfTitle": {
+    "message": "Performance"
+  },
+  "perfIntro": {
+    "message": "Features that use more memory or processor time. With or without them, everything happens in your browser."
+  },
+  "perfTyping": {
+    "message": "Warning while you type"
+  },
+  "perfTypingHint": {
+    "message": "Checks the message as you type and shows a badge next to the text box. If you turn it off, the check when you send stays the same."
+  },
+  "perfPdf": {
+    "message": "Keep the layout when masking a PDF"
+  },
+  "perfPdfHint": {
+    "message": "Uses a PDF engine of about 10 MB that loads only when you mask. If you turn it off, the masked copy is a new PDF with only the text: faster and lighter."
+  },
+  "modalFileMaskTextOnlyNote": {
+    "message": "A copy with the data replaced by labels is attached; for a PDF only the text is kept, not its layout. Your original file doesn't change."
   }
 }

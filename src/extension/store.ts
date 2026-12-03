@@ -7,21 +7,36 @@ import { isGuardEvent, keysToPrune, type GuardEvent, type Mode } from "./events.
 const SETTINGS = "settings";
 const EVENT_PREFIX = "ev:";
 
-interface Settings {
+export interface Settings {
   mode: Mode;
+  /** Live badge next to the composer while typing (re-checks every 0.7 s while shown). */
+  typingBadge: boolean;
+  /** Mask PDFs keeping their layout (MuPDF, about 10 MB, loaded when masking); off: text-only copy. */
+  pdfLayout: boolean;
 }
-const DEFAULTS: Settings = { mode: "warn" };
+export const DEFAULTS: Settings = { mode: "warn", typingBadge: true, pdfLayout: true };
+
+/** Stored settings with anything missing or malformed replaced by its default. */
+export function normalizeSettings(raw: unknown): Settings {
+  const r = (raw && typeof raw === "object" ? raw : {}) as Partial<Record<keyof Settings, unknown>>;
+  return {
+    mode: r.mode === "monitor" ? "monitor" : DEFAULTS.mode,
+    typingBadge: typeof r.typingBadge === "boolean" ? r.typingBadge : DEFAULTS.typingBadge,
+    pdfLayout: typeof r.pdfLayout === "boolean" ? r.pdfLayout : DEFAULTS.pdfLayout,
+  };
+}
 
 const local = () => ext?.storage?.local;
 
 export async function getSettings(): Promise<Settings> {
-  const raw = (await local()?.get(SETTINGS))?.[SETTINGS] as Partial<Settings> | undefined;
-  return { mode: raw?.mode === "monitor" ? "monitor" : DEFAULTS.mode };
+  return normalizeSettings((await local()?.get(SETTINGS))?.[SETTINGS]);
 }
 
-export async function setMode(mode: Mode): Promise<void> {
-  await local()?.set({ [SETTINGS]: { ...(await getSettings()), mode } });
+export async function updateSettings(patch: Partial<Settings>): Promise<void> {
+  await local()?.set({ [SETTINGS]: { ...(await getSettings()), ...patch } });
 }
+
+export const setMode = (mode: Mode): Promise<void> => updateSettings({ mode });
 
 export function onSettingsChange(cb: (s: Settings) => void): void {
   ext?.storage?.onChanged.addListener((changes, area) => {

@@ -258,5 +258,26 @@
   },
   "modalFileMaskPdfNote": {
     "message": "Se adjunta una copia con los datos tapados por etiquetas y el mismo aspecto; si un PDF no se puede editar así, la copia conserva solo el texto. Tu archivo original no cambia."
+  },
+  "perfTitle": {
+    "message": "Rendimiento"
+  },
+  "perfIntro": {
+    "message": "Funciones que usan más memoria o procesador. Con ellas o sin ellas, todo ocurre en tu navegador."
+  },
+  "perfTyping": {
+    "message": "Aviso mientras escribes"
+  },
+  "perfTypingHint": {
+    "message": "Revisa el mensaje mientras lo escribes y muestra una etiqueta junto al cuadro de texto. Si lo desactivas, la revisión al enviar sigue igual."
+  },
+  "perfPdf": {
+    "message": "Conservar el formato al enmascarar un PDF"
+  },
+  "perfPdfHint": {
+    "message": "Usa un motor de PDF de unos 10 MB que se carga solo al enmascarar. Si lo desactivas, la copia enmascarada es un PDF nuevo con solo el texto: más rápida y ligera."
+  },
+  "modalFileMaskTextOnlyNote": {
+    "message": "Se adjunta una copia con los datos cambiados por etiquetas; del PDF solo se conserva el texto, sin su formato. Tu archivo original no cambia."
   }
 }

@@ -77,6 +77,15 @@ figcaption { font-size: 14px; font-weight: 650; margin-bottom: 12px; }
 .hrow:focus-visible { box-shadow: 0 0 0 2px var(--jade); border-radius: 4px; }
 
 .recent { margin-top: 28px; }
+.perf { margin-top: 28px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px 6px; }
+.perf h2 { margin-bottom: 4px; }
+.perf-intro { margin: 0 0 8px; color: var(--muted); font-size: 14px; }
+.toggle { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px solid var(--line); cursor: pointer; }
+.toggle input { flex: none; width: 18px; height: 18px; margin: 3px 0 0; accent-color: var(--jade); cursor: pointer; }
+.toggle input:focus-visible { outline: 2px solid var(--jade); outline-offset: 2px; }
+.toggle-text { display: grid; gap: 2px; }
+.toggle-text strong { font-weight: 600; }
+.toggle-text span { color: var(--muted); font-size: 14px; max-width: 70ch; }
 .table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
 th, td { text-align: left; padding: 10px 14px; white-space: nowrap; }
@@ -100,6 +109,6 @@ td.none { color: var(--muted); }
 }
 @media print {
   :root { --paper: #fff; --surface: #fff; --ink: #000; --muted: #444; --line: #ccc; --bar: #0D9488; --track: #eee; }
-  .top .mode, .mode-hint, .actions, .foot button, .recent { display: none; }
+  .top .mode, .mode-hint, .actions, .foot button, .recent, .perf { display: none; }
   .report { border: 0; padding: 0; }
 }
