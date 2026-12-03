@@ -212,9 +212,9 @@ code { font-family: var(--font); font-weight: 700; font-stretch: 80%; background
 /* 9. Dashboard */
 .dash { padding: 30px 40px; }
 .dash h4 { margin: 0 0 18px; font-size: 24px; font-weight: 700; }
-.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
 .tile { background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: 12px; padding: 16px 20px; }
-.tile .n { font-size: 62px; font-weight: 800; font-stretch: 62%; line-height: 1; font-variant-numeric: tabular-nums; }
+.tile .n { font-size: 54px; font-weight: 800; font-stretch: 62%; line-height: 1; font-variant-numeric: tabular-nums; }
 .tile .l { font-size: 16px; color: var(--muted); margin-top: 4px; }
 .bars { display: flex; align-items: flex-end; gap: 12px; height: 120px; margin: 22px 0 6px; padding-bottom: 6px; border-bottom: 1px solid var(--ui-line); }
 .bars span { flex: 1; background: #10A596; border-radius: 4px 4px 0 0; }
@@ -238,6 +238,7 @@ td { padding: 9px 0; border-bottom: 1px solid var(--ui-line); }
 .perfbox .cb { flex: none; width: 18px; height: 18px; margin-top: 2px; border-radius: 4px; background: var(--jade); position: relative; }
 .perfbox .cb::after { content: ""; position: absolute; left: 6px; top: 2px; width: 4px; height: 9px; border: solid var(--jade-ink); border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .sheet .fn { margin: 14px 0 0; font-size: 16px; font-weight: 650; }
+.sheet .fn .why { font-weight: 400; color: var(--ui-muted); margin-left: 8px; }
 .miss { align-self: flex-end; margin-top: 12px; font-size: 16px; color: var(--warn); }
 .soon { color: var(--jade); font-weight: 650; }
 
@@ -322,7 +323,7 @@ td { padding: 9px 0; border-bottom: 1px solid var(--ui-line); }
           <span class="m"><span class="raw id">EAVM910314MQTSLR18</span><span class="ph pill">CURP_1</span></span>
           <span class="m"><span class="raw id">012163276778165952</span><span class="ph pill">CLABE_1</span></span>
           $28,500.00</div>
-        <p class="ans">Claro. Para un sueldo de $28,500.00 mensuales, el ISR se calcula así…</p>
+        <p class="ans">Claro. Para un sueldo quincenal de $28,500.00, el ISR se calcula así…</p>
         <div class="comp">Pregúntale lo que quieras…</div>
       </div>
     </div>
@@ -351,13 +352,13 @@ td { padding: 9px 0; border-bottom: 1px solid var(--ui-line); }
             <tr data-a="fade" style="--d:0.6699999999999999s"><td>Ximena Peña R.</td><td class="id">PERX010130PD0</td><td class="id">PERX010130MDFNJMG6</td><td class="id">137779766785127513</td><td class="r">$10,836.00</td></tr>
           </tbody>
         </table>
-        <p class="under" data-a style="--d:2.2s">Pegados en ChatGPT, Gemini o Claude, <b>salen de tu equipo y quedan en los servidores de otra empresa.</b></p>
+        <p class="under" data-a style="--d:2.2s">Pegados o adjuntados en ChatGPT, Gemini o Claude, <b>salen de tu equipo y quedan en los servidores de otra empresa.</b></p>
       </div>
     </div>
   </section>
 
   <!-- 3 -->
-  <section class="slide" data-notes="El punto clave: todo pasa en el navegador. 'No hay cuenta ni servidor nuestro. Revisa en milisegundos y el texto nunca sale de la computadora sin que decidas.' (20 s)">
+  <section class="slide" data-notes="El punto clave: todo pasa en el navegador. 'No hay cuenta ni servidor nuestro. Revisa en milisegundos y, en modo Advertir, el texto no sale de la computadora sin que decidas.' (20 s)">
     <div class="txt">
       <h2>Todo pasa en tu navegador</h2>
       <div class="steps">
@@ -474,13 +475,13 @@ td { padding: 9px 0; border-bottom: 1px solid var(--ui-line); }
   </section>
 
   <!-- 7 -->
-  <section class="slide" data-notes="Lo nuevo: archivos. 'Si adjuntas el Excel, el Word o el PDF de la nómina, lo revisa antes de que el chatbot lo vea.' Enmascarar adjunta una copia; el original no cambia. En el PDF el dato se borra del archivo, no solo se tapa con un cuadro, y también se limpian los lugares ocultos: autor, marcadores, adjuntos. Probado en los tres chatbots y los tres navegadores. (25 s)">
+  <section class="slide" data-notes="Lo nuevo: archivos. 'Si adjuntas el Excel, el Word o el PDF de la nómina, lo revisa antes de que el chatbot lo vea.' Enmascarar adjunta una copia; el original no cambia. En el PDF el dato se borra del archivo, no solo se tapa con un cuadro; si no se puede, la copia queda solo con el texto. En todos los formatos se limpian también los lugares ocultos. Probado en los tres chatbots y los tres navegadores. (25 s)">
     <div class="txt">
       <h2>Al adjuntar un archivo, también</h2>
       <div class="list">
-        <div class="on" data-a="side" style="--d:1.4s"><b>Excel y Word</b>Adjunta una copia con etiquetas como <span class="pill">RFC_1</span> y el mismo formato. Tu archivo no cambia.</div>
-        <div data-a="side" style="--d:1.6s"><b>PDF</b>Mismo aspecto. El dato se borra del archivo, no solo se tapa, y también del autor, los marcadores y los adjuntos ocultos.</div>
-        <div data-a="side" style="--d:1.8s"><b>Fotos y escaneos</b>No se pueden leer: te pregunta antes de adjuntarlos.</div>
+        <div class="on" data-a="side" style="--d:1.4s"><b>Excel, Word, CSV y texto</b>Adjunta una copia con etiquetas como <span class="pill">RFC_1</span> y el mismo formato. Tu archivo no cambia.</div>
+        <div data-a="side" style="--d:1.6s"><b>PDF</b>Mismo aspecto, con la etiqueta donde estaba el dato. El dato se borra del archivo, no solo se tapa.</div>
+        <div data-a="side" style="--d:1.8s"><b>También lo que no se ve</b>Autor, comentarios, descripciones de imágenes, marcadores y archivos incrustados.</div>
       </div>
       <p class="foot">Probado en ChatGPT, Gemini y Claude, en Chrome, Edge y Firefox: el chatbot respondió sobre el archivo y solo vio las etiquetas.</p>
     </div>
@@ -495,7 +496,7 @@ td { padding: 9px 0; border-bottom: 1px solid var(--ui-line); }
           <p class="fn">nomina-quincena.pdf</p>
           <p class="pl">Así quedaría al enmascararlo</p>
           <p class="ex">Mariana Esparza Villalobos Contadora <span class="pill">RFC_1</span> <span class="pill">CURP_1</span> <span class="pill">CLABE_1</span> 28,500.00 4,560.00 23,940.00…</p>
-          <p class="nt">Se adjunta una copia con los datos tapados por etiquetas y el mismo aspecto. Tu archivo original no cambia.</p>
+          <p class="nt">Se adjunta una copia con los datos tapados por etiquetas y el mismo aspecto; si un PDF no se puede editar así, la copia conserva solo el texto. Tu archivo original no cambia. Revisado en tu navegador. Nada ha salido de tu equipo.</p>
           <div class="acts"><span class="btn any">Adjuntar de todos modos</span><span class="sp"></span><span class="btn can">Cancelar</span><span class="btn msk">Enmascarar y adjuntar</span></div>
         </div>
       </div>
@@ -521,10 +522,10 @@ td { padding: 9px 0; border-bottom: 1px solid var(--ui-line); }
   </section>
 
   <!-- 9 -->
-  <section class="slide dsa" data-notes="Requisito del curso. Una sola estructura, a fondo. El problema: el mismo dato se revisa hasta tres veces (al pegar, al enviar y en la red); si el usuario ya dijo 'enviar de todos modos', no hay que volver a preguntarle. Paso 1: la llave se normaliza, así 002-010-... y 002010... son la misma. Paso 2: se guarda en un Set, que es una tabla hash: el hash de la llave elige la casilla, por eso agregar y consultar cuestan O(1) en promedio. Paso 3: antes de avisar, cada hallazgo se busca en el conjunto y se descarta si ya está. Abajo: dos copias, porque el script de contenido y el gancho de red no comparten memoria; todo vive solo en memoria. (40 s)">
+  <section class="slide dsa" data-notes="Requisito del curso. Una sola estructura, a fondo. El problema: el mismo dato se revisa en varios momentos (al pegar, al escribir, al enviar, al adjuntar y en la red); si el usuario ya dijo 'enviar de todos modos', no hay que volver a preguntarle. Paso 1: la llave se normaliza, así 002-010-... y 002010... son la misma. Paso 2: se guarda en un Set, que es una tabla hash: el hash de la llave elige la casilla, por eso agregar y consultar cuestan O(1) en promedio. Paso 3: antes de avisar, cada hallazgo se busca en el conjunto y se descarta si ya está. Abajo: dos copias, porque el script de contenido y el gancho de red no comparten memoria; todo vive solo en memoria. (40 s)">
     <div class="top">
       <h2>No preguntar dos veces</h2>
-      <p>Si eliges «Enviar de todos modos», ese dato no vuelve a pedir confirmación en la página, aunque se revise otra vez al enviar y en la red. Lo resuelve un conjunto hash (<code>Set</code>).</p>
+      <p>Si eliges «de todos modos» (al enviar, pegar o adjuntar), ese dato no vuelve a pedir confirmación en la página, aunque se revise otra vez. Lo resuelve un conjunto hash (<code>Set</code>).</p>
     </div>
     <div class="win">
       <div class="bar"><i></i><i></i><i></i><span class="url">Guardia de IA: datos que ya aprobaste, solo en memoria</span><svg class="ext"><use href="#shield"/></svg></div>
@@ -567,9 +568,9 @@ td { padding: 9px 0; border-bottom: 1px solid var(--ui-line); }
           </div>
         </div>
         <div class="side">
-          <div data-a style="--d:2.6s"><b>Se consulta tres veces</b>Al pegar, al enviar (Enter o botón) y en la red (fetch, XHR, WebSocket).</div>
+          <div data-a style="--d:2.6s"><b>Se consulta en cinco momentos</b>Al pegar, al escribir, al enviar (Enter o botón), al adjuntar y en la red (fetch, XHR, WebSocket).</div>
           <div data-a style="--d:2.75s"><b>Dos copias sincronizadas</b>El script de contenido y el gancho de red no comparten memoria. Al aprobar, se envían las llaves por <code>postMessage</code> y cada uno las agrega a su <code>Set</code>.</div>
-          <div data-a style="--d:2.9s"><b>Solo en memoria</b>Dura lo que la página abierta; al recargar se vacía. No se guarda en disco ni llega al panel, que solo recibe tipo, cantidad y acción.</div>
+          <div data-a style="--d:2.9s"><b>Solo en memoria</b>Dura lo que la página abierta; al recargar se vacía. No se guarda en disco ni llega al panel, que solo recibe metadatos: tipo, cantidad, sitio, fecha, momento y acción.</div>
         </div>
       </div>
     </div>
@@ -583,55 +584,60 @@ td { padding: 9px 0; border-bottom: 1px solid var(--ui-line); }
         <div class="on"><b>Advertir</b>Aparece el aviso y la persona decide. Es el modo normal.</div>
         <div><b>Monitor</b>No bloquea, solo cuenta. Para medir la primera semana.</div>
       </div>
-      <p class="foot" style="color:var(--ink);font-size:22px;font-weight:600">Guarda tipo, cantidad, sitio, hora y acción. Nunca el texto ni los datos. Se exporta a CSV.</p>
+      <p class="foot" style="color:var(--ink);font-size:22px;font-weight:600">Guarda tipo, cantidad, sitio, fecha, momento y acción. Nunca el texto ni los datos. Se exporta a CSV.</p>
     </div>
     <div class="win">
       <div class="bar"><i></i><i></i><i></i><span class="url">Guardia de IA: panel</span><svg class="ext"><use href="#shield"/></svg></div>
       <div class="page dash">
         <h4>Esta semana</h4>
         <div class="tiles">
-          <div class="tile"><div class="n" data-count="42">42</div><div class="l">datos detectados</div></div>
-          <div class="tile"><div class="n" data-count="11">11</div><div class="l">mensajes con datos</div></div>
-          <div class="tile"><div class="n" data-count="9">9</div><div class="l">enmascarados antes de enviar</div></div>
+          <div class="tile"><div class="n" data-count="42">42</div><div class="l">Datos detectados</div></div>
+          <div class="tile"><div class="n" data-count="11">11</div><div class="l">Mensajes con datos</div></div>
+          <div class="tile"><div class="n" data-count="9">9</div><div class="l">Enmascarados</div></div>
+          <div class="tile"><div class="n" data-count="2">2</div><div class="l">Enviados sin cambios</div></div>
         </div>
         <div class="bars" aria-hidden="true"><span style="--d:0.70s;height:30%"></span><span style="--d:0.78s;height:55%"></span><span style="--d:0.86s;height:100%"></span><span style="--d:0.94s;height:20%"></span><span style="--d:1.02s;height:45%"></span><span style="--d:1.10s;height:8%"></span><span style="--d:1.18s;height:4%"></span></div>
         <div class="days" aria-hidden="true"><span>lun</span><span>mar</span><span>mié</span><span>jue</span><span>vie</span><span>sáb</span><span>dom</span></div>
         <table aria-label="Eventos recientes de ejemplo" data-a="fade" style="--d:1.4s">
-          <thead><tr><th>Tipo</th><th>Cantidad</th><th>Sitio</th><th>Hora</th><th>Acción</th></tr></thead>
+          <thead><tr><th>Fecha</th><th>Sitio</th><th>Momento</th><th>Datos</th><th>Acción</th></tr></thead>
           <tbody>
-            <tr><td>RFC, CURP, CLABE</td><td>15</td><td>Gemini</td><td>10:42</td><td>Enmascarado</td></tr>
-            <tr><td>CURP</td><td>1</td><td>ChatGPT</td><td>11:05</td><td>Enmascarado</td></tr>
-            <tr><td>RFC, CURP</td><td>16</td><td>Claude</td><td>12:18</td><td>Archivo enmascarado</td></tr>
+            <tr><td>3 dic, 12:18</td><td>Claude</td><td>Al adjuntar</td><td>8 RFC y 8 CURP</td><td>Enmascarado</td></tr>
+            <tr><td>3 dic, 11:05</td><td>ChatGPT</td><td>Al escribir</td><td>1 CURP</td><td>Enmascarado</td></tr>
+            <tr><td>3 dic, 10:42</td><td>Gemini</td><td>Al pegar</td><td>5 RFC, 5 CURP y 5 CLABE</td><td>Enmascarado</td></tr>
           </tbody>
         </table>
         <p class="sample">Cifras de ejemplo.</p>
         <div class="perfbox" data-a="fade" style="--d:1.8s">
           <h5>Rendimiento</h5>
-          <div class="tg"><span class="cb on"></span><div><b>Aviso mientras escribes</b><span>Revisa el mensaje mientras lo escribes.</span></div></div>
-          <div class="tg"><span class="cb on"></span><div><b>Conservar el formato al enmascarar un PDF</b><span>Apágalo en equipos lentos: la copia queda solo con el texto.</span></div></div>
+          <div class="tg"><span class="cb on"></span><div><b>Aviso mientras escribes</b><span>Revisa el mensaje mientras lo escribes y muestra una etiqueta junto al cuadro de texto.</span></div></div>
+          <div class="tg"><span class="cb on"></span><div><b>Conservar el formato al enmascarar un PDF</b><span>Usa un motor de PDF de unos 10 MB que se carga solo al enmascarar.</span></div></div>
         </div>
       </div>
     </div>
   </section>
 
   <!-- 11 -->
-  <section class="slide" data-notes="Sean honestos: genera confianza. Lo que no cubre hoy y lo que viene. No digan que 'cumple' con ninguna ley. (20 s)">
+  <section class="slide" data-notes="Sean honestos: genera confianza. Lo que sí hace con archivos ya se vio; aquí solo lo que no cubre hoy y lo que viene. Si no puede leer un archivo, pregunta antes de adjuntarlo. No digan que 'cumple' con ninguna ley. (20 s)">
     <div class="txt">
       <h2>Lo que todavía no hace</h2>
       <div class="list">
-        <div><b>Imágenes y PDF escaneados</b>No puede leer una foto ni un escaneo: te pregunta antes de adjuntarlo.</div>
+        <div><b>Lo que no puede leer</b>Fotos, escaneos, .xls y .doc antiguos, más de 25 MB o con contraseña: te pregunta antes. Una imagen dentro de un Word o PDF queda igual.</div>
         <div><b>Nombres y direcciones</b>Hoy solo RFC, CURP y CLABE. <span class="soon">Próximo: un modelo de IA opcional que corre en tu equipo.</span></div>
-        <div><b>Fuera del navegador</b>No ve apps de escritorio, el celular ni capturas de pantalla.</div>
-        <div><b>Una CLABE mal escrita</b>Si un dígito está mal, el verificador no cuadra y no la marca. Es el precio de no avisar por cualquier número de pedido.</div>
+        <div><b>Otros chatbots y apps</b>Solo ChatGPT, Gemini y Claude en el navegador. No ve apps de escritorio ni el celular.</div>
+        <div><b>Una CLABE mal escrita</b>Si un dígito está mal, no la marca: así no avisa por cualquier número de pedido.</div>
       </div>
     </div>
     <div class="win">
       <div class="bar"><i></i><i></i><i></i><span class="url">chatbot.ejemplo</span><svg class="ext"><use href="#shield"/></svg></div>
       <div class="page">
-        <div class="file" data-a style="--d:0.4s"><i>PNG</i><div>captura-nomina.png<span>Imagen, 240 KB</span></div></div>
-        <p class="miss" data-a="fade" style="--d:1.1s">Una imagen no se puede revisar.</p>
-        <div class="msg" data-a style="--d:0.8s;margin-top:22px">Calcula el ISR de cada empleado de esta captura.</div>
-        <div class="comp">Pregúntale lo que quieras…</div>
+        <div class="comp">Calcula el ISR de cada empleado de esta captura.</div>
+        <div class="dim" data-a="fade" style="--d:0.5s"></div>
+        <div class="sheet" data-a style="--d:0.8s" role="img" aria-label="Aviso de Guardia de IA: no pudimos revisar este archivo, una imagen; adjuntar de todos modos o cancelar">
+          <div class="hd"><svg><use href="#shield"/></svg><div><h4>No pudimos revisar este archivo</h4></div></div>
+          <p class="fn">captura-nomina.png <span class="why">Guardia de IA no lee este tipo de archivo.</span></p>
+          <p class="nt">Nada ha salido de tu equipo.</p>
+          <div class="acts"><span class="btn any">Adjuntar de todos modos</span><span class="sp"></span><span class="btn can">Cancelar</span></div>
+        </div>
       </div>
     </div>
   </section>

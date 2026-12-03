@@ -45,7 +45,7 @@
     "message": "Mexican bank account (CLABE)"
   },
   "popupSitesLabel": {
-    "message": "Checks what you paste and send on:"
+    "message": "Checks what you paste, type, send and attach on:"
   },
   "popupSiteOn": {
     "message": "On"
@@ -192,7 +192,7 @@
     "message": "No events yet."
   },
   "dashPrivacy": {
-    "message": "Only metadata is stored here: data type, count, site, date and action. Never the text or the values. Everything stays in this browser and is deleted after 90 days."
+    "message": "Only metadata is stored here: data type, count, site, date, moment (on paste, on send, on attach…) and action. Never the text or the values. Everything stays in this browser and is deleted after 90 days."
   },
   "dashClear": {
     "message": "Delete data"
