@@ -213,5 +213,47 @@
   },
   "indicatorMask": {
     "message": "Mask"
+  },
+  "modalTitleFileHigh": {
+    "message": "Your file contains personal data"
+  },
+  "modalTitleFileMedium": {
+    "message": "Your file may contain personal data"
+  },
+  "modalTitleUnreadable": {
+    "message": "We couldn't check this file"
+  },
+  "modalFileMaskNote": {
+    "message": "A copy with the data replaced by labels is attached; your original file doesn't change."
+  },
+  "modalFileNoMask": {
+    "message": "This format can't be masked: cancel and remove the data from the file, or attach it as is."
+  },
+  "unreadableUnsupported": {
+    "message": "AI Guard can't read this type of file."
+  },
+  "unreadableTooBig": {
+    "message": "It's too large to check (over 25 MB)."
+  },
+  "unreadableDamaged": {
+    "message": "It couldn't be opened; it may be damaged."
+  },
+  "unreadableEncrypted": {
+    "message": "It's password-protected."
+  },
+  "unreadableMaskFailed": {
+    "message": "The masked copy couldn't be created."
+  },
+  "actionMaskAttach": {
+    "message": "Mask and attach"
+  },
+  "actionAttachAnyway": {
+    "message": "Attach anyway"
+  },
+  "layerUpload": {
+    "message": "On upload"
+  },
+  "modalNothingSent": {
+    "message": "Nothing has left your device."
   }
 }

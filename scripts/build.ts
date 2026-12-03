@@ -32,6 +32,17 @@ for (const target of targets) {
     legalComments: "none",
     logLevel: "warning",
   });
+  // pdf.js reader: an ES module the content script imports on first PDF (src/extension/pdf/).
+  await build({
+    entryPoints: { "pdf-reader": new URL("pdf/reader.ts", src).pathname },
+    outdir: out.pathname,
+    bundle: true,
+    format: "esm",
+    target: target === "chrome" ? "chrome111" : "firefox128",
+    minify: false,
+    legalComments: "eof",
+    logLevel: "warning",
+  });
   await writeFile(new URL("manifest.json", out), JSON.stringify(buildManifest(target, version), null, 2) + "\n");
   await cp(new URL("_locales/", src), new URL("_locales/", out), { recursive: true });
   for (const f of ["popup.html", "popup.css"]) await cp(new URL(`popup/${f}`, src), new URL(f, out));

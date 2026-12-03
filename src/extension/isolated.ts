@@ -11,6 +11,8 @@ import { makeEvent, type Action, type Layer, type Mode } from "./events.ts";
 import { getSettings, onSettingsChange, recordEvent } from "./store.ts";
 import { showNotice } from "./notice.ts";
 import { showIndicator, hideIndicator, indicatorVisible } from "./indicator.ts";
+import { installUploadGuard, guardPastedFiles, type UploadHooks } from "./uploads.ts";
+import { readPdf } from "./pdf/load.ts";
 import type { Counts } from "./guard.ts";
 import type { RiskLevel } from "../engine/index.ts";
 import {
@@ -50,6 +52,18 @@ function acknowledge(text: string, a: Analysis): void {
   post({ kind: "ack", keys }); // tell the network hook these were approved
 }
 
+// ---- Uploads (file picker, drop, pasted files) ------------------------------
+
+const uploads: UploadHooks = {
+  ack,
+  mode: () => mode,
+  record: (d, level, counts) => record("upload", d === "monitored" ? "monitored" : ACTION[d], level, counts),
+  acknowledge,
+  notice: showNotice,
+  readPdf,
+};
+installUploadGuard(uploads);
+
 const block = (e: Event): void => {
   e.preventDefault();
   e.stopImmediatePropagation();
@@ -64,9 +78,10 @@ window.addEventListener(
   "paste",
   (e: ClipboardEvent) => {
     if (!e.isTrusted) return;
+    if (guardPastedFiles(e, uploads)) return;
     const target = editableFrom(e.target);
     const text = e.clipboardData?.getData("text/plain") ?? "";
-    if (!target || !text) return; // files and images: not scanned yet (phase 5)
+    if (!target || !text) return;
     const a = analyze(text, ack);
     if (!needsPrompt(a)) return;
     if (mode === "monitor") return monitor("paste", text, a);

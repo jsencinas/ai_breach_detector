@@ -39,6 +39,10 @@
   <h2>Network only (bypasses the DOM layer)</h2>
   <button id="raw" type="button">fetch() con RFC en el cuerpo</button>
 
+  <h2>Uploads</h2>
+  <input type="file" id="file" multiple>
+  <div id="drop" style="border: 2px dashed #999; border-radius: 8px; padding: 24px; margin: 12px 0 28px">Suelta archivos aquí</div>
+
   <h2>Requests sent</h2>
   <pre id="log"></pre>
 
@@ -62,6 +66,17 @@
     document.getElementById("rich").addEventListener("keydown", (e) => {
       if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); document.getElementById("form-rich").requestSubmit(); }
     });
+    // Uploads: what the site would receive. The last files stay on window.uploaded for tests.
+    window.uploaded = [];
+    const received = (via, files) => {
+      window.uploaded = [...files];
+      for (const f of files) log(`UPLOAD ${via} ${f.name} ${f.size} bytes`);
+    };
+    document.getElementById("file").addEventListener("change", (e) => received("picker", e.target.files));
+    const zone = document.getElementById("drop");
+    zone.addEventListener("dragover", (e) => e.preventDefault());
+    zone.addEventListener("drop", (e) => { e.preventDefault(); received("drop", e.dataTransfer.files); });
+    document.addEventListener("paste", (e) => { if (e.clipboardData.files.length) received("paste", e.clipboardData.files); });
     // Network-only path: what the server would actually receive.
     const nativeLog = (body) => log("NETWORK BODY " + body);
     document.getElementById("raw").addEventListener("click", () => {

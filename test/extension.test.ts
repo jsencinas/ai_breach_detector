@@ -199,3 +199,10 @@ test("indicator: typed data is flagged as it appears, and masking clears it", ()
   assert.deepEqual(full.counts, { CURP: 1 });
   assert.equal(analyze(maskText("Mi CURP es HEGG560427MVZRRL04", full.findings)).risk.level, "none");
 });
+
+test("manifest: the only web-accessible file is the pdf.js reader, for chatbot pages only", () => {
+  for (const target of ["chrome", "firefox"] as const) {
+    const war = buildManifest(target, "0.1.0")["web_accessible_resources"];
+    assert.deepEqual(war, [{ resources: ["pdf-reader.js"], matches: matchPatterns() }]);
+  }
+});

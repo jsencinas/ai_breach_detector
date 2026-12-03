@@ -7,6 +7,9 @@ export interface ExtensionApi {
     getMessage(name: string, substitutions?: string | string[]): string;
     getUILanguage(): string;
   };
+  runtime?: {
+    getURL(path: string): string;
+  };
   storage?: {
     local: {
       get(keys?: string | string[] | null): Promise<Record<string, unknown>>;

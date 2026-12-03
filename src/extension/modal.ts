@@ -5,7 +5,9 @@ import type { DataType, RiskLevel } from "../engine/index.ts";
 import type { Counts, Decision } from "./guard.ts";
 import { t, uiLanguage, type MessageKey } from "./i18n.ts";
 
-export type Context = "paste" | "send" | "network";
+export type Context = "paste" | "send" | "network" | "upload";
+
+export type UnreadableReason = "unsupported" | "too-big" | "damaged" | "encrypted" | "mask-failed";
 
 export interface ModalRequest {
   readonly context: Context;
@@ -13,6 +15,12 @@ export interface ModalRequest {
   readonly counts: Counts;
   /** Masked text preview; omitted for network-layer prompts (raw bodies aren't readable). */
   readonly excerpt?: string;
+  /** Uploads: names of the files with personal data (shown only here, never stored). */
+  readonly files?: readonly string[];
+  /** Uploads: false when the format can't be masked (DOCX, PDF). Default true. */
+  readonly canMask?: boolean;
+  /** Uploads: files that couldn't be checked, and why. */
+  readonly unreadable?: readonly { readonly name: string; readonly reason: UnreadableReason }[];
 }
 
 const CSS = `
@@ -51,7 +59,7 @@ const CSS = `
 @media (prefers-reduced-motion: reduce) { .sheet { animation: none; } }
 .head { display: flex; gap: 12px; align-items: flex-start; }
 .shield { flex: none; width: 28px; height: 28px; margin-top: 1px; }
-.shield.high { color: var(--high); } .shield.medium { color: var(--medium); }
+.shield.high { color: var(--high); } .shield.medium, .shield.none { color: var(--medium); }
 h2 { margin: 0; font-size: 19px; line-height: 1.3; font-weight: 650; letter-spacing: -0.01em; }
 .types { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
 .types li { font-size: 13.5px; color: var(--muted); padding: 3px 10px 3px 8px; border: 1px solid var(--line); border-radius: 999px; }
@@ -67,6 +75,10 @@ h2 { margin: 0; font-size: 19px; line-height: 1.3; font-weight: 650; letter-spac
   font-weight: 600; font-size: 13px; line-height: 1.55; white-space: nowrap;
 }
 .note { margin: 14px 0 0; font-size: 13px; color: var(--muted); }
+.files { margin: 12px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.files li { font-size: 14px; display: flex; gap: 8px; align-items: baseline; overflow-wrap: anywhere; }
+.files b { font-weight: 600; }
+.files span { color: var(--muted); font-size: 13px; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 18px; }
 .spacer { flex: 1 1 auto; }
 button {
@@ -88,6 +100,22 @@ button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 const TYPE_ORDER: readonly DataType[] = ["RFC", "CURP", "CLABE"];
 const HINT: Record<DataType, MessageKey> = { RFC: "typeHintRFC", CURP: "typeHintCURP", CLABE: "typeHintCLABE" };
+const REASON: Record<UnreadableReason, MessageKey> = {
+  unsupported: "unreadableUnsupported",
+  "too-big": "unreadableTooBig",
+  damaged: "unreadableDamaged",
+  encrypted: "unreadableEncrypted",
+  "mask-failed": "unreadableMaskFailed",
+};
+
+function title(req: ModalRequest): string {
+  const found = TYPE_ORDER.some((k) => req.counts[k]);
+  if (req.context === "upload") {
+    if (!found) return t("modalTitleUnreadable");
+    return t(req.level === "high" ? "modalTitleFileHigh" : "modalTitleFileMedium");
+  }
+  return t(req.level === "high" ? "modalTitleHigh" : "modalTitleMedium");
+}
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
@@ -170,8 +198,8 @@ function render(req: ModalRequest): Promise<Decision> {
     sheet.setAttribute("aria-describedby", "ag-types");
 
     const head = el("div", "head");
-    const title = el("h2", undefined, t(req.level === "high" ? "modalTitleHigh" : "modalTitleMedium"));
-    title.id = "ag-title";
+    const heading = el("h2", undefined, title(req));
+    heading.id = "ag-title";
     const titleBox = el("div");
     const types = el("ul", "types");
     types.id = "ag-types";
@@ -183,29 +211,52 @@ function render(req: ModalRequest): Promise<Decision> {
       li.append(el("b", undefined, String(n)), type);
       types.append(li);
     }
-    titleBox.append(title, types);
+    titleBox.append(heading, types);
     head.append(shield(req.level), titleBox);
     sheet.append(head);
+
+    const upload = req.context === "upload";
+    const canMask = req.canMask !== false && TYPE_ORDER.some((k) => req.counts[k]);
+    if (upload && (req.files?.length || req.unreadable?.length)) {
+      const list = el("ul", "files");
+      for (const name of req.files ?? []) {
+        const li = el("li");
+        li.append(el("b", undefined, name));
+        list.append(li);
+      }
+      for (const u of req.unreadable ?? []) {
+        const li = el("li");
+        li.append(el("b", undefined, u.name), el("span", undefined, t(REASON[u.reason])));
+        list.append(li);
+      }
+      sheet.append(list);
+    }
 
     if (req.excerpt) {
       const preview = el("div", "preview");
       preview.append(el("p", "preview-label", t("modalPreviewLabel")), renderExcerpt(req.excerpt));
       sheet.append(preview);
     }
-    sheet.append(el("p", "note", req.context === "network" ? `${t("modalNetworkNote")} ${t("modalLocalNote")}` : t("modalLocalNote")));
+    const found = TYPE_ORDER.some((k) => req.counts[k]);
+    let note = found || !upload ? t("modalLocalNote") : t("modalNothingSent");
+    if (req.context === "network") note = `${t("modalNetworkNote")} ${note}`;
+    else if (upload && canMask) note = `${t("modalFileMaskNote")} ${note}`;
+    else if (upload && found) note = `${t("modalFileNoMask")} ${note}`;
+    sheet.append(el("p", "note", note));
 
     const paste = req.context === "paste";
-    const anyway = el("button", "anyway", t(paste ? "actionPasteAnyway" : "actionSendAnyway"));
+    const anyway = el("button", "anyway", t(upload ? "actionAttachAnyway" : paste ? "actionPasteAnyway" : "actionSendAnyway"));
     const cancel = el("button", "cancel", t("actionCancel"));
-    const mask = el("button", "mask", t(paste ? "actionMaskPaste" : "actionMaskSend"));
+    const mask = el("button", "mask", t(upload ? "actionMaskAttach" : paste ? "actionMaskPaste" : "actionMaskSend"));
     for (const b of [anyway, cancel, mask]) b.type = "button";
     const actions = el("div", "actions");
-    actions.append(anyway, el("span", "spacer"), cancel, mask);
+    actions.append(anyway, el("span", "spacer"), cancel);
+    if (canMask) actions.append(mask);
     sheet.append(actions);
     backdrop.append(sheet);
     root.append(backdrop);
 
-    const buttons = [anyway, cancel, mask];
+    const buttons = canMask ? [anyway, cancel, mask] : [anyway, cancel];
     const close = (d: Decision): void => {
       document.removeEventListener("keydown", onKey, true);
       host.remove();
@@ -233,6 +284,6 @@ function render(req: ModalRequest): Promise<Decision> {
     document.addEventListener("keydown", onKey, true);
 
     (document.body ?? document.documentElement).append(host);
-    mask.focus();
+    (canMask ? mask : cancel).focus();
   });
 }

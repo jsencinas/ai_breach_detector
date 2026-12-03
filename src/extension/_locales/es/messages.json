@@ -213,5 +213,47 @@
   },
   "indicatorMask": {
     "message": "Enmascarar"
+  },
+  "modalTitleFileHigh": {
+    "message": "Tu archivo incluye datos personales"
+  },
+  "modalTitleFileMedium": {
+    "message": "Tu archivo podría incluir datos personales"
+  },
+  "modalTitleUnreadable": {
+    "message": "No pudimos revisar este archivo"
+  },
+  "modalFileMaskNote": {
+    "message": "Se adjunta una copia con los datos cambiados por etiquetas; tu archivo original no cambia."
+  },
+  "modalFileNoMask": {
+    "message": "Este formato no se puede enmascarar: cancela y quita los datos del archivo, o adjúntalo así."
+  },
+  "unreadableUnsupported": {
+    "message": "Guardia de IA no lee este tipo de archivo."
+  },
+  "unreadableTooBig": {
+    "message": "Es demasiado grande para revisarlo (más de 25 MB)."
+  },
+  "unreadableDamaged": {
+    "message": "No se pudo abrir; puede estar dañado."
+  },
+  "unreadableEncrypted": {
+    "message": "Está protegido con contraseña."
+  },
+  "unreadableMaskFailed": {
+    "message": "No se pudo crear la copia enmascarada."
+  },
+  "actionMaskAttach": {
+    "message": "Enmascarar y adjuntar"
+  },
+  "actionAttachAnyway": {
+    "message": "Adjuntar de todos modos"
+  },
+  "layerUpload": {
+    "message": "Al adjuntar"
+  },
+  "modalNothingSent": {
+    "message": "Nada ha salido de tu equipo."
   }
 }
