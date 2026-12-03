@@ -172,22 +172,41 @@ code { font-family: var(--font); font-weight: 700; font-stretch: 80%; background
 .result { margin-top: auto; font-size: 21px; line-height: 1.4; color: var(--ink); padding-top: 22px; border-top: 1px solid var(--rule); }
 
 /* 8. Data structures and algorithms (full width) */
-.slide.dsa { grid-template-columns: 1fr; grid-template-rows: auto 1fr; gap: 30px; }
+/* 8. Data structures: the "don't ask twice" hash set (full width) */
+.slide.dsa { grid-template-columns: 1fr; grid-template-rows: auto 1fr; gap: 26px; }
 .dsa .top { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; }
-.dsa h2 { font-size: 70px; }
-.dsa .top p { font-size: 21px; color: var(--muted); max-width: 520px; line-height: 1.4; }
-.dsa .page { padding: 26px 30px 24px; }
-.pipe { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; flex: 1; }
-.st { background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: 14px; padding: 18px 18px 16px; display: flex; flex-direction: column; position: relative; }
-.st + .st::before { content: ""; position: absolute; left: -15px; top: 40px; width: 14px; border-top: 2px solid var(--jade); }
-.st .k { font-size: 15px; font-weight: 700; color: var(--jade); }
-.st h3 { font-size: 22px; margin: 4px 0 8px; }
-.st dl { margin: 0; font-size: 16px; line-height: 1.38; color: var(--muted); }
-.st dt { font-weight: 700; color: var(--ink); margin-top: 8px; font-size: 15px; }
-.st dd { margin: 2px 0 0; }
-.st .o { margin-top: auto; align-self: flex-start; background: var(--pill); color: var(--pill-ink); font-weight: 800; font-stretch: 90%; font-size: 17px; padding: 3px 10px; border-radius: 6px; }
+.dsa h2 { font-size: 70px; white-space: nowrap; }
+.dsa .top p { font-size: 20px; color: var(--muted); max-width: 600px; line-height: 1.4; }
+.dsa .page { padding: 22px 26px 22px; }
+.hs { display: grid; grid-template-columns: 1fr 1.12fr 1.05fr; gap: 14px; flex: 1; min-height: 0; }
+.hc { background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: 14px; padding: 16px 20px 16px; display: flex; flex-direction: column; gap: 9px; min-height: 0; }
+.hc .k { font-size: 15px; font-weight: 700; color: var(--jade); }
+.hc h3 { font-size: 23px; margin: -4px 0 0; }
+.hc p { font-size: 16px; line-height: 1.4; color: var(--muted); }
+.hc p b { color: var(--ink); font-weight: 650; }
+.hc .o { margin-top: auto; align-self: flex-start; background: var(--pill); color: var(--pill-ink); font-weight: 800; font-stretch: 90%; font-size: 17px; padding: 3px 10px; border-radius: 6px; }
+.nr { display: flex; flex-direction: column; gap: 2px; background: var(--ui-well); border-radius: 10px; padding: 9px 12px; }
+.nr s { text-decoration: none; color: var(--faint); font-size: 18px; }
+.nr .id { font-size: 20px; color: var(--ink); }
+.nr span.id::before { content: "↳ "; color: var(--jade); font-stretch: 100%; }
+.hx { font-size: 15px; color: var(--muted); }
+.hx .id { color: var(--ink); font-size: 17px; white-space: nowrap; }
+.hx em { font-style: normal; color: var(--jade); font-weight: 700; }
+.bks { display: flex; flex-direction: column; gap: 2px; }
+.bk { display: grid; grid-template-columns: 30px 1fr; align-items: center; height: 23px; border-radius: 6px; background: var(--ui-well); font-size: 15px; color: var(--faint); }
+.bk i { font-style: normal; text-align: center; font-weight: 700; border-right: 1px solid var(--ui-line); }
+.bk span { padding: 0 10px; }
+.bk .id { color: var(--pill-ink); font-size: 17px; }
+.bk.f { background: var(--pill); }
+.bk.f i { color: var(--pill-ink); border-color: rgb(153 246 228 / .25); }
+.bk + .note, .hc .note { font-size: 13px; color: var(--faint); }
+.cx { width: 100%; border-collapse: collapse; font-size: 16px; }
+.cx th { text-align: left; font-size: 14px; color: var(--faint); font-weight: 600; padding: 4px 6px; }
+.cx td { padding: 6px 6px; border-top: 1px solid var(--ui-line); color: var(--muted); }
+.cx td + td { font-weight: 800; font-stretch: 90%; color: var(--ink); white-space: nowrap; }
+.cx td.y { color: var(--jade); }
 .side { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }
-.side div { border: 1px dashed var(--rule); border-radius: 12px; padding: 13px 18px; font-size: 16px; line-height: 1.38; color: var(--muted); }
+.side div { border: 1px dashed var(--rule); border-radius: 12px; padding: 12px 18px; font-size: 16px; line-height: 1.38; color: var(--muted); }
 .side b { display: block; color: var(--ink); font-size: 17px; margin-bottom: 2px; }
 
 /* 9. Dashboard */
@@ -240,7 +259,10 @@ td { padding: 9px 0; border-bottom: 1px solid var(--ui-line); }
 .play .sw { animation: swbg 300ms ease var(--d, 0s) backwards; }
 .play .sw::after { animation: knob 300ms ease var(--d, 0s) backwards; }
 .play .bars span { transform-origin: bottom; animation: grow 700ms cubic-bezier(.2,.7,.2,1) var(--d, 0s) backwards; }
-.play .st + .st::before { transform-origin: left; animation: draw 300ms ease var(--d, 0s) backwards; }
+@keyframes look { 0%, 100% { box-shadow: 0 0 0 0 rgb(45 212 191 / 0); } 40% { box-shadow: 0 0 0 3px var(--jade); } }
+@keyframes fill { from { background: var(--ui-well); } }
+.play .bk.f { animation: fill 400ms ease var(--d, 0s) backwards; }
+.play .bk.f.q { animation: fill 400ms ease var(--d, 0s) backwards, look 900ms ease calc(var(--d, 0s) + 1.4s) 2 backwards; }
 .play .wire::before { transform-origin: top; animation: grow 500ms ease 1.5s backwards; }
 .play.typing:not(.typed) .badge { opacity: 0; transform: translateY(6px); }
 .badge { transition: opacity 220ms ease, transform 220ms ease; }
@@ -462,25 +484,55 @@ td { padding: 9px 0; border-bottom: 1px solid var(--ui-line); }
   </section>
 
   <!-- 8 -->
-  <section class="slide dsa" data-notes="Requisito del curso. Recorran el flujo de izquierda a derecha: expresiones regulares para encontrar candidatos, aritmética modular para el dígito verificador con un conjunto hash de bancos, una ventana de contexto, un algoritmo voraz para traslapes y un recorrido para enmascarar. Abajo, las estructuras del navegador y del panel. (40 s)">
+  <section class="slide dsa" data-notes="Requisito del curso. Una sola estructura, a fondo. El problema: el mismo dato se revisa hasta tres veces (al pegar, al enviar y en la red); si el usuario ya dijo 'enviar de todos modos', no hay que volver a preguntarle. Paso 1: la llave se normaliza, así 002-010-... y 002010... son la misma. Paso 2: se guarda en un Set, que es una tabla hash: el hash de la llave elige la casilla, por eso agregar y consultar cuestan O(1) en promedio. Paso 3: antes de avisar, cada hallazgo se busca en el conjunto y se descarta si ya está. Abajo: hay dos copias porque el script de contenido y el gancho de red no comparten memoria, y todo vive solo en memoria. (45 s)">
     <div class="top">
-      <h2>Estructuras de datos y algoritmos</h2>
-      <p>Lo que pasa dentro de la extensión en esos milisegundos, de izquierda a derecha. n es el largo del texto; k, los candidatos; e, los eventos guardados.</p>
+      <h2>No preguntar dos veces</h2>
+      <p>Si eliges «Enviar de todos modos», ese dato no vuelve a pedir confirmación en la página, aunque se revise otra vez al enviar y en la red. Lo resuelve un conjunto hash (<code>Set</code>).</p>
     </div>
     <div class="win">
-      <div class="bar"><i></i><i></i><i></i><span class="url">Guardia de IA: motor de detección</span><svg class="ext"><use href="#shield"/></svg></div>
+      <div class="bar"><i></i><i></i><i></i><span class="url">Guardia de IA: datos que ya aprobaste, solo en memoria</span><svg class="ext"><use href="#shield"/></svg></div>
       <div class="page">
-        <div class="pipe">
-          <div class="st" data-a style="--d:0.35s"><span class="k">Paso 1</span><h3>Buscar candidatos</h3><dl><dt>Algoritmo</dt><dd>Expresiones regulares: un recorrido del texto por tipo de dato.</dd><dt>Estructura</dt><dd>Arreglo de intervalos [inicio, fin) con tipo y confianza. Nunca guarda el valor.</dd></dl><span class="o">O(n)</span></div>
-          <div class="st" data-a style="--d:0.6499999999999999s"><span class="k">Paso 2</span><h3>Validar</h3><dl><dt>Algoritmo</dt><dd>Suma ponderada y módulo: CLABE pesos 3-7-1 mod 10, CURP mod 10, RFC pesos 13…2 mod 11.</dd><dt>Estructura</dt><dd>Conjunto hash (Set) con los 97 bancos de Banxico.</dd></dl><span class="o">O(1) por candidato</span></div>
-          <div class="st" data-a style="--d:0.95s"><span class="k">Paso 3</span><h3>Contexto</h3><dl><dt>Algoritmo</dt><dd>Ventana de ±50 caracteres; todas las palabras clave en una sola expresión con alternancia.</dd><dt>Estructura</dt><dd>Mapa hash (Map) como caché: busca en todo el documento una sola vez por tipo (memoización).</dd></dl><span class="o">O(n)</span></div>
-          <div class="st" data-a style="--d:1.25s"><span class="k">Paso 4</span><h3>Resolver traslapes</h3><dl><dt>Algoritmo</dt><dd>Ordenar por confianza y selección voraz de intervalos que no se cruzan.</dd><dt>Estructura</dt><dd>Lista de intervalos aceptados, ordenada al final por posición.</dd></dl><span class="o">O(k log k + k²)</span></div>
-          <div class="st" data-a style="--d:1.5499999999999998s"><span class="k">Paso 5</span><h3>Enmascarar</h3><dl><dt>Algoritmo</dt><dd>Ordenar por posición y reconstruir el texto en un solo recorrido.</dd><dt>Estructura</dt><dd>Map de contadores por tipo para numerar <span class="pill">RFC_1</span>, <span class="pill">RFC_2</span>…</dd></dl><span class="o">O(n + k log k)</span></div>
+        <div class="hs">
+          <div class="hc" data-a style="--d:0.35s">
+            <span class="k">Paso 1</span><h3>Normalizar la llave</h3>
+            <p>Se quitan espacios y guiones y se pasa a mayúsculas. Así, el mismo dato escrito de dos formas es <b>una sola llave</b>.</p>
+            <div class="nr" data-a="fade" style="--d:0.8s"><s class="id">002-010-07777777777-1</s><span class="id">002010077777777771</span></div>
+            <div class="nr" data-a="fade" style="--d:1.0s"><s class="id">gode 561231 gr8</s><span class="id">GODE561231GR8</span></div>
+            <p>La llave es el dato mismo: por eso solo vive en la memoria de la pestaña.</p>
+            <span class="o">O(L), L ≤ 18 caracteres</span>
+          </div>
+          <div class="hc" data-a style="--d:0.65s">
+            <span class="k">Paso 2</span><h3>Guardarla en una tabla hash</h3>
+            <p class="hx">El motor calcula <span class="id">hash(llave)</span>; ese número elige la casilla: <span class="id">hash mod 8</span> = <em>5</em>. No hay que recorrer las demás.</p>
+            <div class="bks">
+            <div class="bk"><i>0</i><span>vacía</span></div>
+            <div class="bk"><i>1</i><span>vacía</span></div>
+            <div class="bk f" style="--d:1.7s"><i>2</i><span class="id" data-a="zoom" style="--d:1.7s">GODE561231GR8</span></div>
+            <div class="bk"><i>3</i><span>vacía</span></div>
+            <div class="bk"><i>4</i><span>vacía</span></div>
+            <div class="bk f q" style="--d:1.2s"><i>5</i><span class="id" data-a="zoom" style="--d:1.2s">002010077777777771</span></div>
+            <div class="bk"><i>6</i><span>vacía</span></div>
+            <div class="bk"><i>7</i><span>vacía</span></div>
+            </div>
+            <span class="note">Casillas ilustrativas: el motor elige el tamaño y agranda la tabla al llenarse.</span>
+            <span class="o">Agregar y consultar: O(1) promedio</span>
+          </div>
+          <div class="hc" data-a style="--d:0.95s">
+            <span class="k">Paso 3</span><h3>Consultar antes de avisar</h3>
+            <p>Cada hallazgo se busca con <code>has(llave)</code>. Si ya está, se descarta; <b>si no queda ninguno, no hay aviso.</b></p>
+            <table class="cx" data-a="fade" style="--d:2.2s">
+              <tr><th>u llaves aprobadas</th><th>Set</th><th>Arreglo</th></tr>
+              <tr><td>¿Ya se aprobó?</td><td class="y">O(1)</td><td>O(u)</td></tr>
+              <tr><td>Filtrar k hallazgos</td><td class="y">O(k)</td><td>O(k·u)</td></tr>
+              <tr><td>Memoria</td><td>O(u)</td><td>O(u)</td></tr>
+            </table>
+            <p>Peor caso: todas las llaves en la misma casilla, O(u). Es <code>Set</code> y no <code>Map</code> porque solo importa si la llave está; no hay valor asociado.</p>
+          </div>
         </div>
         <div class="side">
-          <div data-a style="--d:2.0s"><b>No preguntar dos veces</b>Conjunto hash con los datos que el usuario decidió enviar: consulta O(1).</div>
-          <div data-a style="--d:2.15s"><b>Reporte semanal</b>Mapas hash que agregan eventos por día, tipo y sitio en una pasada: O(e).</div>
-          <div data-a style="--d:2.3s"><b>Retención</b>Ordenar eventos por fecha y podar los de más de 90 días o más de 5 000: O(e log e).</div>
+          <div data-a style="--d:2.6s"><b>Se consulta tres veces</b>Al pegar, al enviar (Enter o botón) y en la red (fetch, XHR, WebSocket).</div>
+          <div data-a style="--d:2.75s"><b>Dos copias sincronizadas</b>El script de contenido y el gancho de red no comparten memoria. Al aprobar, se envían las llaves por <code>postMessage</code> y cada uno las agrega a su <code>Set</code>.</div>
+          <div data-a style="--d:2.9s"><b>Solo en memoria</b>Dura lo que la página abierta; al recargar se vacía. No se guarda en disco ni llega al panel, que solo recibe tipo, cantidad y acción.</div>
         </div>
       </div>
     </div>
