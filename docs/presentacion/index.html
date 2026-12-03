@@ -230,6 +230,13 @@ td { padding: 9px 0; border-bottom: 1px solid var(--ui-line); }
 .file i { width: 40px; height: 48px; border-radius: 6px; background: #1D6F42; display: grid; place-items: center; font-style: normal; font-weight: 800; color: #fff; font-size: 14px; }
 .file span { color: var(--faint); font-size: 15px; display: block; }
 .file.pdf i { background: #B42318; }
+.perfbox { margin-top: 18px; border: 1px solid var(--ui-line); border-radius: 12px; padding: 12px 16px 4px; background: var(--ui-surface); }
+.perfbox h5 { margin: 0 0 4px; font-size: 17px; font-weight: 650; color: var(--ui-ink); }
+.perfbox .tg { display: flex; gap: 12px; align-items: flex-start; padding: 8px 0; border-top: 1px solid var(--ui-line); font-size: 15px; }
+.perfbox .tg b { display: block; font-weight: 600; color: var(--ui-ink); }
+.perfbox .tg span:not(.cb) { color: var(--ui-muted); }
+.perfbox .cb { flex: none; width: 18px; height: 18px; margin-top: 2px; border-radius: 4px; background: var(--jade); position: relative; }
+.perfbox .cb::after { content: ""; position: absolute; left: 6px; top: 2px; width: 4px; height: 9px; border: solid var(--jade-ink); border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .sheet .fn { margin: 14px 0 0; font-size: 16px; font-weight: 650; }
 .miss { align-self: flex-end; margin-top: 12px; font-size: 16px; color: var(--warn); }
 .soon { color: var(--jade); font-weight: 650; }
@@ -301,11 +308,11 @@ td { padding: 9px 0; border-bottom: 1px solid var(--ui-line); }
 <main class="stage" id="stage">
 
   <!-- 1 -->
-  <section class="slide slide1" data-notes="Abran con la ventana. Mientras se cubren los datos: 'Esto hace Guardia de IA: antes de que la nómina llegue a un chatbot, cambia el RFC, la CURP y la cuenta por etiquetas. El nombre y el sueldo se quedan, así el chatbot sigue ayudando.' (20 s)">
+  <section class="slide slide1" data-notes="Abran con la ventana. El nombre: protege lo que mandas a la IA, pero no usa IA. Mientras se cubren los datos: 'Esto hace Guardia de IA: antes de que la nómina llegue a un chatbot, cambia el RFC, la CURP y la cuenta por etiquetas. El nombre y el sueldo se quedan, así el chatbot sigue ayudando.' (20 s)">
     <div class="txt">
       <h1>Guardia de IA</h1>
-      <p class="sub">Revisa tu nómina antes de que llegue a un chatbot.</p>
-      <p class="foot">Extensión para Chrome, Edge y Firefox.<br>Persona y datos ficticios, con dígitos verificadores válidos.</p>
+      <p class="sub">Revisa tu nómina antes de que llegue a un chatbot: al pegarla, escribirla o adjuntarla.</p>
+      <p class="foot">Extensión para Chrome, Edge y Firefox, en ChatGPT, Gemini y Claude.<br>Persona y datos ficticios, con dígitos verificadores válidos.</p>
     </div>
     <div class="win" aria-label="Chatbot con un mensaje de nómina cuyos datos personales se enmascaran">
       <div class="bar"><i></i><i></i><i></i><span class="url">chatbot.ejemplo</span><svg class="ext"><use href="#shield"/></svg></div>
@@ -354,8 +361,8 @@ td { padding: 9px 0; border-bottom: 1px solid var(--ui-line); }
     <div class="txt">
       <h2>Todo pasa en tu navegador</h2>
       <div class="steps">
-        <div data-a="side" style="--d:0.4s"><span class="n">1</span><b>Pegas o escribes</b>En ChatGPT, Gemini o Claude, como siempre.</div>
-        <div data-a="side" style="--d:1.0s"><span class="n">2</span><b>Se revisa en tu equipo</b>En milisegundos, antes de que el chatbot reciba el texto. Sin cuenta ni servidor.</div>
+        <div data-a="side" style="--d:0.4s"><span class="n">1</span><b>Pegas, escribes o adjuntas</b>Texto o archivos de Excel, Word y PDF, en ChatGPT, Gemini o Claude.</div>
+        <div data-a="side" style="--d:1.0s"><span class="n">2</span><b>Se revisa en tu equipo</b>Con reglas fijas, sin IA. En milisegundos, antes de que el chatbot lo reciba. Sin cuenta ni servidor.</div>
         <div data-a="side" style="--d:1.6s"><span class="n">3</span><b>Tú decides</b>Si hay datos personales: enmascarar, cancelar o enviar así.</div>
       </div>
     </div>
@@ -467,7 +474,7 @@ td { padding: 9px 0; border-bottom: 1px solid var(--ui-line); }
   </section>
 
   <!-- 7 -->
-  <section class="slide" data-notes="Lo nuevo: archivos. 'Si adjuntas el Excel, el Word o el PDF de la nómina, lo revisa antes de que el chatbot lo vea.' Enmascarar adjunta una copia; el original no cambia. En el PDF el dato se borra del archivo, no solo se tapa con un cuadro, y también se limpian los lugares ocultos: autor, marcadores, adjuntos. (25 s)">
+  <section class="slide" data-notes="Lo nuevo: archivos. 'Si adjuntas el Excel, el Word o el PDF de la nómina, lo revisa antes de que el chatbot lo vea.' Enmascarar adjunta una copia; el original no cambia. En el PDF el dato se borra del archivo, no solo se tapa con un cuadro, y también se limpian los lugares ocultos: autor, marcadores, adjuntos. Probado en los tres chatbots y los tres navegadores. (25 s)">
     <div class="txt">
       <h2>Al adjuntar un archivo, también</h2>
       <div class="list">
@@ -475,6 +482,7 @@ td { padding: 9px 0; border-bottom: 1px solid var(--ui-line); }
         <div data-a="side" style="--d:1.6s"><b>PDF</b>Mismo aspecto. El dato se borra del archivo, no solo se tapa, y también del autor, los marcadores y los adjuntos ocultos.</div>
         <div data-a="side" style="--d:1.8s"><b>Fotos y escaneos</b>No se pueden leer: te pregunta antes de adjuntarlos.</div>
       </div>
+      <p class="foot">Probado en ChatGPT, Gemini y Claude, en Chrome, Edge y Firefox: el chatbot respondió sobre el archivo y solo vio las etiquetas.</p>
     </div>
     <div class="win">
       <div class="bar"><i></i><i></i><i></i><span class="url">chatbot.ejemplo</span><svg class="ext"><use href="#shield"/></svg></div>
@@ -495,10 +503,10 @@ td { padding: 9px 0; border-bottom: 1px solid var(--ui-line); }
   </section>
 
   <!-- 8 -->
-  <section class="slide" data-notes="La pregunta típica: '¿no es solo buscar números largos?' No. Cada dato se comprueba con su dígito verificador y su contexto. Por eso un número de pedido no molesta. Los textos de prueba son sintéticos. (25 s)">
+  <section class="slide" data-notes="Digan claro: no es IA. Son reglas deterministas: el mismo texto siempre da el mismo resultado y se puede explicar por qué avisó. Cada dato se comprueba con su dígito verificador y su contexto; por eso un número de pedido no molesta. (25 s)">
     <div class="txt">
       <h2>No busca números. Los comprueba.</h2>
-      <p class="sub">Cada dato se valida con su dígito verificador, el banco y las palabras de alrededor.</p>
+      <p class="sub">Sin inteligencia artificial: reglas fijas. Cada dato se valida con su dígito verificador, el banco y las palabras de alrededor. El mismo texto da siempre el mismo resultado.</p>
       <p class="result" data-a="fade" style="--d:2.6s">En 720 textos de prueba ficticios (español, inglés y mezclados) encontró todos los RFC, CURP y CLABE bien escritos y no avisó en ningún texto sin datos personales.</p>
     </div>
     <div class="win">
@@ -576,7 +584,6 @@ td { padding: 9px 0; border-bottom: 1px solid var(--ui-line); }
         <div><b>Monitor</b>No bloquea, solo cuenta. Para medir la primera semana.</div>
       </div>
       <p class="foot" style="color:var(--ink);font-size:22px;font-weight:600">Guarda tipo, cantidad, sitio, hora y acción. Nunca el texto ni los datos. Se exporta a CSV.</p>
-      <p class="foot">En «Rendimiento» apagas lo que más consume: el aviso al escribir y conservar el formato del PDF.</p>
     </div>
     <div class="win">
       <div class="bar"><i></i><i></i><i></i><span class="url">Guardia de IA: panel</span><svg class="ext"><use href="#shield"/></svg></div>
@@ -598,6 +605,11 @@ td { padding: 9px 0; border-bottom: 1px solid var(--ui-line); }
           </tbody>
         </table>
         <p class="sample">Cifras de ejemplo.</p>
+        <div class="perfbox" data-a="fade" style="--d:1.8s">
+          <h5>Rendimiento</h5>
+          <div class="tg"><span class="cb on"></span><div><b>Aviso mientras escribes</b><span>Revisa el mensaje mientras lo escribes.</span></div></div>
+          <div class="tg"><span class="cb on"></span><div><b>Conservar el formato al enmascarar un PDF</b><span>Apágalo en equipos lentos: la copia queda solo con el texto.</span></div></div>
+        </div>
       </div>
     </div>
   </section>
@@ -608,7 +620,7 @@ td { padding: 9px 0; border-bottom: 1px solid var(--ui-line); }
       <h2>Lo que todavía no hace</h2>
       <div class="list">
         <div><b>Imágenes y PDF escaneados</b>No puede leer una foto ni un escaneo: te pregunta antes de adjuntarlo.</div>
-        <div><b>Nombres y direcciones</b>Hoy solo RFC, CURP y CLABE. <span class="soon">Próximo: un paquete opcional que corre en tu equipo.</span></div>
+        <div><b>Nombres y direcciones</b>Hoy solo RFC, CURP y CLABE. <span class="soon">Próximo: un modelo de IA opcional que corre en tu equipo.</span></div>
         <div><b>Fuera del navegador</b>No ve apps de escritorio, el celular ni capturas de pantalla.</div>
         <div><b>Una CLABE mal escrita</b>Si un dígito está mal, el verificador no cuadra y no la marca. Es el precio de no avisar por cualquier número de pedido.</div>
       </div>
@@ -625,12 +637,12 @@ td { padding: 9px 0; border-bottom: 1px solid var(--ui-line); }
   </section>
 
   <!-- 12 -->
-  <section class="slide" data-notes="Cierre: el chatbot ayudó sin recibir la CLABE; en la prueba real con Gemini repitió exactamente esto. Inviten a probar con la nómina de ejemplo y repitan las tres ideas. Preguntas. (20 s)">
+  <section class="slide" data-notes="Cierre: el chatbot ayudó sin recibir la CLABE; en la prueba real con Gemini repitió exactamente esto, y Claude respondió sobre un archivo enmascarado. Inviten a probar con la nómina de ejemplo y repitan las tres ideas. Preguntas. (20 s)">
     <div class="txt">
       <h2>Que se vaya la pregunta, no los datos.</h2>
       <div class="recap">
-        <p data-a="side" style="--d:0.5s">Se revisa en tu equipo, sin cuenta ni servidor.</p>
-        <p data-a="side" style="--d:0.8s">Enmascaras y el chatbot igual responde.</p>
+        <p data-a="side" style="--d:0.5s">Se revisa en tu equipo con reglas fijas: sin IA, sin cuenta ni servidor.</p>
+        <p data-a="side" style="--d:0.8s">Enmascaras y el chatbot igual responde, también con Excel, Word y PDF.</p>
         <p data-a="side" style="--d:1.1s">El reporte cuenta, pero nunca guarda datos.</p>
       </div>
       <p class="foot">Pruébalo con la nómina ficticia <code>demo/nomina-demo.txt</code> o los archivos de <code>demo/archivos</code><br>github.com/jsencinas/ai_breach_detector<br>Código abierto, licencia AGPL-3.0.</p>
