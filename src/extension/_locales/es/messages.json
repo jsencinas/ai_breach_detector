@@ -45,7 +45,7 @@
     "message": "Cuenta bancaria CLABE"
   },
   "popupSitesLabel": {
-    "message": "Revisa lo que pegas y envías en:"
+    "message": "Revisa lo que pegas, escribes, envías y adjuntas en:"
   },
   "popupSiteOn": {
     "message": "Activo"
@@ -192,7 +192,7 @@
     "message": "Sin eventos todavía."
   },
   "dashPrivacy": {
-    "message": "Aquí solo se guardan metadatos: tipo de dato, cantidad, sitio, fecha y acción. Nunca el texto ni los valores. Todo se queda en este navegador y se borra a los 90 días."
+    "message": "Aquí solo se guardan metadatos: tipo de dato, cantidad, sitio, fecha, momento (al pegar, al enviar, al adjuntar…) y acción. Nunca el texto ni los valores. Todo se queda en este navegador y se borra a los 90 días."
   },
   "dashClear": {
     "message": "Borrar datos"
