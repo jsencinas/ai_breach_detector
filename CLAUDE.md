@@ -34,6 +34,7 @@ Requires Node ≥ 22.18 (runs `.ts` files natively). Dev dependencies: `typescri
 | `npm run check` | Typecheck + tests + build. Run before every commit. |
 | `node scripts/models/fetch-nym.ts` | Download the nym-pii-multilingual-small ONNX variants (pinned commit) into `.models/` (gitignored). Benchmark only. |
 | `python scripts/models/convert_alf.py` | Convert ALF-pii-nano to ONNX + int8 into `.models/`. Needs a throwaway venv with `torch transformers>=5 onnxruntime onnx sentencepiece`. Benchmark only. |
+| `npm run demo:generate` | Regenerate the fake payroll sheet for the live demo, `demo/nomina-demo.txt` (deterministic; a test checks it). Script: `docs/demo.md`. |
 | `npm run eval:generate` | Regenerate `eval/dataset.jsonl` from `src/eval/generate.ts` (deterministic; a test checks they match). |
 | `npm run eval:rules:dev` | Score the rule engine on the dev set (seed 31415, generated in memory) → `eval/results/rules-dev.md`. Tune on this one. |
 | `npm run eval:rules` | Score the rule engine on the evaluation set → `eval/results/rules.md`. Final number only. |
@@ -177,7 +178,7 @@ One codebase, built per browser. Keep browser-specific code behind a thin adapte
 4. ML model language packs: run the feasibility benchmark, pick a candidate, fine-tune on synthetic EN/ES data, evaluate, run on-device.
 5. Extras: reversible masking (`[RFC_1]` before sending, restored locally in the reply) and scanning uploaded files (CSV/XLSX/PDF).
 
-**Live demo:** paste a **fake** payroll sheet into a chatbot, show detection and masking, then show the event in the dashboard.
+**Live demo:** paste a **fake** payroll sheet into a chatbot, show detection and masking, then show the event in the dashboard. Step-by-step script: `docs/demo.md`; sheet: `demo/nomina-demo.txt` (5 invented employees, 15 IDs with valid check digits).
 
 ## Conventions
 
