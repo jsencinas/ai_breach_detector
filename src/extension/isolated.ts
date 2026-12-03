@@ -12,7 +12,7 @@ import { getSettings, onSettingsChange, recordEvent } from "./store.ts";
 import { showNotice } from "./notice.ts";
 import { showIndicator, hideIndicator, indicatorVisible } from "./indicator.ts";
 import { installUploadGuard, guardPastedFiles, type UploadHooks } from "./uploads.ts";
-import { readPdf } from "./pdf/load.ts";
+import { readPdf, redactPdf } from "./pdf/load.ts";
 import type { Counts } from "./guard.ts";
 import type { RiskLevel } from "../engine/index.ts";
 import {
@@ -61,6 +61,7 @@ const uploads: UploadHooks = {
   acknowledge,
   notice: showNotice,
   readPdf,
+  redactPdf,
 };
 installUploadGuard(uploads);
 

@@ -18,7 +18,7 @@ codes); any match with a real person or company is coincidental. NSS numbers are
 |---|---|---|---|
 | `altas-imss-diciembre.xlsx` | IMSS new-hire list, 8 people | 8 CURP, 8 RFC (plus NSS) | Warning; "Enmascarar y adjuntar" attaches a masked copy |
 | `finiquito-ruben-tapia.docx` | Severance agreement (Word) | Company RFC, person's RFC and CURP, a CLABE written in groups (`012 154 …`) | Warning; "Enmascarar y adjuntar" attaches a Word copy with labels, formatting kept |
-| `constancia-retenciones-paola-granados.pdf` | Tax withholding certificate (PDF) | Firm RFC, person's RFC and CURP | Warning; the masked copy is a new PDF with only the text (layout lost) |
+| `constancia-retenciones-paola-granados.pdf` | Tax withholding certificate (PDF) | Firm RFC, person's RFC and CURP | Warning; the masked copy is the same PDF with the IDs removed and labels in their place |
 | `pagos-proveedores.csv` | Supplier payment batch | 6 company RFCs (12 characters), 6 CLABEs | Warning; masked copy available |
 | `expediente-paciente.txt` | Dental clinic intake form | 1 CURP among health details | Warning; masked copy available |
 | `correo-reembolso.txt` | Email in English and Spanish | 1 CLABE, 2 RFC | Warning; masked copy available |

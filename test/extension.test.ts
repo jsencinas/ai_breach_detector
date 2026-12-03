@@ -200,9 +200,17 @@ test("indicator: typed data is flagged as it appears, and masking clears it", ()
   assert.equal(analyze(maskText("Mi CURP es HEGG560427MVZRRL04", full.findings)).risk.level, "none");
 });
 
-test("manifest: the only web-accessible file is the pdf.js reader, for chatbot pages only", () => {
+test("manifest: only the PDF reader and the redaction frame are web-accessible, for chatbot pages only", () => {
   for (const target of ["chrome", "firefox"] as const) {
     const war = buildManifest(target, "0.1.0")["web_accessible_resources"];
-    assert.deepEqual(war, [{ resources: ["pdf-reader.js"], matches: matchPatterns() }]);
+    assert.deepEqual(war, [{ resources: ["pdf-reader.js", "redact.html"], matches: matchPatterns() }]);
+  }
+});
+
+test("manifest: the CSP only adds WebAssembly compilation for extension pages (MuPDF)", () => {
+  for (const target of ["chrome", "firefox"] as const) {
+    assert.deepEqual(buildManifest(target, "0.1.0")["content_security_policy"], {
+      extension_pages: "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'",
+    });
   }
 });

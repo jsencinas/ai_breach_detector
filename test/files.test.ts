@@ -207,6 +207,67 @@ test("pdf: pdf.js reads the text; IDs found; masked copy is a text-only PDF", as
   assert.ok(!back.includes(RFC) && !back.includes(CLABE));
 });
 
+test("pdf redaction (MuPDF): IDs removed from the page content, labels written, rest of the layout kept", async () => {
+  const mupdf = await import("mupdf");
+  const { redactPdf, pdfText } = await import("../src/extension/pdf/redact.ts");
+  const { readPdfText } = await import("../src/extension/pdf/reader.ts");
+  const { analyze } = await import("../src/extension/guard.ts");
+  const bytes = makePdf(["Contrato de servicios", `RFC del cliente: ${RFC}`, `Cuenta CLABE ${CLABE}`, `Otra vez el RFC ${RFC}`]);
+  const where = (b: Uint8Array, needle: string) => {
+    const doc = mupdf.Document.openDocument(b, "application/pdf");
+    const q = doc.loadPage(0).search(needle, "");
+    doc.destroy();
+    return q;
+  };
+  const out = redactPdf(bytes, (t) => analyze(t).findings);
+  assert.ok(out);
+  const text = (await readPdfText(out!)).text;
+  assert.ok(!text.includes(RFC) && !text.includes(CLABE) && !pdfText(out!).includes(RFC));
+  // Neighbouring lines (14 pt apart, 12 pt text) lose nothing, and stay exactly where they were.
+  for (const line of ["Contrato de servicios", "RFC del cliente:", "Cuenta CLABE", "Otra vez el RFC"]) {
+    assert.ok(text.includes(line), line);
+    assert.deepEqual(where(out!, line), where(bytes, line), line);
+  }
+  // Each label is written where its value was; the same value keeps the same label.
+  const near = (label: string, value: string) => {
+    const a = where(out!, label).map((h) => h[0]![1]!);
+    const b = where(bytes, value).map((h) => h[0]![1]!);
+    assert.equal(a.length, b.length, label);
+    a.forEach((y, i) => assert.ok(Math.abs(y - b[i]!) <= 6, `${label} at ${y}, value was at ${b[i]}`));
+  };
+  near("[RFC_1]", RFC);
+  near("[CLABE_1]", CLABE);
+  assert.equal(where(out!, "[RFC_2]").length, 0);
+  // Nothing of the removed values is left anywhere in the file, not even in unused objects.
+  const raw = mupdf.Document.openDocument(out!, "application/pdf").asPDF()!.saveToBuffer("decompress").asUint8Array();
+  const latin = new TextDecoder("latin1").decode(raw);
+  assert.ok(!latin.includes(RFC) && !latin.includes(CLABE));
+});
+
+test("pdf: masking prefers MuPDF redaction and falls back to text-only when the copy isn't clean", async () => {
+  const { redactPdf, pdfText } = await import("../src/extension/pdf/redact.ts");
+  const { readPdfText } = await import("../src/extension/pdf/reader.ts");
+  const readPdf = async (b: Uint8Array) => (await readPdfText(b)).text;
+  const bytes = makePdf(["Contrato de servicios", `RFC del cliente: ${RFC}`]);
+  const file = { name: "contrato.pdf", type: "application/pdf", bytes };
+  const good = await scanFile(file, undefined, readPdf, async (b, find) => {
+    const out = redactPdf(b, find);
+    return out && { bytes: out, text: pdfText(out) };
+  });
+  assert.ok(good.status === "read");
+  const redacted = await good.mask!();
+  assert.ok(redacted && redacted.length > 0);
+  assert.match((await readPdfText(redacted!)).text, /\[RFC_1\]/);
+  // A redactor that hands back the original (still holding the RFC) is ignored.
+  const bad = await scanFile(file, undefined, readPdf, async (b) => ({ bytes: b, text: "" }));
+  assert.ok(bad.status === "read");
+  const fallback = await bad.mask!();
+  assert.ok(fallback);
+  const back = await readPdf(fallback!);
+  assert.match(back, /RFC del cliente: \[RFC_1\]/);
+  assert.notDeepEqual(fallback, bytes);
+});
+
 test("pdf writer: long text wraps and pages; accents and WinAnsi punctuation survive", async () => {
   const { textToPdf } = await import("../src/extension/files/pdf-write.ts");
   const { readPdfText } = await import("../src/extension/pdf/reader.ts");
