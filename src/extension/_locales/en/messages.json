@@ -255,5 +255,8 @@
   },
   "modalNothingSent": {
     "message": "Nothing has left your device."
+  },
+  "modalFileMaskPdfNote": {
+    "message": "A copy with the data replaced by labels is attached; for a PDF only the text is kept, not its layout. Your original file doesn't change."
   }
 }
