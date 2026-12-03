@@ -2,7 +2,7 @@
 import { validateClabe } from "./clabe.ts";
 import { validateCurp } from "./curp.ts";
 import { validateRfc } from "./rfc.ts";
-import { hasKeyword } from "./context.ts";
+import { hasKeyword, hasNegativeKeyword } from "./context.ts";
 import type { DataType, Finding } from "./types.ts";
 
 export interface DetectOptions {
@@ -57,7 +57,7 @@ function score(type: DataType, value: string): Omit<Candidate, "type" | "start" 
       if (r.generic) return { base: 0.1, checksumValid: true, signals: ["generic"] };
       return r.checksumValid
         ? { base: 0.7, checksumValid: true, signals: ["checksum", r.kind ?? "person"] }
-        : { base: 0.4, checksumValid: false, signals: ["checksum-failed", r.kind ?? "person"] };
+        : { base: 0.35, checksumValid: false, signals: ["checksum-failed", r.kind ?? "person"] };
     }
   }
 }
@@ -67,6 +67,12 @@ const CONTEXT_BOOST: Readonly<Record<DataType, { local: number; document: number
   CURP: { local: 0.15, document: 0.05, none: 0 },
   RFC: { local: 0.2, document: 0.1, none: 0 },
 };
+
+/**
+ * Ceiling when a word like "pedido", "lote" or "tracking" is near a match and no positive keyword
+ * is: still masked (≥ 0.3) if the user masks the message, but never enough to prompt on its own.
+ */
+const NEGATIVE_CAP = 0.35;
 
 const clamp = (n: number): number => Math.round(Math.min(0.99, Math.max(0, n)) * 100) / 100;
 
@@ -94,6 +100,9 @@ export function detect(text: string, options: DetectOptions = {}): Finding[] {
     if (hasKeyword(c.type, before) || hasKeyword(c.type, after)) {
       confidence += boost.local;
       signals.push("context-local");
+    } else if (hasNegativeKeyword(before) || hasNegativeKeyword(after)) {
+      confidence = Math.min(confidence + boost.none, NEGATIVE_CAP);
+      signals.push("context-negative");
     } else {
       if (!docContext.has(c.type)) docContext.set(c.type, hasKeyword(c.type, text));
       if (docContext.get(c.type)) {

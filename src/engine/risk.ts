@@ -11,7 +11,13 @@ export function assessRisk(findings: readonly Finding[]): Risk {
   if (findings.length === 0) return { level: "none", score: 0, types: [] };
   const types = [...new Set(findings.map((f) => f.type))].sort() as DataType[];
   const max = Math.max(...findings.map((f) => f.confidence));
-  const raw = max + 0.1 * (types.length - 1) + 0.03 * Math.min(findings.length - 1, 5);
+  // Codes next to "pedido", "lote", "tracking"... don't add up: a list of order numbers is not
+  // more personal because it is long. Only the other findings earn the several-findings bonus.
+  const counted = findings.filter((f) => !f.signals.includes("context-negative"));
+  const countedTypes = new Set(counted.map((f) => f.type)).size;
+  const raw = counted.length === 0
+    ? max
+    : max + 0.1 * (countedTypes - 1) + 0.03 * Math.min(counted.length - 1, 5);
   const score = Math.round(Math.min(1, raw) * 100) / 100;
   const level = score >= RISK_THRESHOLDS.high ? "high" : score >= RISK_THRESHOLDS.medium ? "medium" : "none";
   return { level, score, types };

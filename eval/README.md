@@ -37,9 +37,25 @@ and **typos** (8%: check digit broken). Typos are still personal data and are sc
 ## Run
 
 ```sh
+npm run eval:rules:dev # rule engine on the dev set (seed 31415, generated in memory) -> eval/results/rules-dev.md
 npm run eval:rules     # rule engine  -> eval/results/rules.md
 npm run eval:model     # model candidates (needs .models/, see docs/model-benchmark.md) -> eval/results/model.md
 ```
+
+## Tuning log
+
+- **2026-12-02, negative context.** Tuned on the dev set, then measured once here.
+  - Words like `pedido`, `lote`, `serie`, `tracking`, `model`, `número de parte` near a match, with
+    no positive keyword near it, cap it at 0.35: still masked, never a prompt on its own. Such
+    findings don't add to the several-findings risk bonus.
+  - An RFC with a failed checksum starts at 0.35 instead of 0.40, so with no context it no longer
+    prompts alone.
+  - Result here: documents without IDs that prompt went from 16.7% (48/288) to 0% (0/288); prompt-level
+    precision is 100% for all three types. Cost: one RFC typo with no context (1 of 42) no longer
+    prompts.
+  - **Caveat:** the dev set uses the same templates, and several negative words appear in them, so
+    this mostly shows the mechanism works, not how often real order codes sit next to these words.
+    Unit tests in `test/detect.test.ts` use phrasings the templates don't.
 
 ## Limits
 
