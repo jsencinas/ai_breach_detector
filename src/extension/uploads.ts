@@ -80,6 +80,7 @@ export async function reviewFiles(files: readonly File[], hooks: UploadHooks): P
     counts,
     files: flagged.map((s) => s.file.name),
     canMask,
+    textOnly: flagged.some((s) => s.scan.status === "read" && s.scan.textOnly),
     unreadable,
     ...(first?.status === "read" && canMask ? { excerpt: maskedExcerpt(first.text, first.analysis.findings) } : {}),
   });

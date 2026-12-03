@@ -6,7 +6,8 @@ import { analyze, type AckSet, type Analysis } from "../guard.ts";
 import { decodeText, encodeMasked } from "./text.ts";
 import { readZip, writeZip, ZipError, type ZipEntry } from "./zip.ts";
 import { readXlsx, maskXlsx } from "./xlsx.ts";
-import { readDocx } from "./docx.ts";
+import { readDocx, readDocxNodes, maskDocx } from "./docx.ts";
+import { textToPdf } from "./pdf-write.ts";
 import { allText } from "./xml.ts";
 
 export type FileKind = "text" | "xlsx" | "docx" | "pdf";
@@ -35,6 +36,8 @@ export type FileScan =
       readonly analysis: Analysis;
       /** Builds the masked file; null when this format can't be masked or masking didn't verify. */
       readonly mask: (() => Promise<Uint8Array | null>) | null;
+      /** The masked copy keeps only the text (PDF): the layout is lost. */
+      readonly textOnly?: boolean;
     };
 
 /** Extracts the text of a PDF (pdf.js in the extension; injected so tests can stub it). */
@@ -97,12 +100,26 @@ export async function scanFile(file: { name: string; type: string; bytes: Uint8A
     }
     if (kind === "pdf") {
       const text = await readPdf!(file.bytes);
-      return { status: "read", kind, text, analysis: analyze(text, ack), mask: null };
+      const analysis = analyze(text, ack);
+      // A new text-only PDF: rewriting text inside a PDF's own font encoding isn't realistic.
+      const mask = async (): Promise<Uint8Array | null> => {
+        const out = textToPdf(applyLabels(text, labels(analysis.findings)));
+        const check = await readPdf!(out).catch(() => null);
+        return check !== null && analyze(check, ack).risk.level === "none" ? out : null;
+      };
+      return { status: "read", kind, text, analysis, mask, textOnly: true };
     }
     const entries = await readZip(file.bytes);
     if (kind === "docx") {
-      const text = readDocx(entries);
-      return { status: "read", kind, text, analysis: analyze(text, ack), mask: null };
+      const doc = readDocxNodes(entries);
+      const analysis = analyze(doc.text, ack);
+      const mask = async (): Promise<Uint8Array | null> => {
+        const masked = maskDocx(entries, doc, labels(analysis.findings));
+        // Check both the document text (runs joined) and every XML part on its own.
+        if (analyze(readDocx(masked), ack).risk.level !== "none" || !zipIsClean(masked, ack)) return null;
+        return writeZip(masked);
+      };
+      return { status: "read", kind, text: doc.text, analysis, mask };
     }
     const sheet = readXlsx(entries);
     const analysis = analyze(sheet.text, ack);

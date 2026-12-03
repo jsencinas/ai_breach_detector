@@ -255,5 +255,8 @@
   },
   "modalNothingSent": {
     "message": "Nada ha salido de tu equipo."
+  },
+  "modalFileMaskPdfNote": {
+    "message": "Se adjunta una copia con los datos cambiados por etiquetas; del PDF solo se conserva el texto, sin su formato. Tu archivo original no cambia."
   }
 }

@@ -98,7 +98,7 @@ test("xlsx: values the user already approved are not flagged and stay", async ()
   assert.ok(text.includes(RFC) && text.includes("[CLABE_1]"));
 });
 
-test("docx: text split across runs, tracked deletions and headers are read; no masking", async () => {
+test("docx: text split across runs, tracked deletions and headers are read and masked, formatting kept", async () => {
   const doc = `<w:document xmlns:w="w"><w:body><w:p><w:r><w:t>Mi RFC es GODE56</w:t></w:r><w:r><w:t xml:space="preserve">1231GR8</w:t></w:r></w:p>` +
     `<w:p><w:del><w:r><w:delText>CLABE ${CLABE}</w:delText></w:r></w:del></w:p></w:body></w:document>`;
   const header = `<w:hdr xmlns:w="w"><w:p><w:r><w:t>CURP ${CURP}</w:t></w:r></w:p></w:hdr>`;
@@ -111,7 +111,13 @@ test("docx: text split across runs, tracked deletions and headers are read; no m
   assert.ok(scan.status === "read");
   if (scan.status !== "read") return;
   assert.deepEqual(scan.analysis.counts, { RFC: 1, CURP: 1, CLABE: 1 });
-  assert.equal(scan.mask, null);
+  const masked = await readZip((await scan.mask!())!);
+  const out = dec.decode(masked.find((e) => e.name === "word/document.xml")!.data);
+  // The RFC was split over two runs: the label goes in the first, the rest is removed from the second.
+  assert.match(out, /<w:r><w:t xml:space="preserve">Mi RFC es \[RFC_1\]<\/w:t><\/w:r><w:r><w:t xml:space="preserve"><\/w:t><\/w:r>/);
+  assert.match(out, /<w:delText xml:space="preserve">CLABE \[CLABE_1\]<\/w:delText>/);
+  assert.match(dec.decode(masked.find((e) => e.name === "word/header1.xml")!.data), /CURP \[CURP_1\]/);
+  assert.equal(readDocx(masked).includes(RFC) || readDocx(masked).includes(CURP) || readDocx(masked).includes(CLABE), false);
 });
 
 test("text files: UTF-8 masked; Windows-1252 keeps its bytes", async () => {
@@ -139,10 +145,10 @@ test("unreadable files are reported with a reason, never guessed", async () => {
   assert.deepEqual(await scanFile(xlsxFile(zip)), { status: "unreadable", reason: "encrypted" });
 });
 
-test("pdf: read through the injected reader, detection only", async () => {
+test("pdf: read through the injected reader; masking offered as a text-only copy", async () => {
   assert.deepEqual(await scanFile({ name: "a.pdf", type: "application/pdf", bytes: new Uint8Array(4) }), { status: "unreadable", reason: "unsupported" });
   const scan = await scanFile({ name: "a.pdf", type: "", bytes: new Uint8Array(4) }, undefined, async () => `CLABE ${CLABE}`);
-  assert.ok(scan.status === "read" && scan.kind === "pdf" && scan.analysis.counts.CLABE === 1 && scan.mask === null);
+  assert.ok(scan.status === "read" && scan.kind === "pdf" && scan.analysis.counts.CLABE === 1 && typeof scan.mask === "function" && scan.textOnly === true);
   const locked = await scanFile({ name: "a.pdf", type: "", bytes: new Uint8Array(4) }, undefined, async () => {
     throw new PdfError("encrypted");
   });
@@ -181,7 +187,7 @@ function makePdf(lines: readonly string[]): Uint8Array {
   return enc.encode(out);
 }
 
-test("pdf: pdf.js reads the text; IDs found, no masking offered", async () => {
+test("pdf: pdf.js reads the text; IDs found; masked copy is a text-only PDF", async () => {
   const { readPdfText } = await import("../src/extension/pdf/reader.ts");
   const bytes = makePdf(["Contrato de servicios", `RFC del cliente: ${RFC}`, `Cuenta CLABE ${CLABE}`]);
   const { text, truncated } = await readPdfText(bytes);
@@ -191,7 +197,29 @@ test("pdf: pdf.js reads the text; IDs found, no masking offered", async () => {
   assert.ok(scan.status === "read");
   if (scan.status !== "read") return;
   assert.deepEqual(scan.analysis.counts, { RFC: 1, CLABE: 1 });
-  assert.equal(scan.mask, null);
+  assert.equal(scan.textOnly, true);
+  const masked = await scan.mask!();
+  assert.ok(masked);
+  const back = (await readPdfText(masked!)).text;
+  assert.match(back, /Contrato de servicios/);
+  assert.match(back, /RFC del cliente: \[RFC_1\]/);
+  assert.match(back, /Cuenta CLABE \[CLABE_1\]/);
+  assert.ok(!back.includes(RFC) && !back.includes(CLABE));
+});
+
+test("pdf writer: long text wraps and pages; accents and WinAnsi punctuation survive", async () => {
+  const { textToPdf } = await import("../src/extension/files/pdf-write.ts");
+  const { readPdfText } = await import("../src/extension/pdf/reader.ts");
+  const long = Array.from({ length: 130 }, (_, i) => `Línea ${i + 1}: Peña “cotización” — ${"texto ".repeat(25)}`).join("\n");
+  const bytes = textToPdf(long);
+  const { getDocument } = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  const task = getDocument({ data: bytes.slice(), useWasm: false, verbosity: 0 });
+  const doc = await task.promise;
+  assert.ok(doc.numPages >= 5, `pages: ${doc.numPages}`);
+  await task.destroy();
+  const text = (await readPdfText(bytes)).text;
+  assert.match(text, /Línea 1: Peña “cotización” —/);
+  assert.match(text, /Línea 130:/);
 });
 
 test("pdf: a file that isn't a PDF is reported as damaged; pdf.js password errors as encrypted", async () => {
