@@ -64,3 +64,12 @@ test("retention: drop events older than 90 days and beyond the cap", () => {
   const many: [string, GuardEvent][] = Array.from({ length: MAX_EVENTS + 3 }, (_, i) => [`ev:${i}`, makeEvent({ ts: NOW - i * 1000, site: "x", layer: "send", action: "sent", level: "high", counts: { RFC: 1 } })]);
   assert.deepEqual(keysToPrune(many, NOW), [`ev:${MAX_EVENTS}`, `ev:${MAX_EVENTS + 1}`, `ev:${MAX_EVENTS + 2}`]);
 });
+
+test("settings: defaults fill anything missing or malformed; performance features start on", async () => {
+  const { normalizeSettings, DEFAULTS } = await import("../src/extension/store.ts");
+  assert.deepEqual(DEFAULTS, { mode: "warn", typingBadge: true, pdfLayout: true });
+  assert.deepEqual(normalizeSettings(undefined), DEFAULTS);
+  assert.deepEqual(normalizeSettings({ mode: "monitor" }), { ...DEFAULTS, mode: "monitor" }, "settings saved before these options existed");
+  assert.deepEqual(normalizeSettings({ mode: "x", typingBadge: "no", pdfLayout: 0 }), DEFAULTS);
+  assert.deepEqual(normalizeSettings({ typingBadge: false, pdfLayout: false }), { mode: "warn", typingBadge: false, pdfLayout: false });
+});

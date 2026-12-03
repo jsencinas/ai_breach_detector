@@ -21,6 +21,8 @@ export interface ModalRequest {
   readonly canMask?: boolean;
   /** Uploads: the masked copy of at least one file keeps only its text (PDF). */
   readonly textOnly?: boolean;
+  /** Uploads: the PDF copy tries to keep the layout (MuPDF) before falling back to text only. */
+  readonly pdfLayout?: boolean;
   /** Uploads: files that couldn't be checked, and why. */
   readonly unreadable?: readonly { readonly name: string; readonly reason: UnreadableReason }[];
 }
@@ -242,7 +244,7 @@ function render(req: ModalRequest): Promise<Decision> {
     const found = TYPE_ORDER.some((k) => req.counts[k]);
     let note = found || !upload ? t("modalLocalNote") : t("modalNothingSent");
     if (req.context === "network") note = `${t("modalNetworkNote")} ${note}`;
-    else if (upload && canMask) note = `${t(req.textOnly ? "modalFileMaskPdfNote" : "modalFileMaskNote")} ${note}`;
+    else if (upload && canMask) note = `${t(!req.textOnly ? "modalFileMaskNote" : req.pdfLayout === false ? "modalFileMaskTextOnlyNote" : "modalFileMaskPdfNote")} ${note}`;
     else if (upload && found) note = `${t("modalFileNoMask")} ${note}`;
     sheet.append(el("p", "note", note));
 

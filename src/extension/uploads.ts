@@ -18,6 +18,8 @@ export interface UploadHooks {
   readonly notice: (counts: Counts) => void;
   readonly readPdf?: PdfReader;
   readonly redactPdf?: PdfRedactor;
+  /** Whether a masked PDF keeps its layout (performance setting); default true. */
+  readonly pdfLayout?: () => boolean;
 }
 
 interface Scanned {
@@ -82,6 +84,7 @@ export async function reviewFiles(files: readonly File[], hooks: UploadHooks): P
     files: flagged.map((s) => s.file.name),
     canMask,
     textOnly: flagged.some((s) => s.scan.status === "read" && s.scan.textOnly),
+    pdfLayout: hooks.pdfLayout?.() ?? true,
     unreadable,
     ...(first?.status === "read" && canMask ? { excerpt: maskedExcerpt(first.text, first.analysis.findings) } : {}),
   });

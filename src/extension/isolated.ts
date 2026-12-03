@@ -25,10 +25,12 @@ const ack = new AckSet();
 
 // Policy mode. "warn" until storage answers (a few ms after document_start).
 let mode: Mode = "warn";
-void getSettings().then((s) => (mode = s.mode));
+let typingBadge = true;
+let pdfLayout = true;
+void getSettings().then((s) => ({ mode, typingBadge, pdfLayout } = s));
 onSettingsChange((s) => {
-  mode = s.mode;
-  if (mode === "monitor") hideIndicator();
+  ({ mode, typingBadge, pdfLayout } = s);
+  if (mode === "monitor" || !typingBadge) hideIndicator();
 });
 
 const ACTION: Record<Decision, Action> = { mask: "masked", cancel: "cancelled", send: "sent" };
@@ -61,7 +63,9 @@ const uploads: UploadHooks = {
   acknowledge,
   notice: showNotice,
   readPdf,
-  redactPdf,
+  // Performance setting: without it, a masked PDF is a text-only copy and MuPDF never loads.
+  redactPdf: (bytes, find) => (pdfLayout ? redactPdf(bytes, find) : Promise.resolve(null)),
+  pdfLayout: () => pdfLayout,
 };
 installUploadGuard(uploads);
 
@@ -178,7 +182,7 @@ let livePoll = 0;
 function refreshLive(): void {
   liveTimer = 0;
   const composer = live;
-  if (!composer || !composer.isConnected || mode === "monitor") return stopLive();
+  if (!composer || !composer.isConnected || mode === "monitor" || !typingBadge) return stopLive();
   const a = analyze(readText(composer), ack);
   if (!needsPrompt(a)) return stopLive();
   showIndicator(composer, { level: a.risk.level, counts: a.counts, onMask: () => maskLive(composer) });

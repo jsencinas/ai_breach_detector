@@ -124,7 +124,7 @@ xhr.send = function send(this: XMLHttpRequest, body?: Document | XMLHttpRequestB
   });
 };
 
-// ---- WebSocket (Copilot sends messages over a socket) ------------------------
+// ---- WebSocket (some chat UIs send messages over a socket) -------------------
 
 const nativeWsSend = WebSocket.prototype.send;
 

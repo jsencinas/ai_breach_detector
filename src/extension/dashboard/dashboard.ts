@@ -3,7 +3,7 @@ import type { DataType } from "../../engine/index.ts";
 import { t, isSpanish, type MessageKey } from "../i18n.ts";
 import { SITES } from "../sites.ts";
 import { ACTIONS, DATA_TYPES, toCsv, weeklyReport, type Action, type GuardEvent, type Layer, type Mode } from "../events.ts";
-import { clearEvents, getSettings, onEventsChange, pruneAndLoad, setMode } from "../store.ts";
+import { clearEvents, getSettings, onEventsChange, pruneAndLoad, setMode, updateSettings } from "../store.ts";
 import { formatCounts } from "../notice.ts";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string): T => document.getElementById(id) as T;
@@ -174,4 +174,16 @@ $("clear").addEventListener("click", async () => {
 onEventsChange(() => void render());
 
 void renderMode();
+
+// ---- Performance settings ----
+const typingBox = $("set-typing") as HTMLInputElement;
+const pdfBox = $("set-pdf") as HTMLInputElement;
+async function renderPerf(): Promise<void> {
+  const s = await getSettings();
+  typingBox.checked = s.typingBadge;
+  pdfBox.checked = s.pdfLayout;
+}
+typingBox.addEventListener("change", () => void updateSettings({ typingBadge: typingBox.checked }));
+pdfBox.addEventListener("change", () => void updateSettings({ pdfLayout: pdfBox.checked }));
+void renderPerf();
 void render();
