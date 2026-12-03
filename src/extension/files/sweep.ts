@@ -5,7 +5,7 @@
 // targets, field codes, chart and pivot caches, sheet headers, custom
 // properties... The author fields of the document properties are cleared.
 // `archiveStrings` is the matching final check: the same places, as text.
-import type { Finding } from "../../engine/index.ts";
+import { PLACEHOLDER_NAME, type DataType, type Finding } from "../../engine/index.ts";
 import { valueKey } from "../guard.ts";
 import { decodeXml, escapeXml } from "./xml.ts";
 import { readZip, writeZip, type ZipEntry } from "./zip.ts";
@@ -30,13 +30,15 @@ export class Labeler {
       if (m) this.counters.set(m[1]!, Math.max(this.counters.get(m[1]!) ?? 0, Number(m[2])));
     }
   }
-  label(type: string, value: string): string {
+  label(type: DataType, value: string): string {
     const key = valueKey(value);
     let l = this.byKey.get(key);
     if (!l) {
-      const n = (this.counters.get(type) ?? 0) + 1;
-      this.counters.set(type, n);
-      l = `[${type}_${n}]`;
+      // Counters are keyed by the name in the label ("TARJETA" for CARD), as the seed parses them.
+      const name = PLACEHOLDER_NAME[type];
+      const n = (this.counters.get(name) ?? 0) + 1;
+      this.counters.set(name, n);
+      l = `[${name}_${n}]`;
       this.byKey.set(key, l);
     }
     return l;

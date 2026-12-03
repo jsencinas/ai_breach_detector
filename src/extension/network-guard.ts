@@ -1,5 +1,5 @@
 // Request-body inspection for the network hook. Pure (no DOM), unit-tested in Node.
-import { assessRisk, maskText, type Finding, type Risk } from "../engine/index.ts";
+import { assessRisk, maskText, defaultPlaceholder, type Finding, type Risk } from "../engine/index.ts";
 import { analyze, findingKeys, needsPrompt, countByType, type AckSet, type Counts } from "./guard.ts";
 
 /** Bodies larger than this are not inspected (file uploads, images). */
@@ -70,7 +70,7 @@ export function maskSameLength(text: string, findings: readonly Finding[]): stri
   for (const f of [...findings].sort((a, b) => b.start - a.start)) {
     const width = f.end - f.start;
     const n = findings.filter((g) => g.type === f.type && g.start <= f.start).length;
-    const ph = `[${f.type}_${n}]`;
+    const ph = defaultPlaceholder(f.type, n);
     out = out.slice(0, f.start) + (ph.length <= width ? ph.padEnd(width, " ") : "X".repeat(width)) + out.slice(f.end);
   }
   return out;

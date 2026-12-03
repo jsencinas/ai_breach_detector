@@ -1,6 +1,6 @@
 // Local dashboard: weekly report + recent events. Reads chrome.storage.local only.
 import type { DataType } from "../../engine/index.ts";
-import { t, isSpanish, type MessageKey } from "../i18n.ts";
+import { t, isSpanish, typeLabel, type MessageKey } from "../i18n.ts";
 import { SITES } from "../sites.ts";
 import { ACTIONS, DATA_TYPES, toCsv, weeklyReport, type Action, type GuardEvent, type Layer, type Mode } from "../events.ts";
 import { clearEvents, getSettings, onEventsChange, pruneAndLoad, setMode, updateSettings } from "../store.ts";
@@ -11,7 +11,8 @@ const lang = isSpanish() ? "es-MX" : "en-US";
 const num = new Intl.NumberFormat(lang);
 const ACTION_KEY: Record<Action, MessageKey> = { masked: "actionMasked", cancelled: "actionCancelled", sent: "actionSent", monitored: "actionMonitored" };
 const LAYER_KEY: Record<Layer, MessageKey> = { paste: "layerPaste", typing: "layerTyping", send: "layerSend", network: "layerNetwork", upload: "layerUpload" };
-const TYPE_HINT: Record<DataType, MessageKey> = { RFC: "typeHintRFC", CURP: "typeHintCURP", CLABE: "typeHintCLABE" };
+const capitalize = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
+const TYPE_HINT: Record<DataType, MessageKey> = { RFC: "typeHintRFC", CURP: "typeHintCURP", CLABE: "typeHintCLABE", CARD: "typeHintCARD" };
 const siteName = (id: string): string => SITES.find((s) => s.id === id)?.name ?? t("siteOther");
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] {
@@ -134,7 +135,7 @@ async function render(): Promise<void> {
   renderTiles(r);
   $("empty").hidden = r.detections > 0;
   renderDaily(r);
-  renderHBars("by-type", DATA_TYPES.map((k) => ({ name: k, value: r.byType[k], hint: t(TYPE_HINT[k]) })));
+  renderHBars("by-type", DATA_TYPES.map((k) => ({ name: capitalize(typeLabel(k, 2)), value: r.byType[k], hint: t(TYPE_HINT[k]) })));
   const sites = [...r.bySite].map(([id, v]) => ({ name: siteName(id), value: v }));
   renderHBars("by-site", sites.length ? sites : SITES.map((s) => ({ name: s.name, value: 0 })));
   renderHBars("by-action", ACTIONS.map((a) => ({ name: t(ACTION_KEY[a]), value: r.byAction[a] })));

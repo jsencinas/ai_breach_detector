@@ -20,7 +20,7 @@ export interface GuardEvent {
   readonly counts: Counts;
 }
 
-export const DATA_TYPES: readonly DataType[] = ["RFC", "CURP", "CLABE"];
+export const DATA_TYPES: readonly DataType[] = ["RFC", "CURP", "CLABE", "CARD"];
 export const ACTIONS: readonly Action[] = ["masked", "cancelled", "sent", "monitored"];
 export const RETENTION_DAYS = 90;
 export const MAX_EVENTS = 5000;
@@ -65,7 +65,7 @@ export function weeklyReport(events: readonly GuardEvent[], now: number): Weekly
   const start = end - 7 * DAY;
   const prevStart = start - 7 * DAY;
   const inWeek = events.filter((e) => e.ts >= start && e.ts < end);
-  const byType = { RFC: 0, CURP: 0, CLABE: 0 } as Record<DataType, number>;
+  const byType = { RFC: 0, CURP: 0, CLABE: 0, CARD: 0 } as Record<DataType, number>;
   const byAction = { masked: 0, cancelled: 0, sent: 0, monitored: 0 } as Record<Action, number>;
   const bySite = new Map<string, number>();
   const daily = Array.from({ length: 7 }, (_, i) => ({ day: start + i * DAY, detections: 0 }));

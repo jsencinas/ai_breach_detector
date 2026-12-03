@@ -28,3 +28,8 @@ export function uiLanguage(): string {
 }
 
 export const isSpanish = (): boolean => uiLanguage().startsWith("es");
+
+/** How a data type reads after a count: "RFC", "CLABE"... unchanged; cards are words ("1 tarjeta", "2 cards"). */
+export function typeLabel(type: import("../engine/index.ts").DataType, n: number): string {
+  return type === "CARD" ? t(n === 1 ? "typeCardOne" : "typeCardMany") : type;
+}

@@ -14,11 +14,12 @@
 // search can't locate, e.g. split across lines); the caller falls back to a
 // text-only PDF and re-checks whatever it hands over.
 import * as mupdf from "mupdf";
+import { defaultPlaceholder, type DataType } from "../../engine/index.ts";
 
 export interface Span {
   readonly start: number;
   readonly end: number;
-  readonly type: string;
+  readonly type: DataType;
 }
 
 /** An open PDF: the text of each page, then `apply` with the spans to redact per page. */
@@ -63,7 +64,7 @@ function apply(pdf: mupdf.PDFDocument, pages: readonly mupdf.PDFPage[], texts: r
       if (!label) {
         const n = (counters.get(s.type) ?? 0) + 1;
         counters.set(s.type, n);
-        label = `[${s.type}_${n}]`;
+        label = defaultPlaceholder(s.type, n);
         labels.set(key, label);
       }
       if (done.has(key)) continue; // search already returned every hit on this page

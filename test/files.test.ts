@@ -429,3 +429,16 @@ test("MiniReadableStream: queues, pulls on demand, closes and errors", async () 
   await c.getReader().cancel("stop");
   assert.equal(cancelled, "stop");
 });
+
+test("cards in files: XLSX cells and DOCX-style sweep get [TARJETA_n], numbered once per value", async () => {
+  const CARD = "4111 1111 1111 1111"; // public test number
+  const bytes = await buildXlsx([["Cliente", "Tarjeta", "Tarjeta 2"], ["Persona Inventada", CARD, "5555555555554444"], ["Otra Persona", CARD, ""]]);
+  const s = await scanFile(xlsxFile(bytes));
+  assert.ok(s.status === "read");
+  if (s.status !== "read") return;
+  assert.deepEqual(s.analysis.counts, { CARD: 3 });
+  const text = await readMasked((await s.mask!())!);
+  assert.ok(!text.includes("4111") && !text.includes("5555555555554444"), text);
+  assert.ok(text.includes("[TARJETA_1]") && text.includes("[TARJETA_2]"), text);
+  assert.ok(!text.includes("[CARD_"), "the label uses the placeholder name, not the type id");
+});

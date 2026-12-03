@@ -31,7 +31,7 @@ test("weekly report: totals, breakdowns and comparison", () => {
   assert.equal(r.events, 3);
   assert.equal(r.detections, 4);
   assert.equal(r.previousDetections, 3);
-  assert.deepEqual(r.byType, { RFC: 2, CURP: 1, CLABE: 1 });
+  assert.deepEqual(r.byType, { RFC: 2, CURP: 1, CLABE: 1, CARD: 0 });
   assert.deepEqual(r.byAction, { masked: 1, cancelled: 1, sent: 1, monitored: 0 });
   assert.deepEqual([...r.bySite], [["gemini", 3], ["chatgpt", 1]]);
   assert.equal(r.daily.length, 7);
@@ -50,9 +50,9 @@ test("weekly report of nothing", () => {
 test("CSV has a header, newest first, and metadata only", () => {
   const csv = toCsv([ev(2), ev(0, { site: "claude", layer: "network", action: "monitored", counts: { CLABE: 2 } })]);
   const lines = csv.trim().split("\n");
-  assert.equal(lines[0], "timestamp,site,layer,action,level,RFC,CURP,CLABE");
-  assert.match(lines[1]!, /^\d{4}-\d\d-\d\dT.*,claude,network,monitored,high,0,0,2$/);
-  assert.match(lines[2]!, /,gemini,send,masked,high,1,0,0$/);
+  assert.equal(lines[0], "timestamp,site,layer,action,level,RFC,CURP,CLABE,CARD");
+  assert.match(lines[1]!, /^\d{4}-\d\d-\d\dT.*,claude,network,monitored,high,0,0,2,0$/);
+  assert.match(lines[2]!, /,gemini,send,masked,high,1,0,0,0$/);
 });
 
 test("retention: drop events older than 90 days and beyond the cap", () => {

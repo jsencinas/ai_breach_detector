@@ -4,13 +4,14 @@
 //   → {op: "apply", spans}           ← {bytes, text} | {error}
 // The port is closed after "apply"; the content script then removes the frame.
 import { openRedaction, pdfText, pdfStrings, type Redaction } from "./redact.ts";
+import type { DataType } from "../../engine/index.ts";
 
 addEventListener("message", (e: MessageEvent) => {
   const port = e.ports[0];
   if (e.data !== "ai-guard-redact" || !port) return;
   let doc: Redaction | null = null;
   port.onmessage = (m: MessageEvent) => {
-    const req = m.data as { op: "open"; bytes: Uint8Array } | { op: "apply"; spans: { start: number; end: number; type: string }[][] };
+    const req = m.data as { op: "open"; bytes: Uint8Array } | { op: "apply"; spans: { start: number; end: number; type: DataType }[][] };
     try {
       if (req.op === "open") {
         doc = openRedaction(req.bytes);

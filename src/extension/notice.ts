@@ -2,7 +2,7 @@
 // to screen readers. Closed shadow root, DOM APIs only (Trusted Types).
 import type { DataType } from "../engine/index.ts";
 import type { Counts } from "./guard.ts";
-import { t, isSpanish } from "./i18n.ts";
+import { t, isSpanish, typeLabel } from "./i18n.ts";
 
 const CSS = `
 :host { all: initial; }
@@ -23,11 +23,11 @@ const CSS = `
 .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #FDB022; }
 `;
 
-const ORDER: readonly DataType[] = ["RFC", "CURP", "CLABE"];
+const ORDER: readonly DataType[] = ["RFC", "CURP", "CLABE", "CARD"];
 
-/** "1 RFC y 2 CLABE" / "1 RFC and 2 CLABE". */
+/** "1 RFC y 2 tarjetas" / "1 RFC and 2 cards". */
 export function formatCounts(counts: Counts): string {
-  const parts = ORDER.filter((k) => counts[k]).map((k) => `${counts[k]} ${k}`);
+  const parts = ORDER.filter((k) => counts[k]).map((k) => `${counts[k]} ${typeLabel(k, counts[k]!)}`);
   const and = isSpanish() ? " y " : " and ";
   return parts.length <= 1 ? (parts[0] ?? "") : `${parts.slice(0, -1).join(", ")}${and}${parts.at(-1)}`;
 }
