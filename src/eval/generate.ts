@@ -3,11 +3,13 @@
 // it must stay separate from training data (CLAUDE.md, Evaluation).
 import { Builder, type Doc, type Kind, type Lang, type RuleType } from "./doc.ts";
 import { Rng } from "./rng.ts";
-import { clabe, curp, date, groupClabe, rfcCompany, rfcPerson, typo, type Person } from "./ids.ts";
+import { card, clabe, curp, date, groupCard, groupClabe, rfcCompany, rfcPerson, typo, withLuhn, type Person } from "./ids.ts";
 import * as V from "./vocab.ts";
 
 export const EVAL_SEED = 20261202;
 export const DOCS_PER_LANG = 240;
+/** Card documents per language, appended after the others from their own random stream (added 2026-12-03). */
+export const CARD_DOCS_PER_LANG = 110;
 
 interface Who {
   readonly person: Person;
@@ -101,6 +103,21 @@ class Ctx {
   clabe(b: Builder): void {
     this.id(b, "CLABE", clabe(this.rng));
   }
+  /** A card number: grouped like people write it most of the time, sometimes with a broken check digit. */
+  card(b: Builder): void {
+    const r = this.rng;
+    const { value } = card(r);
+    if (r.chance(0.08)) return void b.e("CARD", typo(r, value, "CARD"), "typo");
+    if (r.chance(0.55)) return void b.e("CARD", groupCard(value, r.chance(0.8) ? " " : "-"), "grouped");
+    b.e("CARD", value);
+  }
+  expiry(): string {
+    return `${String(this.rng.int(1, 12)).padStart(2, "0")}/${this.rng.int(27, 32)}`;
+  }
+  /** A card-shaped number (network prefix, valid Luhn) that is not a card. */
+  cardShaped(): string {
+    return withLuhn(this.rng.pick(["4", "5", "6"]) + this.rng.digits(14));
+  }
   money(): string {
     return `${this.rng.int(3, 95)},${this.rng.int(100, 999)}.${this.rng.pick(["00", "50", "75"])}`;
   }
@@ -113,7 +130,7 @@ class Ctx {
 type Template = (b: Builder, c: Ctx) => void;
 
 // ---------------------------------------------------------------------------------
-const T: Record<Kind, Template> = {
+const T: Partial<Record<Kind, Template>> = {
   "chat-id": (b, c) => {
     const w = c.who();
     const type = c.rng.pick(["RFC", "CURP", "CLABE"] as const);
@@ -312,16 +329,82 @@ const T: Record<Kind, Template> = {
   },
 };
 
+const CARD_T: Partial<Record<Kind, Template>> = {
+  "chat-card": (b, c) => {
+    b.t(c.L(["Hola, ", "Buenas tardes. ", ""], ["Hi, ", "Hello! ", ""]));
+    b.t(c.L(["pagué con mi tarjeta ", "me cobraron dos veces en mi tarjeta de débito ", "mi tarjeta de crédito es la ", "quiero cancelar el cargo a la tarjeta "],
+      ["I paid with my card ", "I was charged twice on my debit card ", "my credit card number is ", "I want to dispute the charge on card "]));
+    c.card(b);
+    b.t(c.L([". ¿Cómo hago la aclaración con el banco?", ", ¿me ayudas a redactar la queja?", `, vence el ${c.expiry()}. ¿Qué hago si me la clonaron?`],
+      [". How do I file a dispute with the bank?", ". Can you help me write the complaint?", `, it expires ${c.expiry()}. What do I do if it was cloned?`]));
+  },
+
+  "chat-card-nocontext": (b, c) => {
+    b.t(c.L(["Revisa si esto está bien escrito: ", "Corrige el formato: ", "¿Esto es válido? "], ["Check if this is written right: ", "Fix the formatting: ", "Is this valid? "]));
+    c.card(b);
+  },
+
+  "payment-email": (b, c) => {
+    const w = c.who();
+    b.t(c.L(["Llena este formulario de pago con mis datos:\n", "Pasa a una tabla estos datos del cliente:\n"], ["Fill in this payment form with my details:\n", "Put this customer's details in a table:\n"]));
+    b.t(c.L("Titular: ", "Cardholder: ")).e("PERSON", w.name).t("\n");
+    b.t(c.L(["Número de tarjeta: ", "Tarjeta: ", "No. de tarjeta de crédito: "], ["Card number: ", "Credit card: ", "Card: "]));
+    c.card(b);
+    b.t(c.L(`\nVencimiento: ${c.expiry()}\n`, `\nExpiration: ${c.expiry()}\n`));
+    if (c.rng.chance(0.5)) b.t(c.L("Correo: ", "Email: ")).e("EMAIL", c.email(w)).t("\n");
+    if (c.rng.chance(0.3)) {
+      b.t(c.L("Para reembolsos, CLABE: ", "For refunds, bank account (CLABE): "));
+      c.clabe(b);
+      b.t("\n");
+    }
+  },
+
+  "card-table": (b, c) => {
+    const n = c.rng.int(3, 6);
+    const pipe = c.rng.chance(0.4);
+    const sep = pipe ? " | " : ",";
+    b.t(c.L(["Ordena esta lista de clientes por monto:\n", "Revisa si falta algún dato en estos cargos domiciliados:\n"], ["Sort these customers by amount:\n", "Check these recurring charges for missing data:\n"]));
+    b.t(c.L(`Cliente${sep}Tarjeta${sep}Vence${sep}Monto\n`, `Customer${sep}Card${sep}Expires${sep}Amount\n`));
+    for (let i = 0; i < n; i++) {
+      b.e("PERSON", c.who().name).t(sep);
+      c.card(b);
+      b.t(`${sep}${c.expiry()}${sep}${pipe ? c.money() : `"${c.money()}"`}\n`);
+    }
+  },
+
+  "negative-card": (b, c) => {
+    const r = c.rng;
+    switch (r.int(0, 4)) {
+      case 0:
+        b.t(c.L(["El pedido ", "Mi orden número ", "El número de guía "], ["Order ", "My order number ", "Tracking number "])).d("order-number-luhn-valid", c.cardShaped()).t(c.L(" no ha llegado, ¿qué hago?", " hasn't arrived, what should I do?"));
+        break;
+      case 1:
+        b.t(c.L(["Referencia de pago: ", "Número de referencia: ", "Folio de la operación: "], ["Payment reference: ", "Reference number: ", "Confirmation number: "])).d("reference-luhn-valid", c.cardShaped()).t(c.L(". ¿Ya se reflejó mi pago?", ". Has my payment gone through?"));
+        break;
+      case 2:
+        b.t(c.L("El IMEI de mi celular es ", "My phone's IMEI is ")).d("imei", withLuhn(r.pick(["35", "86"]) + r.digits(12))).t(c.L(". ¿Cómo lo reporto como robado?", ". How do I report it stolen?"));
+        break;
+      case 3:
+        b.t(c.L("Me cobraron con la tarjeta con terminación ", "I was charged on the card ending in ")).d("card-last-digits", r.digits(4)).t(c.L(", ¿cómo pido la aclaración?", ", how do I dispute it?"));
+        break;
+      default:
+        b.t(c.L("Convierte este timestamp a fecha: ", "Convert this timestamp to a date: ")).d("timestamp-ms", `17${r.digits(11)}`).t(".");
+    }
+  },
+};
+
+const CARD_WEIGHTS: readonly (readonly [Kind, number])[] = [["chat-card", 10], ["chat-card-nocontext", 4], ["payment-email", 8], ["card-table", 8], ["negative-card", 14]];
+
 const WEIGHTS: readonly (readonly [Kind, number])[] = [
   ["chat-id", 12], ["chat-id-nocontext", 6], ["payroll", 8], ["invoice-email", 8], ["support-chat", 8],
   ["hr-form", 7], ["clinic", 6], ["notary", 5], ["names-only", 12], ["negative-numeric", 16], ["negative-plain", 12],
 ];
 
-function pickKind(rng: Rng): Kind {
-  const total = WEIGHTS.reduce((s, [, w]) => s + w, 0);
+function pickKind(rng: Rng, weights = WEIGHTS): Kind {
+  const total = weights.reduce((s, [, w]) => s + w, 0);
   let x = rng.next() * total;
-  for (const [k, w] of WEIGHTS) if ((x -= w) < 0) return k;
-  return WEIGHTS.at(-1)![0];
+  for (const [k, w] of weights) if ((x -= w) < 0) return k;
+  return weights.at(-1)![0];
 }
 
 export function generateDataset(seed = EVAL_SEED, perLang = DOCS_PER_LANG): Doc[] {
@@ -331,8 +414,18 @@ export function generateDataset(seed = EVAL_SEED, perLang = DOCS_PER_LANG): Doc[
     for (let i = 0; i < perLang; i++) {
       const kind = pickKind(rng);
       const b = new Builder();
-      T[kind](b, new Ctx(rng, lang));
+      T[kind]!(b, new Ctx(rng, lang));
       docs.push({ id: `${lang}-${String(i).padStart(3, "0")}`, lang, kind, text: b.text, spans: b.spans });
+    }
+  }
+  // Card documents come last, from their own stream, so the documents above stay unchanged.
+  const cardRng = new Rng(seed ^ 0x0c4d);
+  for (const lang of ["es", "en", "mixed"] as const) {
+    for (let i = 0; i < Math.round((perLang * CARD_DOCS_PER_LANG) / DOCS_PER_LANG); i++) {
+      const kind = pickKind(cardRng, CARD_WEIGHTS);
+      const b = new Builder();
+      CARD_T[kind]!(b, new Ctx(cardRng, lang));
+      docs.push({ id: `${lang}-card-${String(i).padStart(2, "0")}`, lang, kind, text: b.text, spans: b.spans });
     }
   }
   return docs;
