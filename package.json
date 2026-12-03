@@ -16,6 +16,7 @@
     "build:bench": "node scripts/build-bench.ts",
     "eval:generate": "node scripts/eval/generate.ts",
     "eval:rules": "node scripts/eval/rules.ts",
+    "eval:rules:dev": "node scripts/eval/rules.ts --dev",
     "eval:model": "node scripts/eval/model.ts"
   },
   "devDependencies": {

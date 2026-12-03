@@ -32,42 +32,40 @@ Precision / recall per type and language (IDs written correctly; typos are in th
 
 | Type | es | en | mixed | all | TP / FN / FP (all) |
 |---|---|---|---|---|---|
-| RFC | 89.9% / 100.0% | 92.5% / 100.0% | 93.5% / 100.0% | **91.9% / 100.0%** | 490 / 0 / 43 |
-| CURP | 98.8% / 100.0% | 98.8% / 100.0% | 100.0% / 100.0% | **99.2% / 100.0%** | 493 / 0 / 4 |
-| CLABE | 92.8% / 100.0% | 96.2% / 100.0% | 98.1% / 100.0% | **95.6% / 100.0%** | 460 / 0 / 21 |
+| RFC | 100.0% / 100.0% | 100.0% / 100.0% | 100.0% / 100.0% | **100.0% / 100.0%** | 490 / 0 / 0 |
+| CURP | 100.0% / 100.0% | 100.0% / 100.0% | 100.0% / 100.0% | **100.0% / 100.0%** | 493 / 0 / 0 |
+| CLABE | 100.0% / 100.0% | 100.0% / 100.0% | 100.0% / 100.0% | **100.0% / 100.0%** | 460 / 0 / 0 |
 
 Recall by how the ID was written:
 
 | Type | plain | grouped | lowercase | company | typo (bad check digit) |
 |---|---|---|---|---|---|
-| RFC | 100.0% (417/417) | – | 100.0% (34/34) | 100.0% (39/39) | 100.0% (42/42) |
+| RFC | 100.0% (417/417) | – | 100.0% (34/34) | 100.0% (39/39) | 97.6% (41/42) |
 | CURP | 100.0% (445/445) | – | 100.0% (48/48) | – | 100.0% (41/41) |
 | CLABE | 100.0% (366/366) | 100.0% (94/94) | – | – | 0.0% (0/37) |
 
 False positives by source:
 
-- RFC ← sku-rfc-shaped: 43
-- CLABE ← order-number-checksum-valid: 21
-- CURP ← serial-curp-shaped: 4
+None.
 
 ### Documents: does the extension prompt?
 
 | Language | Docs with an ID → prompted | Docs without IDs → prompted (false alarm) |
 |---|---|---|
-| es | 100.0% (134/134) | 22.0% (22/100) |
-| en | 100.0% (138/138) | 17.3% (17/98) |
-| mixed | 100.0% (142/142) | 10.0% (9/90) |
-| all | 100.0% (414/414) | 16.7% (48/288) |
+| es | 100.0% (134/134) | 0.0% (0/100) |
+| en | 100.0% (138/138) | 0.0% (0/98) |
+| mixed | 100.0% (142/142) | 0.0% (0/90) |
+| all | 100.0% (414/414) | 0.0% (0/288) |
 
 | Document kind | Docs | Prompted |
 |---|---|---|
 | chat-id | 100 | 97.0% |
-| chat-id-nocontext | 45 | 100.0% |
+| chat-id-nocontext | 45 | 97.8% |
 | clinic | 44 | 100.0% |
 | hr-form | 54 | 100.0% |
 | invoice-email | 43 | 100.0% |
 | names-only | 77 | 0.0% |
-| negative-numeric | 117 | 41.0% |
+| negative-numeric | 117 | 0.0% |
 | negative-plain | 94 | 0.0% |
 | notary | 38 | 100.0% |
 | payroll | 56 | 100.0% |

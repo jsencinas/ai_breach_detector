@@ -18,6 +18,16 @@ export const CONTEXT_KEYWORDS: Readonly<Record<DataType, readonly string[]>> = {
   ],
 };
 
+/**
+ * Words that say a nearby code is an order, product or shipment reference, not personal data
+ * (any type). They only count when no positive keyword is near the same match.
+ */
+export const NEGATIVE_KEYWORDS: readonly string[] = [
+  "pedido", "pedidos", "orden", "ordenes", "lote", "lotes", "serie", "sku", "guia", "rastreo",
+  "modelo", "inventario", "numero de parte", "codigo de barras", "ticket",
+  "order", "orders", "batch", "serial", "tracking", "model", "inventory", "part number", "barcode",
+];
+
 /** Lowercase and strip diacritics. Keeps string length (1:1 per UTF-16 unit) for ASCII + Latin-1 letters. */
 export function normalize(text: string): string {
   return text
@@ -34,6 +44,16 @@ const KEYWORD_RE: Readonly<Record<DataType, RegExp>> = Object.fromEntries(
     new RegExp(`(?<![\\p{L}\\p{N}])(?:${words.map(escape).join("|")})(?![\\p{L}\\p{N}])`, "u"),
   ]),
 ) as Record<DataType, RegExp>;
+
+const NEGATIVE_RE = new RegExp(
+  `(?<![\\p{L}\\p{N}])(?:${NEGATIVE_KEYWORDS.map(escape).join("|")})(?![\\p{L}\\p{N}])`,
+  "u",
+);
+
+/** True if a word that marks order/product/shipment codes appears in `text` (raw). */
+export function hasNegativeKeyword(text: string): boolean {
+  return NEGATIVE_RE.test(normalize(text));
+}
 
 /** True if a keyword for `type` appears in `text` (raw, not yet normalized). */
 export function hasKeyword(type: DataType, text: string): boolean {

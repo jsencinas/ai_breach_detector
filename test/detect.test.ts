@@ -106,3 +106,40 @@ test("maskText replaces findings with numbered placeholders", () => {
 test("No findings means no risk", () => {
   assert.deepEqual(assessRisk([]), { level: "none", score: 0, types: [] });
 });
+
+// Negative context: words that mark order, product or shipment codes. Phrasings here are
+// deliberately not the evaluation templates' ("Lote", "pedido número", "número de serie").
+
+test("Negative context: a checksum-valid code next to a part number does not prompt", () => {
+  const fs = detect(`Necesito 4 piezas del número de parte ${RFC} para el inventario.`);
+  assert.equal(fs.length, 1);
+  assert.ok(fs[0]!.signals.includes("context-negative"));
+  assert.ok(fs[0]!.confidence < 0.4 && fs[0]!.confidence >= 0.3); // masked if the user masks, no prompt
+  assert.equal(assessRisk(fs).level, "none");
+});
+
+test("Negative context: an 18-digit barcode with a real bank prefix does not prompt", () => {
+  const fs = detect(`Scan barcode ${CLABE} at the warehouse dock.`);
+  assert.equal(assessRisk(fs).level, "none");
+});
+
+test("Negative context loses to a positive keyword near the same match", () => {
+  const fs = detect(`El pedido 4471 se paga por transferencia a la CLABE ${CLABE}.`);
+  assert.ok(fs[0]!.signals.includes("context-local"));
+  assert.equal(assessRisk(fs).level, "high");
+});
+
+test("Negative context: a list of model codes does not add up to a prompt", () => {
+  const codes = ["GODE561231GR8", "SAT970701NN3", "IMS421231I45", "BBA830831LJ2"];
+  const fs = detect(codes.map((c) => `Modelo ${c}: en stock`).join("\n"));
+  assert.equal(fs.length, 4);
+  assert.equal(assessRisk(fs).level, "none");
+});
+
+test("RFC with a failed checksum and no context is masked but does not prompt alone", () => {
+  const fs = detect("GODE561231GR9");
+  assert.equal(fs.length, 1);
+  assert.equal(fs[0]!.confidence, 0.35);
+  assert.equal(assessRisk(fs).level, "none");
+  assert.equal(assessRisk(detect("Mi RFC es GODE561231GR9")).level, "medium"); // context still prompts
+});

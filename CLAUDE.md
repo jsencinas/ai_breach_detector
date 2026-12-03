@@ -17,9 +17,9 @@ This is a class project to build a startup. The deliverable is a product as comp
 - **Phase 3 dashboard: built** (local, monitor mode). `src/extension/dashboard/` is an extension page with a weekly report (tiles, daily bars, by type/site/action), recent events, CSV export and print. Events are metadata only, stored in `chrome.storage.local` (one key per event, 90-day / 5000-event retention). Verified on live Gemini (2026-12-01): warn mode records the action; monitor mode shows a short notice, sends unchanged, and records "monitored"; storage held no values.
 - **Phase 4 step 1, model feasibility benchmark: done** (2026-12-02, `docs/model-benchmark.md`, dev-only build in `src/bench/`). Leading candidate: `Wismut/nym-pii-multilingual-small` `edge-int8` (≈120 MB download; short prompts < 50 ms; ≈ +300 MB RAM in Chrome, +600–800 MB in Firefox). Verdict: feasible only as an opt-in pack on machines with ≥ 8 GB. Open: training-data license (ai4privacy), a real evaluation set, memory reduction, chunking, real low-end/WebGPU/Firefox-extension measurements. Nothing model-related ships in the extension yet.
 - **Evaluation set: built** (2026-12-02, `eval/`, generator in `src/eval/`). 720 synthetic ES/EN/mixed documents, 1,563 labelled IDs, 1,269 model-target spans, 211 documents with no personal data, 241 look-alike decoys. Results in `eval/results/`:
-  - **Rules:** 100% recall on well-formed RFC/CURP/CLABE; precision 92% RFC, 99% CURP, 96% CLABE. Every false positive comes from a look-alike: RFC-shaped batch codes with a failed checksum score exactly 0.40 (the prompt threshold); checksum-valid 18-digit order numbers with a real bank prefix score 0.45. No prompts on plain text or names-only documents. CLABEs with a typo are never caught (by design: a failed CLABE checksum is discarded).
+  - **Rules (after tuning, 2026-12-02):** 100% recall on well-formed RFC/CURP/CLABE and 100% prompt-level precision; documents without IDs that prompt: 0% (was 16.7%, all from look-alike order/batch/serial codes). Tuned on a dev set (seed 31415, `npm run eval:rules:dev`) with negative context words and a lower failed-checksum RFC score; see the tuning log in `eval/README.md` (same templates, so this is optimistic). CLABEs with a typo are never caught (by design: a failed CLABE checksum is discarded).
   - **Model:** `nym-small-edge-int8` leads (with sanity filters: PERSON 100/99.6, ADDRESS 79/82, ORG 89/74, EMAIL 94/100, PHONE 79/100 P/R; flags 1 of 211 documents with no personal data). ALF-pii-nano is far weaker in Spanish.
-- Not started: a multi-user server dashboard (events stay on the device for now), the language-pack install flow, fine-tuning, and rule tuning against the evaluation set (see `eval/README.md`: tune on a dev set with another seed).
+- Not started: a multi-user server dashboard (events stay on the device for now), the language-pack install flow, and fine-tuning.
 
 ## Commands
 
@@ -35,7 +35,8 @@ Requires Node ≥ 22.18 (runs `.ts` files natively). Dev dependencies: `typescri
 | `node scripts/models/fetch-nym.ts` | Download the nym-pii-multilingual-small ONNX variants (pinned commit) into `.models/` (gitignored). Benchmark only. |
 | `python scripts/models/convert_alf.py` | Convert ALF-pii-nano to ONNX + int8 into `.models/`. Needs a throwaway venv with `torch transformers>=5 onnxruntime onnx sentencepiece`. Benchmark only. |
 | `npm run eval:generate` | Regenerate `eval/dataset.jsonl` from `src/eval/generate.ts` (deterministic; a test checks they match). |
-| `npm run eval:rules` | Score the rule engine on the evaluation set → `eval/results/rules.md`. |
+| `npm run eval:rules:dev` | Score the rule engine on the dev set (seed 31415, generated in memory) → `eval/results/rules-dev.md`. Tune on this one. |
+| `npm run eval:rules` | Score the rule engine on the evaluation set → `eval/results/rules.md`. Final number only. |
 | `npm run eval:model` | Score the model candidates (needs `.models/`) → `eval/results/model.md`. |
 | `npm run build:bench` | Build the **dev-only** model benchmark extension into `dist/bench/` (own manifest: `offscreen` + `'wasm-unsafe-eval'`; never shipped). Load unpacked, open `bench.html`. See `docs/model-benchmark.md`. |
 
@@ -51,7 +52,7 @@ Requires Node ≥ 22.18 (runs `.ts` files natively). Dev dependencies: `typescri
 - `clabe.ts`, `curp.ts`, `rfc.ts`: validators (layer 1). `context.ts`: keywords (layer 2). `detect.ts`: scanning, scoring, overlap resolution. `risk.ts`: thresholds (medium ≥ 0.4, high ≥ 0.75).
 - `banks.ts`: Banxico list from `https://www.banxico.org.mx/cep-scl/listaInstituciones.do`, retrieved 2026-12-01, 97 institutions. CLABE bank code = last 3 digits of the institution key. Refresh it periodically.
 - A `Finding` holds type, position, confidence, checksum result and signals, **never the matched value**. Keep it that way (principle 2). A test enforces it.
-- Scoring summary: a CLABE with a failed checksum is discarded. A CLABE from an unknown bank with no context falls below the threshold. A CURP or RFC with a failed checksum is kept at lower confidence. Generic RFCs are capped below the threshold. Tune the numbers in `detect.ts` only against the evaluation set, not by feel.
+- Scoring summary: a CLABE with a failed checksum is discarded. A CLABE from an unknown bank with no context falls below the threshold. A CURP or RFC with a failed checksum is kept at lower confidence (an RFC one doesn't prompt without context). Generic RFCs are capped below the threshold. Negative context words (`pedido`, `lote`, `serie`, `tracking`, `model`...; `NEGATIVE_KEYWORDS` in `context.ts`) near a match with no positive keyword cap it at 0.35 (masked, never prompts alone), and such findings don't add to the combined risk. Tune the numbers in `detect.ts` only against the evaluation set, not by feel.
 
 ## Non-negotiable principles
 
