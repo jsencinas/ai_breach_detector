@@ -30,7 +30,7 @@ catches those IDs at the moment they would leave the browser and lets the person
 - **File uploads:** files attached, dropped or pasted are read in the browser first, and **Mask and attach** sends a copy with labels; your own file isn't changed.
   - Excel (`.xlsx`) and Word (`.docx`): the copy keeps the original formatting.
   - Text files (CSV, TXT, JSON…): the copy keeps the original encoding.
-  - PDF: the copy is a new PDF with only the text (the layout is lost, the content stays readable).
+  - PDF: the copy is the same PDF with each ID removed and its label written in its place; the rest of the page is untouched. If that isn't possible, the copy is a new PDF with only the text.
   - Files it can't read (images, old `.xls`, password-protected, over 25 MB): it asks before attaching.
 - **Network safety net:** the message is checked again as it leaves the page (`fetch`, XHR, WebSocket), in case a site's interface changes.
 - **Local dashboard:** a weekly report of what was detected and what people chose, with CSV export.
@@ -129,7 +129,7 @@ presentation (Spanish) in [`docs/presentacion/index.html`](docs/presentacion/ind
 src/engine/       Rule engine: validators, context scoring, risk, masking. No dependencies, no DOM.
 src/extension/    The extension: content scripts, warning sheet, network hook, popup, dashboard.
   files/          File readers for uploads (ZIP, XLSX, DOCX, text).
-  pdf/            PDF text extraction with pdf.js, loaded only when a PDF is attached.
+  pdf/            PDF reading with pdf.js and redaction with MuPDF, each loaded only when needed.
 src/eval/         Synthetic evaluation set generator.
 test/             Unit tests and a local test page.
 eval/             Evaluation set and results.
@@ -148,8 +148,8 @@ conventions live in [`CLAUDE.md`](CLAUDE.md).
 
 ## License
 
-[MIT](LICENSE) © 2026 Jorge Sánchez Encinas.
+[GNU AGPL-3.0-or-later](LICENSE) © 2026 Jorge Sánchez Encinas. Versions published before December 3, 2026 were released under MIT.
 
-PDF reading uses [pdf.js](https://github.com/mozilla/pdf.js) by Mozilla (Apache-2.0). The
+PDF reading uses [pdf.js](https://github.com/mozilla/pdf.js) by Mozilla (Apache-2.0), and PDF redaction uses [MuPDF](https://mupdf.com) by Artifex (AGPL-3.0). The
 presentation embeds the [Archivo](https://github.com/Omnibus-Type/Archivo) typeface (SIL Open Font
 License 1.1).
