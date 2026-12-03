@@ -30,17 +30,21 @@ catches those IDs at the moment they would leave the browser and lets the person
 - **File uploads:** files attached, dropped or pasted are read in the browser first, and **Mask and attach** sends a copy with labels; your own file isn't changed.
   - Excel (`.xlsx`) and Word (`.docx`): the copy keeps the original formatting.
   - Text files (CSV, TXT, JSON…): the copy keeps the original encoding.
-  - PDF: the copy is the same PDF with each ID removed and its label written in its place; the rest of the page is untouched. If that isn't possible, the copy is a new PDF with only the text.
-  - Files it can't read (images, old `.xls`, password-protected, over 25 MB): it asks before attaching.
+  - PDF: the copy is the same PDF with each ID deleted from the file (not just covered) and its label written in its place. The page content is otherwise untouched; links are removed. If that isn't possible, the copy is a new PDF with only the text.
+  - Hidden places are cleaned too: author and company fields, comments, image descriptions, link targets, chart data, files embedded inside a document, PDF bookmarks, attachments and metadata.
+  - Every masked copy is checked again before it's attached; if anything would still trigger a warning, it isn't attached and you're asked again.
+  - Files it can't read (photos and scans, old `.xls`/`.doc`, password-protected, damaged, over 25 MB): it asks before attaching.
+- **Asks once:** if you choose *Send anyway* (or *Paste* / *Attach anyway*), that ID doesn't prompt again on that page.
 - **Network safety net:** the message is checked again as it leaves the page (`fetch`, XHR, WebSocket), in case a site's interface changes.
 - **Local dashboard:** a weekly report of what was detected and what people chose, with CSV export.
-  It stores only metadata (data type, count, site, time, action), never text or values.
+  It stores only metadata (data type, count, risk level, site, date, moment such as "on paste" or "on attach", and action), never text, values or file names.
 - **Monitor mode:** count without blocking, to measure for a week before enforcing.
+- **Performance settings:** in the dashboard, turn off the typing badge or keeping a PDF's layout (the 10 MB PDF engine then never loads) on slow computers.
 - **Spanish and English** interface, following the browser's language.
 
 ## How detection works
 
-There is no AI model inside: detection is deterministic, explainable and takes well under a millisecond.
+There is no AI model inside: detection is deterministic (the same text always gives the same result), explainable, and takes well under a millisecond for typed text.
 
 1. **Validators.** Regular expressions find candidates; each is confirmed with its official check
    digit (CLABE: weights 3‑7‑1 mod 10; CURP: mod 10 over the RENAPO alphabet; RFC: SAT mod 11),
@@ -70,8 +74,8 @@ typo is never flagged, by design. Full results: [`eval/results/rules.md`](eval/r
 ## Privacy by design
 
 1. **Local processing.** Text and files are checked inside the browser; nothing is sent to us or anyone else.
-2. **Metadata only.** The dashboard keeps the type, count, site, time and action, never the text, the values or file names. It stays in the browser and is deleted after 90 days.
-3. **Minimal permissions.** Access only to the chatbot sites, plus `storage`. No access to other websites.
+2. **Metadata only.** The dashboard keeps the type, count, risk level, site, date, moment and action, never the text, the values or file names. It stays in the browser and is deleted after 90 days.
+3. **Minimal permissions.** Access only to the chatbot sites, plus `storage`. No access to other websites. The extension's own pages may compile WebAssembly (for MuPDF); nothing is downloaded at run time.
 4. **Synthetic data only** in tests, examples and screenshots.
 
 AI Guard reduces risk; it doesn't make anyone compliant with a data-protection law.
@@ -128,7 +132,7 @@ presentation (Spanish) in [`docs/presentacion/index.html`](docs/presentacion/ind
 ```
 src/engine/       Rule engine: validators, context scoring, risk, masking. No dependencies, no DOM.
 src/extension/    The extension: content scripts, warning sheet, network hook, popup, dashboard.
-  files/          File readers for uploads (ZIP, XLSX, DOCX, text).
+  files/          File readers and maskers for uploads: ZIP, XLSX, DOCX, text, the hidden-data sweep, and the text-only PDF writer.
   pdf/            PDF reading with pdf.js and redaction with MuPDF, each loaded only when needed.
 src/eval/         Synthetic evaluation set generator.
 test/             Unit tests and a local test page.
@@ -142,7 +146,8 @@ conventions live in [`CLAUDE.md`](CLAUDE.md).
 ## Known limitations
 
 - Only RFC, CURP and CLABE today; names, addresses and other IDs are not detected.
-- It doesn't see desktop apps, phones, other browsers, images or scanned PDFs.
+- It can't read text inside images: photos, scans and screenshots ask before attaching, and an image inside a Word or PDF file stays as it is in the masked copy.
+- Only ChatGPT, Gemini and Claude in Chrome, Edge and Firefox. It doesn't see desktop apps, phones or other browsers.
 - Chatbot interfaces change often; the network check is the safety net when they do.
 - Someone determined to bypass it can (for example, by splitting an ID). It guards against mistakes, not against intent.
 
