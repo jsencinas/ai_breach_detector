@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guardia de IA: cómo se usa</title>
+<!--
+  Presentación de uso, 5 minutos, 10 diapositivas.
+  Teclas: ← → o espacio para avanzar, N notas y cronómetro, F pantalla completa.
+  Todos los datos son ficticios (demo/nomina-demo.txt y vectores públicos de prueba).
+  Sin fuentes ni recursos externos.
+-->
+<style>
+:root {
+  --paper: #EDF1EC;
+  --paper-deep: #E1E8E2;
+  --ink: #14211F;
+  --ink-soft: #4A5A56;
+  --line: #C6D1CA;
+  --jade: #0F766E;
+  --jade-ink: #FFFFFF;
+  --pill: #CCFBF1;
+  --pill-ink: #134E4A;
+  --risk: #B42318;
+  --warm: #B54708;
+  --surface: #FFFFFF;
+  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #1C2A27; overflow: hidden; }
+body { font-family: var(--sans); color: var(--ink); -webkit-font-smoothing: antialiased; }
+
+/* 1600×900 stage, scaled to fit */
+.stage {
+  position: absolute; left: 50%; top: 50%;
+  width: 1600px; height: 900px;
+  transform: translate(-50%, -50%) scale(var(--s, 1));
+}
+.slide {
+  position: absolute; inset: 0;
+  background: var(--paper);
+  padding: 96px 120px 88px;
+  display: none; flex-direction: column;
+}
+.slide.on { display: flex; }
+
+h1, h2 { margin: 0; font-weight: 760; letter-spacing: -0.028em; line-height: 1.04; text-wrap: balance; }
+h1 { font-size: 132px; }
+h2 { font-size: 68px; max-width: 1240px; }
+p { margin: 0; }
+.lede { font-size: 34px; line-height: 1.38; color: var(--ink-soft); max-width: 1100px; text-wrap: pretty; }
+.body { font-size: 28px; line-height: 1.45; color: var(--ink-soft); text-wrap: pretty; }
+.mono { font-family: var(--mono); }
+.grow { flex: 1; }
+.fine { font-size: 21px; color: var(--ink-soft); }
+
+/* folio: slide position, bottom right (the deck is a sequence) */
+.folio {
+  position: absolute; right: 120px; bottom: 40px;
+  font: 500 20px/1 var(--sans); color: var(--ink-soft); font-variant-numeric: tabular-nums;
+}
+.progress { position: absolute; left: 0; bottom: 0; height: 6px; background: var(--jade); transition: width 300ms ease; }
+
+/* product pills: the signature element */
+.pill {
+  display: inline-block; padding: 0 .32em; border-radius: .28em;
+  background: var(--pill); color: var(--pill-ink); font-weight: 650; white-space: nowrap;
+}
+
+/* ---------- 1. Title: the masking moment ---------- */
+.title { justify-content: space-between; }
+.title::before {
+  /* security-paper line pattern, title slide only */
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+  background:
+    repeating-radial-gradient(circle at 88% 8%, transparent 0 13px, rgb(15 118 110 / .07) 13px 14px);
+}
+.title h1 { position: relative; }
+.title .lede { position: relative; margin-top: 28px; max-width: 980px; }
+.row {
+  position: relative; display: grid;
+  grid-template-columns: max-content max-content max-content max-content 1fr; gap: 0 40px;
+  border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line);
+  padding: 18px 0 22px;
+}
+.row .h { font-size: 19px; color: var(--ink-soft); padding-bottom: 12px; }
+.row .c { font-size: 25px; line-height: 1.2; white-space: nowrap; }
+.row .c.mono { font-size: 23px; }
+.row .num { text-align: right; font-variant-numeric: tabular-nums; }
+.id { position: relative; display: inline-block; }
+.id::before, .id::after { content: ""; position: absolute; inset: -6px -8px; border-radius: 8px; }
+.id::before { background: var(--pill); transform: scaleX(0); transform-origin: left center; transition: transform 420ms cubic-bezier(.6,.05,.3,1); }
+.id::after {
+  content: attr(data-ph); display: flex; align-items: center; justify-content: flex-start; padding-left: 8px;
+  color: var(--pill-ink); font: 700 23px/1 var(--mono); opacity: 0; transition: opacity 160ms ease 380ms;
+}
+.id.masked::before { transform: scaleX(1); }
+.id.masked::after { opacity: 1; }
+.title .foot { display: flex; justify-content: space-between; align-items: baseline; }
+@media (prefers-reduced-motion: reduce) { .id::before, .id::after { transition: none; } }
+
+/* ---------- 2. Anatomy of the three IDs ---------- */
+.anatomy { display: grid; grid-template-columns: repeat(3, 1fr); gap: 56px; margin-top: 72px; }
+.code { display: flex; gap: 6px; }
+.seg { display: flex; flex-direction: column; }
+.seg b { font: 600 34px/1 var(--mono); padding-bottom: 12px; border-bottom: 3px solid var(--ink); }
+.seg.d b { border-color: var(--jade); }
+.seg.k b { border-color: var(--risk); }
+.seg i { font-style: normal; font-size: 17px; color: var(--ink-soft); margin-top: 10px; white-space: nowrap; }
+.anatomy h3 { font-size: 30px; margin: 34px 0 10px; font-weight: 700; letter-spacing: -0.01em; }
+.anatomy .body { font-size: 25px; }
+.bottomline { margin-top: auto; font-size: 32px; line-height: 1.35; max-width: 1180px; padding-top: 28px; border-top: 1px solid var(--line); }
+
+/* ---------- 3 & 4. Sequences ---------- */
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; margin-top: 80px; counter-reset: step; }
+.step { border-top: 2px solid var(--ink); padding-top: 26px; }
+.step .n { font: 700 64px/1 var(--sans); color: var(--jade); font-variant-numeric: tabular-nums; }
+.step h3 { font-size: 34px; margin: 22px 0 12px; letter-spacing: -0.015em; }
+.step .body { font-size: 25px; }
+
+.install { display: grid; grid-template-columns: 1.25fr 1fr; gap: 90px; margin-top: 64px; align-items: start; }
+.install ol { list-style: none; margin: 0; padding: 0; }
+.install ol li { display: grid; grid-template-columns: 62px 1fr; padding: 22px 0; border-top: 1px solid var(--line); }
+.install ol li:first-child { border-top: 2px solid var(--ink); }
+.install ol li .n { font: 700 38px/1.1 var(--sans); color: var(--jade); }
+.install ol li b { display: block; font-size: 31px; letter-spacing: -0.01em; margin-bottom: 6px; }
+.install ol li span { font-size: 24px; color: var(--ink-soft); line-height: 1.4; }
+kbd { font: 600 .9em var(--mono); background: var(--paper-deep); padding: .05em .35em; border-radius: 6px; color: var(--ink); }
+
+/* Popup replica */
+.popup {
+  width: 420px; background: var(--surface); border-radius: 14px; padding: 24px 26px;
+  box-shadow: 0 30px 60px -30px rgb(20 33 31 / .45), 0 0 0 1px var(--line);
+  font-size: 19px;
+}
+.popup .top { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 22px; }
+.popup .label { color: var(--ink-soft); margin: 18px 0 8px; font-size: 17px; }
+.popup ul { list-style: none; margin: 0; padding: 0; }
+.popup li { display: flex; justify-content: space-between; padding: 11px 0; border-top: 1px solid #ECEFEC; }
+.popup .on { color: var(--jade); font-weight: 650; }
+.popup .btn { margin-top: 18px; display: block; text-align: center; border: 1px solid var(--line); border-radius: 10px; padding: 10px; font-weight: 650; }
+.shield { width: 30px; height: 30px; flex: none; }
+
+/* ---------- 5. Warning sheet replica ---------- */
+.split { display: grid; grid-template-columns: 820px 1fr; gap: 72px; margin-top: 52px; align-items: start; }
+.sheet {
+  background: var(--surface); border-radius: 18px; padding: 30px 32px 26px;
+  box-shadow: 0 40px 80px -36px rgb(20 33 31 / .5), 0 0 0 1px var(--line);
+  font-size: 21px;
+}
+.sheet .head { display: flex; gap: 14px; align-items: flex-start; }
+.sheet .head .shield { color: var(--risk); width: 36px; height: 36px; }
+.sheet h4 { margin: 0; font-size: 27px; letter-spacing: -0.01em; }
+.chips { display: flex; gap: 8px; margin-top: 12px; }
+.chips span { font-size: 18px; color: var(--ink-soft); border: 1px solid #E3E6EB; padding: 3px 12px 3px 10px; border-radius: 999px; }
+.chips b { color: var(--ink); margin-right: 5px; }
+.sheet .plabel { font-size: 17px; color: var(--ink-soft); margin: 22px 0 8px; }
+.sheet .excerpt { background: #F7F8FA; border-radius: 12px; padding: 14px 16px; font-size: 19px; line-height: 1.75; }
+.sheet .excerpt .pill { font-size: 16px; }
+.sheet .note { font-size: 17px; color: var(--ink-soft); margin-top: 16px; }
+.sheet .actions { display: flex; align-items: center; gap: 10px; margin-top: 22px; }
+.sheet .actions .sp { flex: 1; }
+.b { font-weight: 650; font-size: 19px; border-radius: 11px; padding: 11px 18px; }
+.b.anyway { color: var(--ink-soft); text-decoration: underline; text-underline-offset: 4px; padding-left: 2px; font-weight: 500; }
+.b.cancel { border: 1px solid #E3E6EB; }
+.b.mask { background: var(--jade); color: var(--jade-ink); box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--jade); }
+
+.choices { margin: 0; padding: 0; list-style: none; }
+.choices li { padding: 22px 0; border-top: 1px solid var(--line); }
+.choices li:first-child { border-top: 2px solid var(--ink); }
+.choices b { display: block; font-size: 29px; margin-bottom: 6px; letter-spacing: -0.01em; }
+.choices b.j { color: var(--jade); }
+.choices span { font-size: 23px; line-height: 1.42; color: var(--ink-soft); }
+
+/* ---------- 6. Typing ---------- */
+.typing { margin-top: 70px; display: grid; grid-template-columns: 1fr 1fr; gap: 64px; }
+.stack { display: flex; flex-direction: column; gap: 18px; }
+.caption { font-size: 21px; color: var(--ink-soft); }
+.composer {
+  position: relative; background: var(--surface); border-radius: 30px; padding: 26px 30px;
+  font-size: 26px; box-shadow: 0 0 0 1px var(--line), 0 20px 40px -30px rgb(20 33 31 / .4);
+}
+.composer .caret { display: inline-block; width: 2px; height: 1.1em; background: var(--ink); vertical-align: -.18em; margin-left: 2px; }
+.badge {
+  display: inline-flex; align-items: center; gap: 12px; background: var(--surface);
+  border-radius: 999px; padding: 6px 6px 6px 16px; font-size: 19px; align-self: flex-end;
+  box-shadow: 0 0 0 1px #E3E6EB, 0 10px 24px -14px rgb(20 33 31 / .45);
+}
+.badge .shield { width: 20px; height: 20px; color: var(--risk); }
+.badge .go { background: var(--jade); color: #fff; font-weight: 650; border-radius: 999px; padding: 6px 15px; }
+.nobadge { align-self: flex-end; font-size: 19px; color: var(--ink-soft); padding: 9px 0; }
+.typing + .body { margin-top: 64px; max-width: 1200px; }
+
+/* ---------- 7. Checks, not a grep ---------- */
+.verdicts { margin-top: 54px; border-top: 2px solid var(--ink); }
+.v { display: grid; grid-template-columns: 720px 170px 1fr; gap: 32px; align-items: baseline; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.v .t { font-size: 25px; }
+.v .t .mono { font-size: 24px; }
+.v .r { font-weight: 700; font-size: 23px; }
+.v .r.warn { color: var(--risk); }
+.v .r.pass { color: var(--ink-soft); }
+.v .why { font-size: 22px; color: var(--ink-soft); line-height: 1.38; }
+.result { margin-top: auto; font-size: 27px; line-height: 1.4; max-width: 1260px; }
+
+/* ---------- 8. Dashboard ---------- */
+.dash { display: grid; grid-template-columns: 1fr 520px; gap: 72px; margin-top: 56px; align-items: start; }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 2px solid var(--ink); }
+.tile { padding: 22px 0 26px; }
+.tile + .tile { padding-left: 28px; border-left: 1px solid var(--line); }
+.tile .v2 { font: 760 72px/1 var(--sans); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.tile .l { font-size: 20px; color: var(--ink-soft); margin-top: 10px; }
+table { width: 100%; border-collapse: collapse; margin-top: 30px; font-size: 20px; }
+th { text-align: left; font-weight: 600; color: var(--ink-soft); font-size: 17px; padding: 0 0 10px; border-bottom: 1px solid var(--line); }
+td { padding: 12px 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.modes { border-top: 2px solid var(--ink); }
+.mode { padding: 22px 0; border-bottom: 1px solid var(--line); }
+.mode b { font-size: 29px; display: block; margin-bottom: 6px; }
+.mode span { font-size: 22px; line-height: 1.42; color: var(--ink-soft); }
+.privacy { margin-top: 26px; font-size: 22px; line-height: 1.42; }
+.privacy b { color: var(--jade); }
+
+/* ---------- 9. Limits ---------- */
+.limits { display: grid; grid-template-columns: 1fr 1fr; gap: 0 72px; margin-top: 60px; }
+.limits div { padding: 24px 0 26px; border-top: 1px solid var(--line); }
+.limits div:nth-child(-n+2) { border-top: 2px solid var(--ink); }
+.limits b { display: block; font-size: 30px; letter-spacing: -0.01em; margin-bottom: 8px; }
+.limits span { font-size: 23px; line-height: 1.42; color: var(--ink-soft); }
+.soon { color: var(--jade); font-weight: 650; }
+
+/* ---------- 10. Close ---------- */
+.close { justify-content: space-between; }
+.close h2 { font-size: 96px; max-width: 1300px; }
+.recap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; }
+.recap p { font-size: 30px; line-height: 1.3; border-top: 2px solid var(--ink); padding-top: 22px; font-weight: 650; letter-spacing: -0.01em; }
+.close .foot { display: flex; justify-content: space-between; align-items: baseline; font-size: 22px; color: var(--ink-soft); }
+
+/* ---------- Speaker notes + timer (N) ---------- */
+.notes {
+  position: fixed; left: 0; right: 0; bottom: 0; display: none;
+  background: #F7FAF7; color: var(--ink); padding: 16px 28px 20px;
+  font: 18px/1.5 var(--sans); border-top: 3px solid var(--jade); z-index: 10;
+}
+.notes.on { display: block; }
+.notes .bar { display: flex; justify-content: space-between; font-weight: 650; margin-bottom: 6px; font-variant-numeric: tabular-nums; }
+.notes .over { color: var(--risk); }
+.hint { position: fixed; right: 16px; top: 12px; color: #9FB3AD; font: 13px var(--sans); }
+:focus-visible { outline: 3px solid var(--jade); outline-offset: 3px; }
+
+@media print {
+  html, body { background: none; overflow: visible; height: auto; }
+  .stage { position: static; transform: none; }
+  .slide { display: flex !important; position: relative; break-after: page; }
+  .notes, .hint, .progress { display: none !important; }
+  .id::before { transform: scaleX(1); } .id::after { opacity: 1; }
+  @page { size: 1600px 900px; margin: 0; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="shield" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Zm-1 6h2v6h-2V8Zm0 8h2v2h-2v-2Z"/></symbol>
+  <symbol id="shield-ok" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Zm-1.2 13.6-3.5-3.5 1.4-1.4 2.1 2.1 4.9-4.9 1.4 1.4-6.3 6.3Z"/></symbol>
+</svg>
+
+<main class="stage" id="stage" aria-live="polite">
+
+  <!-- 1 -->
+  <section class="slide title" data-notes="Abran con la fila. Mientras se enmascara: 'Esto es lo que hace Guardia de IA: antes de que tu nómina llegue a un chatbot, cambia el RFC, la CURP y la cuenta por etiquetas. El nombre y el sueldo se quedan, así el chatbot puede seguir ayudando.' (30 s)">
+    <div>
+      <h1>Guardia de IA</h1>
+      <p class="lede">Antes de que pegues tu nómina en un chatbot, revisa que no se vayan el RFC, la CURP ni la cuenta bancaria.</p>
+    </div>
+    <div>
+      <div class="row" aria-label="Fila de nómina de ejemplo, con los datos personales enmascarados">
+        <div class="h">Nombre</div><div class="h">RFC</div><div class="h">CURP</div><div class="h">CLABE</div><div class="h num">Neto</div>
+        <div class="c">Mariana Esparza Villalobos</div>
+        <div class="c mono"><span class="id" data-ph="[RFC_1]">EAVM910314P25</span></div>
+        <div class="c mono"><span class="id" data-ph="[CURP_1]">EAVM910314MQTSLR18</span></div>
+        <div class="c mono"><span class="id" data-ph="[CLABE_1]">012163276778165952</span></div>
+        <div class="c num">$23,940.00</div>
+      </div>
+      <div class="foot" style="margin-top:22px">
+        <p class="fine">Persona y datos ficticios, con dígitos verificadores válidos.</p>
+        <p class="fine">Extensión para Chrome, Edge y Firefox</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="slide" data-notes="'Cada fila de una nómina tiene tres datos con los que alguien puede hacerse pasar por tu empleado o desviar un pago.' Señalen la última parte de cada código: es un dígito verificador, y es lo que usamos para saber que el dato es real. (35 s)">
+    <h2>Una fila de nómina basta para hacerse pasar por alguien</h2>
+    <div class="anatomy">
+      <div>
+        <div class="code"><span class="seg"><b>GODE</b><i>nombre</i></span><span class="seg d"><b>561231</b><i>nacimiento</i></span><span class="seg"><b>GR</b><i></i></span><span class="seg k"><b>8</b><i>verif.</i></span></div>
+        <h3>RFC</h3>
+        <p class="body">Identifica a la persona ante el SAT: facturas, declaraciones, nómina.</p>
+      </div>
+      <div>
+        <div class="code"><span class="seg"><b>HEGG</b><i>nombre</i></span><span class="seg d"><b>560427</b><i>nacimiento</i></span><span class="seg"><b>MVZRRL0</b><i>sexo, estado</i></span><span class="seg k"><b>4</b><i>verif.</i></span></div>
+        <h3>CURP</h3>
+        <p class="body">Identidad oficial. Se pide para trámites, créditos y contratos.</p>
+      </div>
+      <div>
+        <div class="code"><span class="seg"><b>002</b><i>banco</i></span><span class="seg"><b>010</b><i>plaza</i></span><span class="seg d"><b>07777777777</b><i>cuenta</i></span><span class="seg k"><b>1</b><i>verif.</i></span></div>
+        <h3>CLABE</h3>
+        <p class="body">A dónde llega el dinero. Con ella se puede redirigir un pago.</p>
+      </div>
+    </div>
+    <p class="bottomline">Al pegarlos en ChatGPT, Gemini, Claude o Copilot salen de tu equipo y se guardan en los servidores de otra empresa.</p>
+  </section>
+
+  <!-- 3 -->
+  <section class="slide" data-notes="El punto clave: todo pasa en el navegador. 'No hay cuenta, no hay servidor nuestro. La revisión tarda milisegundos y el texto nunca sale de la computadora.' (25 s)">
+    <h2>Todo pasa dentro de tu navegador</h2>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><h3>Pegas o escribes</h3><p class="body">En ChatGPT, Gemini, Claude o Copilot, como siempre. No cambias de herramienta.</p></div>
+      <div class="step"><div class="n">2</div><h3>Se revisa en tu equipo</h3><p class="body">En milisegundos, antes de que el chatbot reciba el texto. Sin cuenta y sin servidor de por medio.</p></div>
+      <div class="step"><div class="n">3</div><h3>Tú decides</h3><p class="body">Si encuentra datos personales, te avisa y eliges: enmascarar, cancelar o enviar así.</p></div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="slide" data-notes="Instalación en tres pasos. En la demo se carga como extensión sin empaquetar; después estará en la tienda de Chrome. Muestren el popup: cada sitio dice Activo. (25 s)">
+    <h2>Se instala en un minuto</h2>
+    <div class="install">
+      <ol>
+        <li><span class="n">1</span><div><b>Agrega la extensión</b><span>Desde la tienda de Chrome, Edge o Firefox. Para la demo: <kbd>chrome://extensions</kbd>, modo desarrollador, «Cargar descomprimida».</span></div></li>
+        <li><span class="n">2</span><div><b>Fija el escudo en la barra</b><span>Así lo tienes a la mano para ver si está protegiendo cada sitio.</span></div></li>
+        <li><span class="n">3</span><div><b>Revisa que diga «Activo»</b><span>Si un sitio dice «Sin acceso», toca «Dar acceso a los sitios».</span></div></li>
+      </ol>
+      <div class="popup" role="img" aria-label="Ventana de la extensión: los cuatro sitios aparecen como Activo">
+        <div class="top"><svg class="shield" style="color:var(--jade)"><use href="#shield-ok"/></svg>Guardia de IA</div>
+        <p class="label">Revisa lo que pegas y envías en:</p>
+        <ul>
+          <li>ChatGPT <span class="on">Activo</span></li>
+          <li>Gemini <span class="on">Activo</span></li>
+          <li>Claude <span class="on">Activo</span></li>
+          <li>Copilot <span class="on">Activo</span></li>
+        </ul>
+        <span class="btn">Abrir panel</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="slide" data-notes="Este es el aviso real. 'Fíjense en la vista previa: así quedaría el texto. Los nombres y montos se quedan; solo cambian los datos.' Recomienden Enmascarar: el chatbot igual responde la pregunta. (40 s)">
+    <h2>Al pegar, te avisa antes de que entre al chat</h2>
+    <div class="split">
+      <div class="sheet" role="img" aria-label="Aviso de Guardia de IA con 5 RFC, 5 CURP y 5 CLABE y una vista previa enmascarada">
+        <div class="head">
+          <svg class="shield"><use href="#shield"/></svg>
+          <div>
+            <h4>Tu mensaje incluye datos personales</h4>
+            <div class="chips"><span><b>5</b>RFC</span><span><b>5</b>CURP</span><span><b>5</b>CLABE</span></div>
+          </div>
+        </div>
+        <p class="plabel">Así quedaría al enmascararlo</p>
+        <p class="excerpt">Mariana Esparza Villalobos Contadora <span class="pill">RFC_1</span> <span class="pill">CURP_1</span> <span class="pill">CLABE_1</span> 28,500.00 4,560.00 23,940.00 Emiliano Ochoa Montiel Auxiliar contable <span class="pill">RFC_2</span> <span class="pill">CURP_2</span>…</p>
+        <p class="note">Revisado en tu navegador. Nada ha salido de tu equipo.</p>
+        <div class="actions"><span class="b anyway">Pegar de todos modos</span><span class="sp"></span><span class="b cancel">Cancelar</span><span class="b mask">Enmascarar y pegar</span></div>
+      </div>
+      <ul class="choices">
+        <li><b class="j">Enmascarar y pegar</b><span>Cambia cada dato por una etiqueta como <span class="pill">RFC_1</span>. El chatbot entiende la tabla y responde igual.</span></li>
+        <li><b>Cancelar</b><span>No se pega nada.</span></li>
+        <li><b>Pegar de todos modos</b><span>Para cuando sí debes compartirlo. No vuelve a preguntar por el mismo dato.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section class="slide" data-notes="Escribir a mano tampoco lo evita. 'Con 17 de los 18 caracteres no dice nada: todavía no es una CURP. En cuanto se completa, aparece el aviso pequeño. Y si de todos modos le das Enter, sale el aviso completo.' (30 s)">
+    <h2>Al escribir, un aviso discreto mientras tecleas</h2>
+    <div class="typing">
+      <div class="stack">
+        <p class="caption">17 de 18 caracteres: todavía no es una CURP</p>
+        <span class="nobadge">Sin aviso</span>
+        <div class="composer">Mi CURP es <span class="mono">PERX010130MDFNJMG</span><span class="caret"></span></div>
+      </div>
+      <div class="stack">
+        <p class="caption">CURP completa y válida</p>
+        <span class="badge"><svg class="shield"><use href="#shield"/></svg>1 CURP en tu mensaje<span class="go">Enmascarar</span></span>
+        <div class="composer">Mi CURP es <span class="mono">PERX010130MDFNJMG6</span><span class="caret"></span></div>
+      </div>
+    </div>
+    <p class="body">El aviso no interrumpe: sigues escribiendo. Con un clic la CURP se vuelve <span class="pill">CURP_1</span>. Si envías sin enmascarar, aparece el aviso completo antes de que salga.</p>
+  </section>
+
+  <!-- 7 -->
+  <section class="slide" data-notes="La pregunta típica: '¿no es solo buscar números largos?' No. Cada dato se comprueba con su dígito verificador y el contexto. Por eso un número de pedido no molesta, y la gente no desinstala la extensión. Aclaren: textos de prueba sintéticos. (35 s)">
+    <h2>No busca números largos: los comprueba</h2>
+    <div class="verdicts">
+      <div class="v"><span class="t">Transfiere a la CLABE <span class="mono">002010077777777771</span></span><span class="r warn">Avisa</span><span class="why">Dígito verificador correcto, banco real y la palabra «CLABE» al lado.</span></div>
+      <div class="v"><span class="t">Transfiere a la CLABE <span class="mono">002010077777777772</span></span><span class="r pass">Ignora</span><span class="why">Un dígito distinto: el verificador no cuadra, no es una cuenta.</span></div>
+      <div class="v"><span class="t">Mi número de pedido es <span class="mono">123456789012345678</span></span><span class="r pass">Ignora</span><span class="why">Dieciocho dígitos que no forman una CLABE.</span></div>
+      <div class="v"><span class="t">El modelo <span class="mono">GODE561231GR8</span> llega el lunes</span><span class="r pass">No avisa</span><span class="why">Parece RFC, pero «modelo» indica un código de producto.</span></div>
+    </div>
+    <p class="result">En 720 textos de prueba (ficticios, en español, inglés y mezclados): encontró todos los RFC, CURP y CLABE bien escritos y no avisó en ningún texto sin datos personales.</p>
+  </section>
+
+  <!-- 8 -->
+  <section class="slide" data-notes="Para el dueño del despacho o el responsable de RH. 'El panel dice cuántas veces se detectaron datos y qué hizo la gente, sin guardar ningún dato.' Modo monitor: una semana midiendo antes de bloquear. (35 s)">
+    <h2>Para el responsable, un reporte sin datos personales</h2>
+    <div class="dash">
+      <div>
+        <div class="tiles">
+          <div class="tile"><div class="v2">42</div><div class="l">datos detectados esta semana</div></div>
+          <div class="tile"><div class="v2">11</div><div class="l">mensajes con datos</div></div>
+          <div class="tile"><div class="v2">9</div><div class="l">enmascarados antes de enviar</div></div>
+        </div>
+        <table aria-label="Eventos recientes de ejemplo">
+          <thead><tr><th>Tipo</th><th>Cantidad</th><th>Sitio</th><th>Hora</th><th>Acción</th></tr></thead>
+          <tbody>
+            <tr><td>RFC, CURP, CLABE</td><td>15</td><td>Gemini</td><td>10:42</td><td>Enmascarado</td></tr>
+            <tr><td>CURP</td><td>1</td><td>ChatGPT</td><td>11:05</td><td>Enmascarado</td></tr>
+            <tr><td>CLABE</td><td>1</td><td>Copilot</td><td>12:18</td><td>Cancelado</td></tr>
+          </tbody>
+        </table>
+        <p class="fine" style="margin-top:14px">Cifras de ejemplo.</p>
+      </div>
+      <div>
+        <div class="modes">
+          <div class="mode"><b>Advertir</b><span>El aviso aparece y la persona decide. Es el modo normal.</span></div>
+          <div class="mode"><b>Monitor</b><span>No bloquea nada, solo cuenta. Útil la primera semana, para medir antes de cambiar hábitos.</span></div>
+        </div>
+        <p class="privacy">Guarda tipo, cantidad, sitio, hora y acción. <b>Nunca el texto ni los datos.</b> Se exporta a CSV para el reporte semanal.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 -->
+  <section class="slide" data-notes="Sean honestos: genera confianza. Lo que no cubre hoy y lo que viene. No digan que 'cumple' con ninguna ley. (30 s)">
+    <h2>Lo que todavía no hace</h2>
+    <div class="limits">
+      <div><b>Archivos adjuntos</b><span>Si subes el Excel en lugar de pegarlo, no lo revisa. <span class="soon">En desarrollo: TXT, CSV, Excel y Word.</span></span></div>
+      <div><b>Nombres y direcciones</b><span>Hoy solo RFC, CURP y CLABE. <span class="soon">Próximo: un paquete opcional que los detecta en tu equipo.</span></span></div>
+      <div><b>Fuera del navegador</b><span>No ve apps de escritorio, el celular ni capturas de pantalla.</span></div>
+      <div><b>Una CLABE mal escrita</b><span>Si un dígito está mal, el verificador no cuadra y no la marca. Es el precio de no avisar por cualquier número de pedido.</span></div>
+    </div>
+  </section>
+
+  <!-- 10 -->
+  <section class="slide close" data-notes="Cierre: inviten a probar con la nómina de ejemplo y repitan las tres ideas. Preguntas. (25 s)">
+    <h2>Pega tu nómina. Que se vaya la pregunta, no los datos.</h2>
+    <div class="recap">
+      <p>Se revisa en tu equipo, sin cuenta ni servidor.</p>
+      <p>Enmascaras y el chatbot igual responde.</p>
+      <p>El reporte cuenta, pero nunca guarda datos.</p>
+    </div>
+    <div class="foot">
+      <span>Pruébalo con la nómina ficticia: <span class="mono">demo/nomina-demo.txt</span></span>
+      <span class="mono">github.com/jsencinas/ai_breach_detector</span>
+    </div>
+  </section>
+
+</main>
+
+<div class="progress" id="progress"></div>
+<div class="folio" id="folio" aria-hidden="true"></div>
+<div class="notes" id="notes" role="note"><div class="bar"><span id="nslide"></span><span id="ntime"></span></div><div id="ntext"></div></div>
+<div class="hint">← → avanzar · N notas · F pantalla completa</div>
+
+<script>
+(() => {
+  const slides = [...document.querySelectorAll(".slide")];
+  const stage = document.getElementById("stage");
+  const folio = document.getElementById("folio");
+  const progress = document.getElementById("progress");
+  const notes = document.getElementById("notes");
+  const LIMIT = 5 * 60;
+  let i = Math.min(Math.max(parseInt(location.hash.slice(1), 10) - 1 || 0, 0), slides.length - 1);
+  let started = null;
+  let maskTimers = [];
+
+  const fit = () => stage.style.setProperty("--s", Math.min(innerWidth / 1600, innerHeight / 900));
+  addEventListener("resize", fit);
+  fit();
+
+  // The one motion moment: mask the payroll row, one ID at a time.
+  function runMask() {
+    maskTimers.forEach(clearTimeout);
+    const ids = [...slides[0].querySelectorAll(".id")];
+    ids.forEach((el) => el.classList.remove("masked"));
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    ids.forEach((el, k) => maskTimers.push(setTimeout(() => el.classList.add("masked"), reduce ? 0 : 1100 + k * 520)));
+  }
+
+  function show(n) {
+    i = Math.min(Math.max(n, 0), slides.length - 1);
+    slides.forEach((s, k) => s.classList.toggle("on", k === i));
+    folio.textContent = `${i + 1} / ${slides.length}`;
+    progress.style.width = `${((i + 1) / slides.length) * 100}%`;
+    history.replaceState(null, "", `#${i + 1}`);
+    document.getElementById("nslide").textContent = `Diapositiva ${i + 1} de ${slides.length}`;
+    document.getElementById("ntext").textContent = slides[i].dataset.notes || "";
+    if (i === 0) runMask();
+    if (started === null && i > 0) started = Date.now();
+  }
+
+  function tick() {
+    const el = document.getElementById("ntime");
+    const s = started ? Math.floor((Date.now() - started) / 1000) : 0;
+    el.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")} de 5:00`;
+    el.classList.toggle("over", s > LIMIT);
+  }
+  setInterval(tick, 1000);
+  tick();
+
+  addEventListener("keydown", (e) => {
+    if (["ArrowRight", "PageDown", " ", "Enter"].includes(e.key)) { e.preventDefault(); show(i + 1); }
+    else if (["ArrowLeft", "PageUp", "Backspace"].includes(e.key)) { e.preventDefault(); show(i - 1); }
+    else if (e.key === "Home") show(0);
+    else if (e.key === "End") show(slides.length - 1);
+    else if (e.key.toLowerCase() === "n") notes.classList.toggle("on");
+    else if (e.key.toLowerCase() === "f") (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())?.catch?.(() => {});
+    else if (e.key.toLowerCase() === "r" && i === 0) runMask();
+  });
+  addEventListener("click", (e) => {
+    if (e.target.closest(".notes")) return;
+    show(e.clientX < innerWidth / 3 ? i - 1 : i + 1);
+  });
+
+  show(i);
+})();
+</script>
+</body>
+</html>
