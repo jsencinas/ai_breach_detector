@@ -83,10 +83,10 @@ AI Guard reduces risk; it doesn't make anyone compliant with a data-protection l
 | Build | ✅ | ✅ |
 | Gemini | ✅ verified live: paste, typing, send, network layer | not yet verified live |
 | ChatGPT | ✅ verified live: send and network layer | not yet verified live |
-| Claude | supported, not yet verified live | not yet verified live |
+| Claude | ✅ verified live: paste, typing, send, file uploads | ✅ verified live: paste, typing, send, file uploads |
 
-File uploads are verified on a local test page in both Chromium and Firefox; a live check on a
-signed-in chatbot is pending.
+File uploads are verified live on Claude (signed in) in both browsers, and on a local test page in
+Chromium and Firefox.
 
 ## Install from source
 
