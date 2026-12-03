@@ -18,7 +18,7 @@ body {
 .top, main, .foot, .mode-hint { max-width: 1040px; margin-inline: auto; padding-inline: 24px; }
 .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 22px; flex-wrap: wrap; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; font-size: 17px; }
-.mark { width: 26px; height: 26px; color: var(--jade); }
+.mark { width: 26px; height: 26px; border-radius: 6px; }
 
 /* Mode: segmented control built on real radios (keyboard + screen readers for free). */
 .mode { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; padding: 3px; margin: 0; background: var(--surface); }
