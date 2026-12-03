@@ -3,10 +3,10 @@
 // personal data (order numbers, tracking codes...): they're not gold, they only
 // explain where false positives come from.
 export type Lang = "es" | "en" | "mixed";
-export type RuleType = "RFC" | "CURP" | "CLABE";
+export type RuleType = "RFC" | "CURP" | "CLABE" | "CARD";
 export type ModelType = "PERSON" | "ADDRESS" | "ORG" | "EMAIL" | "PHONE";
 export type EntityType = RuleType | ModelType;
-export const RULE_TYPES: readonly RuleType[] = ["RFC", "CURP", "CLABE"];
+export const RULE_TYPES: readonly RuleType[] = ["RFC", "CURP", "CLABE", "CARD"];
 export const MODEL_TYPES: readonly ModelType[] = ["PERSON", "ADDRESS", "ORG", "EMAIL", "PHONE"];
 
 /** How an ID was written. "typo" = checksum broken (still someone's data). */
@@ -18,7 +18,12 @@ export type DecoyKind =
   | "uuid"
   | "sku-rfc-shaped"
   | "serial-curp-shaped"
-  | "generic-rfc";
+  | "generic-rfc"
+  | "order-number-luhn-valid"
+  | "reference-luhn-valid"
+  | "imei"
+  | "card-last-digits"
+  | "timestamp-ms";
 
 export type Kind =
   | "chat-id"
@@ -31,7 +36,12 @@ export type Kind =
   | "notary"
   | "names-only"
   | "negative-numeric"
-  | "negative-plain";
+  | "negative-plain"
+  | "chat-card"
+  | "chat-card-nocontext"
+  | "payment-email"
+  | "card-table"
+  | "negative-card";
 
 export interface Span {
   readonly type: EntityType | "DECOY";

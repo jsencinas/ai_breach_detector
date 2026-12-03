@@ -3,7 +3,7 @@
     "message": "AI Guard"
   },
   "extDescription": {
-    "message": "Detects RFC, CURP and CLABE before you send them to an AI chatbot. Everything is checked in your browser."
+    "message": "Detects RFC, CURP, CLABE and card numbers before you send them to an AI chatbot. Everything is checked in your browser."
   },
   "modalTitleHigh": {
     "message": "Your message includes personal data"
@@ -43,6 +43,17 @@
   },
   "typeHintCLABE": {
     "message": "Mexican bank account (CLABE)"
+  },
+  "typeHintCARD": {
+    "message": "Credit or debit card number"
+  },
+  "typeCardOne": {
+    "message": "card",
+    "description": "Count label for one card number, as in \"1 tarjeta\"."
+  },
+  "typeCardMany": {
+    "message": "cards",
+    "description": "Count label for several card numbers, as in \"2 tarjetas\"."
   },
   "popupSitesLabel": {
     "message": "Checks what you paste, type, send and attach on:"

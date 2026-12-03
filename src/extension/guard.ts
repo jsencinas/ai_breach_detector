@@ -1,6 +1,6 @@
 // Pure decision logic shared by the content script (DOM layer) and the
 // MAIN-world network hook. No DOM access here, so it is unit-tested in Node.
-import { detect, assessRisk, maskText, type DataType, type Finding, type Risk } from "../engine/index.ts";
+import { detect, assessRisk, maskText, PLACEHOLDER_RE, type DataType, type Finding, type Risk } from "../engine/index.ts";
 
 export type Decision = "mask" | "cancel" | "send";
 export type Counts = Partial<Record<DataType, number>>;
@@ -53,7 +53,7 @@ export const needsPrompt = (a: Analysis): boolean => a.risk.level !== "none";
 export function maskedExcerpt(text: string, findings: readonly Finding[], max = 220): string {
   const masked = maskText(text, findings).replace(/\s+/g, " ").trim();
   if (masked.length <= max) return masked;
-  const first = masked.search(/\[(?:RFC|CURP|CLABE)_\d+\]/);
+  const first = masked.search(PLACEHOLDER_RE);
   const start = Math.max(0, Math.min(first - Math.floor(max / 3), masked.length - max));
   const end = start + max;
   return (start > 0 ? "…" : "") + masked.slice(start, end).trim() + (end < masked.length ? "…" : "");

@@ -1,9 +1,9 @@
 // Warning sheet. Rendered in a closed shadow root so the chatbot's CSS can't
 // reach it and it can't leak styles into the page. Built with DOM APIs only
 // (no innerHTML): some sites enforce Trusted Types.
-import type { DataType, RiskLevel } from "../engine/index.ts";
+import { PLACEHOLDER_RE, type DataType, type RiskLevel } from "../engine/index.ts";
 import type { Counts, Decision } from "./guard.ts";
-import { t, uiLanguage, type MessageKey } from "./i18n.ts";
+import { t, uiLanguage, typeLabel, type MessageKey } from "./i18n.ts";
 
 export type Context = "paste" | "send" | "network" | "upload";
 
@@ -102,8 +102,8 @@ button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 }
 `;
 
-const TYPE_ORDER: readonly DataType[] = ["RFC", "CURP", "CLABE"];
-const HINT: Record<DataType, MessageKey> = { RFC: "typeHintRFC", CURP: "typeHintCURP", CLABE: "typeHintCLABE" };
+const TYPE_ORDER: readonly DataType[] = ["RFC", "CURP", "CLABE", "CARD"];
+const HINT: Record<DataType, MessageKey> = { RFC: "typeHintRFC", CURP: "typeHintCURP", CLABE: "typeHintCLABE", CARD: "typeHintCARD" };
 const REASON: Record<UnreadableReason, MessageKey> = {
   unsupported: "unreadableUnsupported",
   "too-big": "unreadableTooBig",
@@ -157,7 +157,7 @@ function shield(level: RiskLevel): SVGSVGElement {
 function renderExcerpt(text: string): HTMLParagraphElement {
   const p = el("p", "excerpt");
   let last = 0;
-  for (const m of text.matchAll(/\[((?:RFC|CURP|CLABE)_\d+)\]/g)) {
+  for (const m of text.matchAll(PLACEHOLDER_RE)) {
     p.append(text.slice(last, m.index));
     p.append(el("span", "pill", m[1]));
     last = m.index + m[0].length;
@@ -212,7 +212,7 @@ function render(req: ModalRequest): Promise<Decision> {
       if (!n) continue;
       const li = el("li");
       li.title = t(HINT[type]);
-      li.append(el("b", undefined, String(n)), type);
+      li.append(el("b", undefined, String(n)), typeLabel(type, n));
       types.append(li);
     }
     titleBox.append(heading, types);

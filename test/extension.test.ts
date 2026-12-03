@@ -231,3 +231,19 @@ test("manifest: the logo is set for the extension and the toolbar, and every ico
     assert.equal(png.readUInt32BE(20), Number(size), `${path} height`);
   }
 });
+
+test("network: a card in a binary field is masked as [TARJETA_n] at the same length", () => {
+  const original = frame("mi tarjeta 4111111111111111 gracias");
+  const insp = inspect(`count=1&req0___data__=${toB64url(original)}`, null, new AckSet());
+  assert.ok(insp);
+  const out = new URLSearchParams(String(insp.mask())).get("req0___data__")!;
+  const decoded = atob(out.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (out.length % 4)) % 4));
+  assert.equal(decoded.length, original.length);
+  assert.ok(decoded.includes("[TARJETA_1]") && !decoded.includes("4111111111111111"));
+});
+
+test("modal preview: card placeholders are found by the excerpt", () => {
+  const text = `${"texto de relleno ".repeat(30)}mi tarjeta 4111 1111 1111 1111 ${"más relleno ".repeat(30)}`;
+  const excerpt = maskedExcerpt(text, analyze(text).findings);
+  assert.ok(excerpt.includes("[TARJETA_1]"), "the excerpt is centred on the first placeholder");
+});

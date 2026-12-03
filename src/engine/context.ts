@@ -3,6 +3,11 @@
 import type { DataType } from "./types.ts";
 
 export const CONTEXT_KEYWORDS: Readonly<Record<DataType, readonly string[]>> = {
+  CARD: [
+    "tarjeta", "tarjetas", "tdc", "tdd", "credito", "debito", "plastico", "visa", "mastercard", "master card",
+    "amex", "american express", "carnet", "cvv", "cvc", "vence", "vencimiento", "expira", "expiracion",
+    "card", "cards", "credit", "debit", "expiry", "expiration", "expires", "cardholder",
+  ],
   CLABE: [
     "clabe", "cuenta", "cta", "banco", "bancaria", "interbancaria", "transferencia", "transferir",
     "deposito", "depositar", "spei", "pago", "nomina",
@@ -26,6 +31,9 @@ export const NEGATIVE_KEYWORDS: readonly string[] = [
   "pedido", "pedidos", "orden", "ordenes", "lote", "lotes", "serie", "sku", "guia", "rastreo",
   "modelo", "inventario", "numero de parte", "codigo de barras", "ticket",
   "order", "orders", "batch", "serial", "tracking", "model", "inventory", "part number", "barcode",
+  // Added with card detection (2026-12-03, tuned on the dev set): payment references and
+  // confirmation numbers are often long digit strings that pass Luhn.
+  "referencia", "folio", "confirmacion", "imei", "reference", "confirmation",
 ];
 
 /** Lowercase and strip diacritics. Keeps string length (1:1 per UTF-16 unit) for ASCII + Latin-1 letters. */

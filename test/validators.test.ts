@@ -1,7 +1,7 @@
 // Test vectors from CLAUDE.md ("Test vectors"). All public or invented.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { validateClabe, validateCurp, validateRfc, BANXICO_INSTITUTIONS, BANXICO_BANK_CODES } from "../src/engine/index.ts";
+import { validateClabe, validateCurp, validateRfc, validateCard, luhnValid, BANXICO_INSTITUTIONS, BANXICO_BANK_CODES } from "../src/engine/index.ts";
 
 test("CLABE vectors", () => {
   const ok = validateClabe("002010077777777771");
@@ -70,4 +70,31 @@ test("RFC structure checks", () => {
   assert.equal(validateRfc("GODE560231GR8").formatValid, false); // Feb 31
   assert.equal(validateRfc("GO1E561231GR8").formatValid, false);
   assert.equal(validateRfc("GODE561231GR").formatValid, false);
+});
+
+test("Card vectors: public test numbers from payment processors' docs", () => {
+  const cases: [string, string][] = [
+    ["4111111111111111", "visa"],
+    ["4242424242424242", "visa"],
+    ["5555555555554444", "mastercard"],
+    ["2223003122003222", "mastercard"], // 2-series
+    ["378282246310005", "amex"],
+    ["6011111111111117", "discover"],
+    ["3566002020360505", "jcb"],
+    ["30569309025904", "diners"],
+    ["6200000000000005", "unionpay"],
+  ];
+  for (const [n, network] of cases) assert.deepEqual(validateCard(n), { formatValid: true, luhnValid: true, network }, n);
+  assert.equal(validateCard("4111 1111 1111 1111").luhnValid, true); // grouped
+  assert.equal(validateCard("4111111111111112").luhnValid, false); // altered check digit
+});
+
+test("Card: Luhn and prefix rules", () => {
+  assert.equal(luhnValid("79927398713"), true); // the classic Luhn example
+  assert.equal(luhnValid("79927398710"), false);
+  assert.equal(validateCard("9111111111111110").network, null); // passes Luhn, no network starts with 9
+  assert.equal(validateCard("411111111111111").network, null); // Visa has no 15-digit numbers
+  assert.equal(validateCard("37828224631000").network, null); // Amex is 15 digits only
+  assert.equal(validateCard("411111111111").formatValid, false); // 12 digits
+  assert.equal(validateCard("41111111111111111111").formatValid, false); // 20 digits
 });

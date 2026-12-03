@@ -1,6 +1,6 @@
 // XLSX: read the cells as tab-separated text (like copying the sheet), and
 // write a copy with the flagged cells replaced by placeholders.
-import { detect, type DataType, type Finding } from "../../engine/index.ts";
+import { detect, defaultPlaceholder, type DataType, type Finding } from "../../engine/index.ts";
 import { attr, decodeXml, escapeXml } from "./xml.ts";
 import type { ZipEntry } from "./zip.ts";
 
@@ -106,7 +106,7 @@ export function maskXlsx(entries: readonly ZipEntry[], sheet: SheetText, finding
     const n = (counters.get(f.type) ?? 0) + 1;
     counters.set(f.type, n);
     const list = bySpan.get(span) ?? [];
-    list.push({ f, label: `[${f.type}_${n}]` });
+    list.push({ f, label: defaultPlaceholder(f.type, n) });
     bySpan.set(span, list);
   }
   const sstNew = new Map<number, string>();

@@ -2,7 +2,7 @@
 // the invented name, birth date, state), with correct check digits from the engine's
 // own functions (pinned by the public test vectors). Generated at random: any match
 // with a real person's ID is coincidental.
-import { rfcCheckChar, curpCheckDigit, clabeCheckDigit, BANXICO_BANK_CODES } from "../engine/index.ts";
+import { rfcCheckChar, curpCheckDigit, clabeCheckDigit, luhnValid, BANXICO_BANK_CODES } from "../engine/index.ts";
 import type { Rng } from "./rng.ts";
 
 export interface Person {
@@ -60,11 +60,35 @@ export function clabe(rng: Rng, bank: string = rng.pick(BANKS)): string {
   return first17 + clabeCheckDigit(first17);
 }
 
+/** Appends the Luhn check digit to a digit string. */
+export function withLuhn(body: string): string {
+  for (let d = 0; d <= 9; d++) if (luhnValid(body + d)) return body + d;
+  throw new Error("unreachable");
+}
+
+/**
+ * A synthetic card number: a network's leading digits, random digits, Luhn check digit. Random:
+ * any match with a real card is coincidental (it would also need the real expiry and CVV).
+ */
+export function card(rng: Rng): { value: string; network: "visa" | "mastercard" | "amex" } {
+  const x = rng.next();
+  if (x < 0.55) return { value: withLuhn("4" + rng.digits(14)), network: "visa" };
+  if (x < 0.9) {
+    const head = rng.chance(0.8) ? String(rng.int(51, 55)) : String(rng.int(2221, 2720));
+    return { value: withLuhn(head + rng.digits(15 - head.length)), network: "mastercard" };
+  }
+  return { value: withLuhn(rng.pick(["34", "37"]) + rng.digits(12)), network: "amex" };
+}
+
+/** "4111 1111 1111 1111", or "3782 822463 10005" for Amex. */
+export const groupCard = (c: string, sep = " "): string =>
+  c.length === 15 ? [c.slice(0, 4), c.slice(4, 10), c.slice(10)].join(sep) : (c.match(/.{1,4}/g) ?? []).join(sep);
+
 /** "002 010 07777777777 1" (one of the formats people paste). */
 export const groupClabe = (c: string, sep = " "): string => [c.slice(0, 3), c.slice(3, 6), c.slice(6, 17), c.slice(17)].join(sep);
 
 /** Breaks the check digit/char so the checksum fails but the format stays valid. */
-export function typo(rng: Rng, id: string, kind: "RFC" | "CURP" | "CLABE"): string {
+export function typo(rng: Rng, id: string, kind: "RFC" | "CURP" | "CLABE" | "CARD"): string {
   const last = id.slice(-1);
   const pool = kind === "RFC" ? "0123456789A" : "0123456789";
   let next = last;

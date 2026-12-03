@@ -1,7 +1,7 @@
 // Scans an attached file with the same rules as typed text, and builds a
 // masked copy when the format allows it. Pure (no DOM, no extension APIs):
 // it runs in the content script and in Node tests.
-import type { DataType, Finding } from "../../engine/index.ts";
+import { defaultPlaceholder, type DataType, type Finding } from "../../engine/index.ts";
 import { analyze, findingKeys, type AckSet, type Analysis } from "../guard.ts";
 import { decodeText, encodeMasked } from "./text.ts";
 import { readZip, writeZip, ZipError, type ZipEntry } from "./zip.ts";
@@ -45,7 +45,7 @@ export type PdfReader = (bytes: Uint8Array) => Promise<string>;
 /** Redacts the spans `find` returns on each page; resolves to the copy and the text MuPDF reads back from it, or null. */
 export type PdfRedactor = (
   bytes: Uint8Array,
-  find: (text: string) => readonly { start: number; end: number; type: string }[],
+  find: (text: string) => readonly { start: number; end: number; type: DataType }[],
 ) => Promise<{ bytes: Uint8Array; text: string } | null>;
 
 export class PdfError extends Error {
@@ -68,7 +68,7 @@ export function labels(findings: readonly Finding[]): { start: number; end: numb
     .map((f) => {
       const n = (counters.get(f.type) ?? 0) + 1;
       counters.set(f.type, n);
-      return { start: f.start, end: f.end, label: `[${f.type}_${n}]` };
+      return { start: f.start, end: f.end, label: defaultPlaceholder(f.type, n) };
     });
 }
 

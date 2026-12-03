@@ -1,4 +1,5 @@
 // Layers 1 (deterministic validators) and 2 (context scoring) of the detection strategy.
+import { validateCard } from "./card.ts";
 import { validateClabe } from "./clabe.ts";
 import { validateCurp } from "./curp.ts";
 import { validateRfc } from "./rfc.ts";
@@ -21,6 +22,8 @@ const PATTERNS: Readonly<Record<DataType, RegExp>> = {
   CLABE: new RegExp(`${B}\\d{3}([ -]?)\\d{3}\\1\\d{11}\\1\\d${E}`, "gu"),
   CURP: new RegExp(`${B}[A-ZÑ]{4}\\d{6}[A-Z]{6}[A-Z\\d]\\d${E}`, "giu"),
   RFC: new RegExp(`${B}[A-ZÑ&]{3,4}\\d{6}[A-Z\\d]{3}${E}`, "giu"),
+  // 13-19 contiguous digits, 4-4-4-4(-1..3) groups, or 4-6-4/5 groups (Amex, Diners), one consistent separator.
+  CARD: new RegExp(`${B}(?:\\d{4}([ -])\\d{4}\\1\\d{4}\\1\\d{4}(?:\\1\\d{1,3})?|\\d{4}([ -])\\d{6}\\2\\d{4,5}|\\d{13,19})${E}`, "gu"),
 };
 
 interface Candidate {
@@ -51,6 +54,15 @@ function score(type: DataType, value: string): Omit<Candidate, "type" | "start" 
         ? { base: 0.8, checksumValid: true, signals: ["checksum"] }
         : { base: 0.5, checksumValid: false, signals: ["checksum-failed"] };
     }
+    case "CARD": {
+      const r = validateCard(value);
+      // Like CLABE: ~10% of random digit strings pass Luhn, so a failed one is discarded,
+      // and so is a number with no card network's prefix and length.
+      if (!r.luhnValid || !r.network) return null;
+      return /[\s-]/.test(value)
+        ? { base: CARD_BASE.grouped, checksumValid: true, signals: ["luhn", r.network, "grouped"] }
+        : { base: CARD_BASE.plain, checksumValid: true, signals: ["luhn", r.network] };
+    }
     case "RFC": {
       const r = validateRfc(value);
       if (!r.formatValid) return null;
@@ -62,7 +74,11 @@ function score(type: DataType, value: string): Omit<Candidate, "type" | "start" 
   }
 }
 
+/** Card base scores: written in groups ("4111 1111 1111 1111") is how people write card numbers. */
+const CARD_BASE = { grouped: 0.6, plain: 0.5 } as const;
+
 const CONTEXT_BOOST: Readonly<Record<DataType, { local: number; document: number; none: number }>> = {
+  CARD: { local: 0.3, document: 0.1, none: -0.1 },
   CLABE: { local: 0.3, document: 0.1, none: -0.1 }, // a bare number with no context lowers it
   CURP: { local: 0.15, document: 0.05, none: 0 },
   RFC: { local: 0.2, document: 0.1, none: 0 },
@@ -76,7 +92,7 @@ const NEGATIVE_CAP = 0.35;
 
 const clamp = (n: number): number => Math.round(Math.min(0.99, Math.max(0, n)) * 100) / 100;
 
-/** Find RFC, CURP and CLABE in `text`. Returns findings sorted by position. */
+/** Find RFC, CURP, CLABE and payment card numbers in `text`. Returns findings sorted by position. */
 export function detect(text: string, options: DetectOptions = {}): Finding[] {
   const minConfidence = options.minConfidence ?? 0.3;
   const window = options.contextWindow ?? 50;
@@ -88,6 +104,11 @@ export function detect(text: string, options: DetectOptions = {}): Finding[] {
       if (s) candidates.push({ type, start: m.index, end: m.index + m[0].length, ...s });
     }
   }
+  // An 18-digit number that is a valid CLABE of a known bank is a CLABE, not a card: CLABEs of
+  // brokerages and STP (bank codes 6xx) share Maestro's and Discover's leading 6.
+  const isClabe = (c: Candidate): boolean =>
+    candidates.some((k) => k.type === "CLABE" && k.signals.includes("bank-known") && k.start === c.start && k.end === c.end);
+  for (let i = candidates.length - 1; i >= 0; i--) if (candidates[i]!.type === "CARD" && isClabe(candidates[i]!)) candidates.splice(i, 1);
 
   const docContext = new Map<DataType, boolean>();
   const findings: Finding[] = [];

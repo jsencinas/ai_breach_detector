@@ -1,4 +1,5 @@
-export type DataType = "CLABE" | "CURP" | "RFC";
+/** CARD: a payment card number (credit or debit). */
+export type DataType = "CARD" | "CLABE" | "CURP" | "RFC";
 
 /**
  * One detection. Holds positions and metadata only, never the matched value,

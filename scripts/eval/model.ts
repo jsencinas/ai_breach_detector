@@ -101,7 +101,7 @@ for (const id of ids) {
       const key = `${fp.pred.type} ← ${fp.decoy}`;
       fpSources.set(key, (fpSources.get(key) ?? 0) + 1);
     }
-    if (d.kind === "negative-plain" || d.kind === "negative-numeric") {
+    if (d.kind === "negative-plain" || d.kind === "negative-numeric" || d.kind === "negative-card") {
       negDocs++;
       if (preds.length) negFlagged++;
     }
@@ -125,7 +125,7 @@ for (const id of ids) {
   }
   line();
   line(`- Documents with no personal data where the model flagged something: ${negFlagged}/${negDocs} (${pct(negFlagged / negDocs)}).`);
-  line(`- RFC/CURP/CLABE spans the model also tagged (any label): ${idSpansTagged}/${idSpans} (${pct(idSpansTagged / idSpans)}). The rules stay authoritative for these.`);
+  line(`- RFC/CURP/CLABE/card spans the model also tagged (any label): ${idSpansTagged}/${idSpans} (${pct(idSpansTagged / idSpans)}). The rules stay authoritative for these.`);
   line(`- Top false-positive sources: ${[...fpSources].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, n]) => `${k} (${n})`).join(", ") || "none"}.`);
   line();
   }
