@@ -15,6 +15,7 @@
     "check": "npm run typecheck && npm test && npm run build",
     "build:bench": "node scripts/build-bench.ts",
     "demo:generate": "node scripts/demo/generate.ts",
+    "demo:files": "node scripts/demo/files.ts",
     "eval:generate": "node scripts/eval/generate.ts",
     "eval:rules": "node scripts/eval/rules.ts",
     "eval:rules:dev": "node scripts/eval/rules.ts --dev",

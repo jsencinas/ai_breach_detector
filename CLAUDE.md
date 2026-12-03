@@ -41,6 +41,7 @@ Requires Node ≥ 22.18 (runs `.ts` files natively). Dev dependencies: `typescri
 | `node scripts/models/fetch-nym.ts` | Download the nym-pii-multilingual-small ONNX variants (pinned commit) into `.models/` (gitignored). Benchmark only. |
 | `python scripts/models/convert_alf.py` | Convert ALF-pii-nano to ONNX + int8 into `.models/`. Needs a throwaway venv with `torch transformers>=5 onnxruntime onnx sentencepiece`. Benchmark only. |
 | `npm run demo:generate` | Regenerate the fake payroll sheet for the live demo, `demo/nomina-demo.txt`, and the same table as `demo/nomina-demo.xlsx` for the upload demo (deterministic; tests check both). Script: `docs/demo.md`. |
+| `npm run demo:files` | Write the upload demo files into `demo/archivos/` (XLSX, DOCX, PDF, CSV, TXT; see its README). Own seed (51203) and invented content; **no test, evaluation or tuning step may read them** (the user wants unrehearsed demo files, 2026-12-03). |
 | `npm run eval:generate` | Regenerate `eval/dataset.jsonl` from `src/eval/generate.ts` (deterministic; a test checks they match). |
 | `npm run eval:rules:dev` | Score the rule engine on the dev set (seed 31415, generated in memory) → `eval/results/rules-dev.md`. Tune on this one. |
 | `npm run eval:rules` | Score the rule engine on the evaluation set → `eval/results/rules.md`. Final number only. |

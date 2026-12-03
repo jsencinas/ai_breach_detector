@@ -1,0 +1,11 @@
+From: operations@example.com
+To: finanzas@example.com
+Subject: Refund for Octavio / reembolso
+
+Hi team,
+Please process the travel refund for Octavio Bustamante Ríos ($3,480.00).
+His bank account (CLABE) is 002221385523545052 and his tax ID (RFC) is BURO780904RI7.
+Por favor también actualicen el expediente de Héctor Saucedo Lira; su RFC es SALH841123VRA.
+
+Thanks,
+Operations

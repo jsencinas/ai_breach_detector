@@ -1,0 +1,9 @@
+CLÍNICA DENTAL SONRISA FICTICIA - HOJA DE INGRESO
+(documento de demostración, datos ficticios)
+
+Paciente: Daniela Nava Becerril
+CURP: NABD990530MMCVCN16
+Fecha de nacimiento: 30/05/1999
+Alergias: penicilina
+Motivo de consulta: dolor en molar inferior derecho
+Forma de pago: tarjeta de débito
