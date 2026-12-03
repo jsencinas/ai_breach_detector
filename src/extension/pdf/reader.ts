@@ -5,8 +5,11 @@
 // eval, no WebAssembly, no network. Text only; nothing is rendered.
 import * as worker from "pdfjs-dist/legacy/build/pdf.worker.mjs";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
+import { installStreamsIfNeeded } from "./streams.ts";
 
 (globalThis as { pdfjsWorker?: unknown }).pdfjsWorker = worker;
+// Firefox content scripts: the page's ReadableStream rejects our sources.
+installStreamsIfNeeded();
 
 /** Pages read at most; text past this is ignored (reported in the result). */
 export const MAX_PAGES = 300;

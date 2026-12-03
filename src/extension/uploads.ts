@@ -34,7 +34,12 @@ async function scan(file: File, hooks: UploadHooks): Promise<Scanned> {
   // Check the size before reading the file into memory.
   if (file.size > MAX_FILE_BYTES) return { file, scan: { status: "unreadable", reason: "too-big" } };
   try {
-    const bytes = new Uint8Array(await file.arrayBuffer());
+    // Copy into a buffer owned by the content script. In Firefox the page's
+    // ArrayBuffer is behind an Xray wrapper: subarray()/slice() on it throw
+    // "Permission denied to access property constructor".
+    const page = new Uint8Array(await file.arrayBuffer());
+    const bytes = new Uint8Array(page.length);
+    bytes.set(page);
     return { file, scan: await scanFile({ name: file.name, type: file.type, bytes }, hooks.ack, hooks.readPdf) };
   } catch {
     return { file, scan: { status: "unreadable", reason: "damaged" } };

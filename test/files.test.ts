@@ -206,3 +206,37 @@ test("pdf: a file that isn't a PDF is reported as damaged; pdf.js password error
   assert.deepEqual(await scanFile({ name: "falso.pdf", type: "", bytes: enc.encode("no soy un pdf") }, undefined, reader), { status: "unreadable", reason: "damaged" });
   assert.equal(pdfErrorFrom(Object.assign(new Error("x"), { name: "PasswordException" })).reason, "encrypted");
 });
+
+test("pdf: works with the Firefox stream fallback (MiniReadableStream) in place of the native one", async () => {
+  const { MiniReadableStream } = await import("../src/extension/pdf/streams.ts");
+  const { readPdfText } = await import("../src/extension/pdf/reader.ts");
+  const native = globalThis.ReadableStream;
+  (globalThis as { ReadableStream: unknown }).ReadableStream = MiniReadableStream;
+  try {
+    const { text } = await readPdfText(makePdf([`CURP ${CURP}`, `RFC ${RFC}`]));
+    assert.match(text, new RegExp(`CURP ${CURP}`));
+    assert.match(text, new RegExp(`RFC ${RFC}`));
+  } finally {
+    globalThis.ReadableStream = native;
+  }
+});
+
+test("MiniReadableStream: queues, pulls on demand, closes and errors", async () => {
+  const { MiniReadableStream } = await import("../src/extension/pdf/streams.ts");
+  let n = 0;
+  const s = new MiniReadableStream<number>({ pull(c) { n++; if (n <= 3) c.enqueue(n); else c.close(); } }, { highWaterMark: 1 });
+  const r = s.getReader();
+  const got: number[] = [];
+  for (;;) {
+    const x = await r.read();
+    if (x.done) break;
+    got.push(x.value);
+  }
+  assert.deepEqual(got, [1, 2, 3]);
+  const bad = new MiniReadableStream({ start(c) { c.error(new Error("boom")); } });
+  await assert.rejects(bad.getReader().read(), /boom/);
+  let cancelled: unknown;
+  const c = new MiniReadableStream({ cancel(reason) { cancelled = reason; } });
+  await c.getReader().cancel("stop");
+  assert.equal(cancelled, "stop");
+});
