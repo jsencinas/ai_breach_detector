@@ -184,7 +184,7 @@ One codebase, built per browser. Keep browser-specific code behind a thin adapte
 4. ML model language packs: run the feasibility benchmark, pick a candidate, fine-tune on synthetic EN/ES data, evaluate, run on-device.
 5. Extras: reversible masking (`[RFC_1]` before sending, restored locally in the reply) and scanning uploaded files (CSV/XLSX/PDF).
 
-**Usage deck:** `docs/presentacion/index.html`, 11 slides in Spanish for a 5-minute talk, color-poster style (cobalt, sunflower, white), including install on Chrome/Edge and Firefox and a data-structures-and-algorithms slide (course requirement). Open it in a browser; arrows to move, N for speaker notes and a 5:00 timer, F for full screen. Self-contained: the Archivo font (SIL OFL 1.1) is embedded as base64, nothing loads from the network. Fictitious data only.
+**Usage deck:** `docs/presentacion/index.html`, 11 slides in Spanish for a 5-minute talk, dark poster style (midnight + sunflower, wine + peach, pine + mint; product mock-ups in the extension's dark theme), including install on Chrome/Edge and Firefox and a data-structures-and-algorithms slide (course requirement). Open it in a browser; arrows to move, N for speaker notes and a 5:00 timer, F for full screen. Self-contained: the Archivo font (SIL OFL 1.1) is embedded as base64, nothing loads from the network. Fictitious data only.
 
 **Live demo:** paste a **fake** payroll sheet into a chatbot, show detection and masking, then show the event in the dashboard. Step-by-step script: `docs/demo.md`; sheet: `demo/nomina-demo.txt` (5 invented employees, 15 IDs with valid check digits).
 
