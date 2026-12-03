@@ -1,6 +1,6 @@
 # AI Guard · Guardia de IA
 
-**A browser extension that stops Mexican personal data — RFC, CURP and CLABE — from reaching AI chatbots.**
+**A browser extension that stops Mexican personal data — RFC, CURP and CLABE — and payment card numbers from reaching AI chatbots.**
 It checks what you paste, type, send and attach on ChatGPT, Claude and Gemini, and offers to
 replace each ID with a label like `[RFC_1]` before anything leaves your computer. The chatbot still
 helps; it just never sees the real data.
@@ -47,8 +47,9 @@ catches those IDs at the moment they would leave the browser and lets the person
 There is no AI model inside: detection is deterministic (the same text always gives the same result), explainable, and takes well under a millisecond for typed text.
 
 1. **Validators.** Regular expressions find candidates; each is confirmed with its official check
-   digit (CLABE: weights 3‑7‑1 mod 10; CURP: mod 10 over the RENAPO alphabet; RFC: SAT mod 11),
-   valid dates and state codes, and the official Banxico list of bank codes.
+   digit (CLABE: weights 3‑7‑1 mod 10; CURP: mod 10 over the RENAPO alphabet; RFC: SAT mod 11;
+   cards: Luhn), valid dates and state codes, the official Banxico list of bank codes, and card
+   network prefixes and lengths (Visa, Mastercard, Amex, and others). Masked cards become `[TARJETA_1]`.
 2. **Context.** Nearby words in Spanish and English raise confidence ("cuenta", "transferencia",
    "tax ID") or lower it ("pedido", "lote", "serie", "tracking"), so an 18-digit order number
    doesn't trigger a warning.
@@ -59,15 +60,16 @@ but is not part of the extension.
 
 ### Evaluation
 
-Measured on a synthetic set of 720 documents in Spanish, English and mixed text, with 1,563
-labelled IDs and 241 look-alike decoys (`eval/`):
+Measured on a synthetic set of 1,050 documents in Spanish, English and mixed text, with 1,982
+labelled IDs and 352 look-alike decoys (`eval/`):
 
-| | RFC | CURP | CLABE |
-|---|---|---|---|
-| Recall (well-formed IDs) | 100% | 100% | 100% |
-| Precision at the warning threshold | 100% | 100% | 100% |
+| | RFC | CURP | CLABE | Card |
+|---|---|---|---|---|
+| Recall (well-formed IDs) | 100% | 100% | 100% | 100% |
+| Precision at the warning threshold | 100% | 100% | 100% | 99.5% |
 
-Documents without IDs that trigger a warning: 0%. The rules were tuned on a separate set built from
+Documents without IDs that trigger a warning: 0%. The two card false positives are mistyped
+CLABEs that happen to pass the card check: still bank data, under the wrong label. The rules were tuned on a separate set built from
 the same templates, so these numbers are optimistic; real documents will be harder. A CLABE with a
 typo is never flagged, by design. Full results: [`eval/results/rules.md`](eval/results/rules.md).
 
@@ -145,7 +147,7 @@ conventions live in [`CLAUDE.md`](CLAUDE.md).
 
 ## Known limitations
 
-- Only RFC, CURP and CLABE today; names, addresses and other IDs are not detected.
+- Only RFC, CURP, CLABE and card numbers today; names, addresses and other IDs are not detected. A card number with a typo isn't flagged, like a CLABE.
 - It can't read text inside images: photos, scans and screenshots ask before attaching, and an image inside a Word or PDF file stays as it is in the masked copy.
 - Only ChatGPT, Gemini and Claude in Chrome, Edge and Firefox. It doesn't see desktop apps, phones or other browsers.
 - Chatbot interfaces change often; the network check is the safety net when they do.

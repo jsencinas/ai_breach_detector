@@ -415,7 +415,7 @@ td { padding: 9px 0; border-bottom: 1px solid var(--ui-line); }
       <div class="page">
         <div class="ext-hd"><h4>Extensiones</h4><span class="toggle">Modo de desarrollador <span class="sw" style="--d:.9s"></span></span></div>
         <div class="dev" data-a style="--d:1.3s"><span class="hot">Cargar descomprimida</span><span>Empaquetar extensión</span><span>Actualizar</span></div>
-        <div class="card" data-a style="--d:1.8s"><svg><use href="#logo"/></svg><div><b>Guardia de IA</b><span>Detecta RFC, CURP y CLABE antes de enviar.</span></div><span class="sw" style="--d:2.3s"></span></div>
+        <div class="card" data-a style="--d:1.8s"><svg><use href="#logo"/></svg><div><b>Guardia de IA</b><span>Detecta RFC, CURP, CLABE y tarjetas antes de enviar.</span></div><span class="sw" style="--d:2.3s"></span></div>
         <div class="popup" style="top:auto;bottom:30px;--d:2.7s" data-a>
           <b>Guardia de IA</b>
           <div>ChatGPT <em data-a="fade" style="--d:3.0s">Activo</em></div>
@@ -509,7 +509,7 @@ td { padding: 9px 0; border-bottom: 1px solid var(--ui-line); }
     <div class="txt">
       <h2>No busca números. Los comprueba.</h2>
       <p class="sub">Sin inteligencia artificial: reglas fijas. Cada dato se valida con su dígito verificador, el banco y las palabras de alrededor. El mismo texto da siempre el mismo resultado.</p>
-      <p class="result" data-a="fade" style="--d:2.6s">En 720 textos de prueba ficticios (español, inglés y mezclados) encontró todos los RFC, CURP y CLABE bien escritos y no avisó en ningún texto sin datos personales.</p>
+      <p class="result" data-a="fade" style="--d:2.6s">En 1,050 textos de prueba ficticios (español, inglés y mezclados) encontró todos los RFC, CURP, CLABE y números de tarjeta bien escritos y no avisó en ningún texto sin datos personales.</p>
     </div>
     <div class="win">
       <div class="bar"><i></i><i></i><i></i><span class="url">chatbot.ejemplo</span><svg class="ext"><use href="#logo"/></svg></div>
@@ -623,9 +623,9 @@ td { padding: 9px 0; border-bottom: 1px solid var(--ui-line); }
       <h2>Lo que todavía no hace</h2>
       <div class="list">
         <div><b>Lo que no puede leer</b>Fotos, escaneos, .xls y .doc antiguos, más de 25 MB o con contraseña: te pregunta antes. Una imagen dentro de un Word o PDF queda igual.</div>
-        <div><b>Nombres y direcciones</b>Hoy solo RFC, CURP y CLABE. <span class="soon">Próximo: un modelo de IA opcional que corre en tu equipo.</span></div>
+        <div><b>Nombres y direcciones</b>Hoy RFC, CURP, CLABE y tarjetas. <span class="soon">Próximo: un modelo de IA opcional que corre en tu equipo.</span></div>
         <div><b>Otros chatbots y apps</b>Solo ChatGPT, Gemini y Claude en el navegador. No ve apps de escritorio ni el celular.</div>
-        <div><b>Una CLABE mal escrita</b>Si un dígito está mal, no la marca: así no avisa por cualquier número de pedido.</div>
+        <div><b>Una CLABE o tarjeta mal escrita</b>Si un dígito está mal, no la marca: así no avisa por cualquier número de pedido.</div>
       </div>
     </div>
     <div class="win">

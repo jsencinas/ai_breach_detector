@@ -1,6 +1,6 @@
 # AI Guard (Guardia de IA)
 
-A browser extension (Chrome, Edge and Firefox; Manifest V3) that detects **RFC, CURP and CLABE** (Mexican tax ID, population ID and bank account number), plus other personal data, in text a user pastes or sends to AI chatbots (ChatGPT, Claude, Gemini; Copilot was dropped on 2026-12-03 by user decision). Before the text is sent, it warns, masks or blocks. Detection must work in **English, Spanish and mixed-language text**.
+A browser extension (Chrome, Edge and Firefox; Manifest V3) that detects **RFC, CURP and CLABE** (Mexican tax ID, population ID and bank account number) and **payment card numbers**, plus other personal data, in text a user pastes or sends to AI chatbots (ChatGPT, Claude, Gemini; Copilot was dropped on 2026-12-03 by user decision). Before the text is sent, it warns, masks or blocks. Detection must work in **English, Spanish and mixed-language text**.
 
 This is a class project to build a startup. The deliverable is a product as complete as possible plus a **live demo**. The target market (Mexican SMBs: accounting firms, payroll/HR, clinics, real estate, notaries) is an **unvalidated hypothesis**, not a fact.
 
@@ -19,12 +19,14 @@ This is a class project to build a startup. The deliverable is a product as comp
   - **File uploads (2026-12-03):** files attached with the file picker, dropped on the page or pasted are read and scanned in the content script before the site sees them (`src/extension/files/`, `uploads.ts`). Every readable format gets "Mask and attach" (a masked copy; the original file isn't touched): XLSX and DOCX are rewritten in place keeping formatting, text files keep their encoding, and a PDF is **redacted in place with MuPDF** (the IDs are removed from the page content and labels written where they were; the rest of the page is untouched; user decision 2026-12-03). If MuPDF can't do it (can't locate a value, fails to load, or the copy doesn't re-check clean), the copy falls back to a **new text-only PDF** (layout lost); files that can't be read (images, `.xls`/`.doc`, over 25 MB, damaged, password-protected) ask before attaching (user decision 2026-12-03). Verified on the local fixture (picker, drop, pasted image; the masked XLSX opens in LibreOffice with placeholders) and with the built extension on a routed `gemini.google.com` page (PDF via pdf.js, locked PDF, DOCX, XLSX), in Chromium and in **Firefox 161** (headless, temporary add-on installed over WebDriver BiDi; mask and attach of XLSX and CSV verified, the masked XLSX opens in LibreOffice). The user hit "damaged" for every XLSX/PDF in Firefox first; fixed: see `uploads.ts` and `pdf/` below. On live Gemini signed out, uploads are disabled ("Sign in to try tools"); the guard did catch a file set on Gemini's own file input, and signed in, Gemini accepts the replayed file (verified by the user, 2026-12-03).
   - **Verified on live Claude by the user (2026-12-03, signed in, Chrome/Edge and Firefox):** paste, typing and send warnings and masking; file uploads (the warning appears, Claude accepts the masked copy and answers seeing only labels like `[RFC_1]`).
   - **Everything verified by the user on every browser (2026-12-03):** paste, typing, send and file uploads on ChatGPT, Gemini and Claude, in Chrome, Edge and Firefox.
+- **Card detection (2026-12-03, user request after a pasted debit card went unnoticed):** type `CARD` in the engine (`card.ts`: Luhn + network prefix and length), placeholder `[TARJETA_n]`, shown as "tarjeta(s)" / "card(s)" in the UI (`typeLabel` in `i18n.ts`), with a `CARD` column in the dashboard CSV. Covered by the evaluation set (330 card documents appended). Verified with the built extension on a routed `gemini.google.com` fixture page: paste → sheet "1 tarjeta" → `[TARJETA_1]`, typing badge, dashboard event (Chromium); typing badge, Enter → sheet → "Mask and send" sent `mi tarjeta [TARJETA_1]` (Firefox). Not yet checked on the live chatbots.
 - Not yet in the repo: the Python prototype `validators.py`. It isn't needed: the TypeScript tests now cover every vector below.
 - **Phase 3 dashboard: built** (local, monitor mode). `src/extension/dashboard/` is an extension page with a weekly report (tiles, daily bars, by type/site/action), recent events, CSV export and print. Events are metadata only, stored in `chrome.storage.local` (one key per event, 90-day / 5000-event retention). Verified on live Gemini (2026-12-01): warn mode records the action; monitor mode shows a short notice, sends unchanged, and records "monitored"; storage held no values.
 - **Phase 4 step 1, model feasibility benchmark: done** (2026-12-02, `docs/model-benchmark.md`, dev-only build in `src/bench/`). Leading candidate: `Wismut/nym-pii-multilingual-small` `edge-int8` (≈120 MB download; short prompts < 50 ms; ≈ +300 MB RAM in Chrome, +600–800 MB in Firefox). Verdict: feasible only as an opt-in pack on machines with ≥ 8 GB. Open: training-data license (ai4privacy), a real evaluation set, memory reduction, chunking, real low-end/WebGPU/Firefox-extension measurements. Nothing model-related ships in the extension yet.
-- **Evaluation set: built** (2026-12-02, `eval/`, generator in `src/eval/`). 720 synthetic ES/EN/mixed documents, 1,563 labelled IDs, 1,269 model-target spans, 211 documents with no personal data, 241 look-alike decoys. Results in `eval/results/`:
+- **Evaluation set: built** (2026-12-02, `eval/`, generator in `src/eval/`). 1,050 synthetic ES/EN/mixed documents (the original 720 plus 330 card documents from their own random stream, 2026-12-03), 1,982 labelled IDs, 1,617 model-target spans, 322 documents with no personal data, 352 look-alike decoys. Results in `eval/results/`:
   - **Rules (after tuning, 2026-12-02):** 100% recall on well-formed RFC/CURP/CLABE and 100% prompt-level precision; documents without IDs that prompt: 0% (was 16.7%, all from look-alike order/batch/serial codes). Tuned on a dev set (seed 31415, `npm run eval:rules:dev`) with negative context words and a lower failed-checksum RFC score; see the tuning log in `eval/README.md` (same templates, so this is optimistic). CLABEs with a typo are never caught (by design: a failed CLABE checksum is discarded).
-  - **Model:** `nym-small-edge-int8` leads (with sanity filters: PERSON 100/99.6, ADDRESS 79/82, ORG 89/74, EMAIL 94/100, PHONE 79/100 P/R; flags 1 of 211 documents with no personal data). ALF-pii-nano is far weaker in Spanish.
+  - **Cards (2026-12-03):** 100% recall on well-formed cards (375), 99.5% prompt-level precision, no new false alarms on documents without IDs. The 2 false positives are mistyped 6xx-bank CLABEs that pass Luhn (reported as a card). Tuning added `referencia`, `folio`, `confirmación`, `IMEI`, `reference`, `confirmation` to the negative words (tuning log in `eval/README.md`).
+  - **Model:** `nym-small-edge-int8` leads (with sanity filters, on the original 720 documents: PERSON 100/99.6, ADDRESS 79/82, ORG 89/74, EMAIL 94/100, PHONE 79/100 P/R; flags 1 of 211 documents with no personal data). **On the 1,050-document set with cards (2026-12-03) it does worse:** ADDRESS 72/82, ORG 71/74, EMAIL 96/100, PHONE 60/100; flags 5 of 322 documents with no personal data. It tags card numbers as PHONE (38 false positives) and words in card documents as ORG; the rules stay authoritative for cards, but a model pack would need filters for this. ALF-pii-nano is far weaker in Spanish.
 - **Approved for the model pack (2026-12-02, not built yet):** the `offscreen` permission, `'wasm-unsafe-eval'` in the extension CSP, shipping Transformers.js in the extension, and an opt-in download of the model files from Hugging Face (model files down only; no user text up).
 - Not started: a multi-user server dashboard (events stay on the device for now), the language-pack install flow, and fine-tuning.
 
@@ -58,10 +60,10 @@ Requires Node ≥ 22.18 (runs `.ts` files natively). Dev dependencies: `typescri
 ## Rule engine (`src/engine/`)
 
 - `index.ts`: public API. `detect(text)` → `Finding[]`, `assessRisk(findings)` → `{level, score, types}`, `maskText(text, findings)`.
-- `clabe.ts`, `curp.ts`, `rfc.ts`: validators (layer 1). `context.ts`: keywords (layer 2). `detect.ts`: scanning, scoring, overlap resolution. `risk.ts`: thresholds (medium ≥ 0.4, high ≥ 0.75).
+- `clabe.ts`, `curp.ts`, `rfc.ts`, `card.ts`: validators (layer 1). `context.ts`: keywords (layer 2). `detect.ts`: scanning, scoring, overlap resolution. `risk.ts`: thresholds (medium ≥ 0.4, high ≥ 0.75).
 - `banks.ts`: Banxico list from `https://www.banxico.org.mx/cep-scl/listaInstituciones.do`, retrieved 2026-12-01, 97 institutions. CLABE bank code = last 3 digits of the institution key. Refresh it periodically.
 - A `Finding` holds type, position, confidence, checksum result and signals, **never the matched value**. Keep it that way (principle 2). A test enforces it.
-- Scoring summary: a CLABE with a failed checksum is discarded. A CLABE from an unknown bank with no context falls below the threshold. A CURP or RFC with a failed checksum is kept at lower confidence (an RFC one doesn't prompt without context). Generic RFCs are capped below the threshold. Negative context words (`pedido`, `lote`, `serie`, `tracking`, `model`...; `NEGATIVE_KEYWORDS` in `context.ts`) near a match with no positive keyword cap it at 0.35 (masked, never prompts alone), and such findings don't add to the combined risk. Tune the numbers in `detect.ts` only against the evaluation set, not by feel.
+- Scoring summary: a CLABE with a failed checksum is discarded. A CLABE from an unknown bank with no context falls below the threshold. A CURP or RFC with a failed checksum is kept at lower confidence (an RFC one doesn't prompt without context). Generic RFCs are capped below the threshold. Negative context words (`pedido`, `lote`, `serie`, `tracking`, `model`...; `NEGATIVE_KEYWORDS` in `context.ts`) near a match with no positive keyword cap it at 0.35 (masked, never prompts alone), and such findings don't add to the combined risk. Cards: a failed Luhn check or a number with no network prefix/length is discarded; base 0.6 grouped, 0.5 contiguous, so a bare card number with no context still prompts (medium). An 18-digit number that is a valid CLABE of a known bank is reported as CLABE, not card (6xx bank codes share Maestro/Discover's leading 6). Placeholder names come from `PLACEHOLDER_NAME` in `mask.ts` (`CARD` → `TARJETA`); build labels with `defaultPlaceholder` and match them with `PLACEHOLDER_RE`, never `[${type}_n]` by hand. Tune the numbers in `detect.ts` only against the evaluation set, not by feel.
 
 ## Non-negotiable principles
 
@@ -73,7 +75,7 @@ Requires Node ≥ 22.18 (runs `.ts` files natively). Dev dependencies: `typescri
 
 ## Detection strategy (layered)
 
-1. **Deterministic validators** for structured IDs (RFC, CURP, CLABE, later cards, NSS). They are the source of truth: cheap, explainable, near-zero latency, and a checksum beats a model on these formats.
+1. **Deterministic validators** for structured IDs (RFC, CURP, CLABE, cards; later NSS). They are the source of truth: cheap, explainable, near-zero latency, and a checksum beats a model on these formats.
 2. **Context scoring.** Keywords near a match raise confidence, in both languages (`CLABE`, `account`, `cuenta`, `transfer`, `transferencia`, `RFC`, `CURP`, `tax ID`...). A bare number with no context lowers it. Several data types together (name + RFC + CLABE) raise risk more than each alone.
 3. **On-device bilingual ML model (EN + ES)** for unstructured personal data that rules cannot catch well: person names, addresses, organizations, free-text context. It can add detections and raise risk. It must **not** override a validator's verdict on RFC, CURP or CLABE.
 
@@ -108,7 +110,9 @@ Actions by risk level: none → pass; medium → warn; high → mask or block.
 | CURP | 18 chars: valid date, sex H/M/X, valid state code | Check digit over the first 17 chars: sum of (char value × (18 − position)) using the dictionary `0-9A-ZÑ` (Ñ between N and O); check = (10 − sum mod 10) mod 10 | A failed checksum lowers confidence; do not discard. |
 | RFC | 13 chars (individual) or 12 (company): letters + valid date + homoclave | Last char via mod 11 over the first 12 (company: left-pad with a space), weights 13 down to 2, SAT dictionary; result 11 → `0`, 10 → `A` | `XAXX010101000` (generic national RFC) **does not satisfy** the rule: special-case it. `XEXX010101000` does. |
 
-Phase 2 detectors: credit cards (Luhn), NSS, voter ID, phone numbers, emails.
+| Card | 13–19 digits, often in groups of 4 (Amex 4-6-5) | Luhn over all digits; prefix and length must match a network: Visa 4 (13/16/19), Mastercard 51–55 and 2221–2720 (16), Amex 34/37 (15), Discover 6011/644–649/65/622126–622925, JCB 3528–3589, UnionPay 62, Diners 300–305/36/38–39, Mir 2200–2204, Maestro 50/56–69 | About 10% of random digit strings pass Luhn: a failed one is discarded. Ranges from the networks' public IIN tables; Mexican Carnet prefixes outside these ranges are not covered (unverified). |
+
+Later detectors: NSS, voter ID, phone numbers, emails.
 
 ## Test vectors (all public or invented)
 
@@ -128,6 +132,11 @@ Verified by the TypeScript tests in `test/validators.test.ts`.
 | Company RFC (BBVA) | `BBA830831LJ2` | valid |
 | Generic foreign RFC | `XEXX010101000` | valid |
 | Generic national RFC | `XAXX010101000` | special case (fails mod 11) |
+| Visa test card (payment processors' docs) | `4111111111111111` | valid (visa) |
+| Mastercard test card | `5555555555554444` | valid (mastercard) |
+| Amex test card | `378282246310005` | valid (amex) |
+| Card with altered check digit | `4111111111111112` | invalid (Luhn) |
+| Luhn-valid, no network starts with 9 | `9111111111111110` | not a card |
 
 Coverage is small: a few public examples, not thousands of real records. Do not assume the checksums are infallible.
 
@@ -183,7 +192,7 @@ One codebase, built per browser. Keep browser-specific code behind a thin adapte
 - **Modes:** `warn` (default: the sheet) and `monitor` (no blocking; a short non-blocking notice from `notice.ts`; the event is recorded as `monitored`). Switched in the dashboard; the popup shows the current mode and links to the dashboard.
 - `dashboard/`: local report page. Chart bars use `#0D9488` (light) / `#10A596` (dark), validated with the dataviz palette checker; buttons keep the jade tokens.
 - UI design tokens: jade `#0F766E` (dark `#2DD4BF`) for protective actions; red `#B42318` / amber `#B54708` only for the risk glyph; system fonts only (no external assets). The masked-preview pills are the signature element; keep them.
-- **Manual test checklist per site and browser:** paste a fake RFC/CURP/CLABE → the sheet appears. "Enmascarar" inserts placeholders. Enter and the send button both prompt for typed data. "Enviar de todos modos" doesn't prompt twice. Check what the chatbot actually received. Uploads: attach `demo/nomina-demo.xlsx` with the attach button and by dragging it → the sheet appears; "Enmascarar y adjuntar" attaches the masked copy (ask the chatbot to list the RFC column: it should answer with placeholders); "Cancelar" attaches nothing; a clean file attaches with no sheet.
+- **Manual test checklist per site and browser:** paste a fake RFC/CURP/CLABE → the sheet appears. Paste a public test card (`4111 1111 1111 1111`) → the sheet says "1 tarjeta" and masking leaves `[TARJETA_1]`. "Enmascarar" inserts placeholders. Enter and the send button both prompt for typed data. "Enviar de todos modos" doesn't prompt twice. Check what the chatbot actually received. Uploads: attach `demo/nomina-demo.xlsx` with the attach button and by dragging it → the sheet appears; "Enmascarar y adjuntar" attaches the masked copy (ask the chatbot to list the RFC column: it should answer with placeholders); "Cancelar" attaches nothing; a clean file attaches with no sheet.
 
 ## MVP phases
 
@@ -208,7 +217,7 @@ One codebase, built per browser. Keep browser-specific code behind a thin adapte
 
 - **Incomplete coverage:** it does not see desktop apps, phones, other browsers or screenshots (images and scanned PDFs can't be read; the user is asked before attaching them), and someone can evade it by typing digit by digit. Upload bodies are not inspected by the network hook, so an upload path the DOM layer misses goes out unchecked.
 - **Maintenance:** chatbot UIs change and selectors break.
-- **False positives**, especially for CLABE. Measure them on realistic text.
+- **False positives**, especially for CLABE and cards (both checks pass about 10% of random digit strings). Measure them on realistic text.
 - **Model weight:** install size, memory and latency may rule out larger models. Unmeasured.
 - **Synthetic-to-real gap:** models trained on synthetic data may underperform on real documents, and the training data may under-represent Mexican Spanish.
 - **Weak moat:** copying detectors is easy. The value is distribution, trust and per-vertical policy packs.
