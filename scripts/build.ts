@@ -34,7 +34,8 @@ for (const target of targets) {
   });
   // pdf.js reader: an ES module the content script imports on first PDF (src/extension/pdf/).
   await build({
-    entryPoints: { "pdf-reader": new URL("pdf/reader.ts", src).pathname },
+    entryPoints: { "pdf-reader": new URL("pdf/reader.ts", src).pathname, "pdf-redact": new URL("pdf/frame.ts", src).pathname },
+    external: ["module", "node:fs"], // MuPDF's Node-only branches, never reached in the browser
     outdir: out.pathname,
     bundle: true,
     format: "esm",
@@ -43,6 +44,9 @@ for (const target of targets) {
     legalComments: "eof",
     logLevel: "warning",
   });
+  // MuPDF: redact.html loads pdf-redact.js, which fetches its WebAssembly next to itself.
+  await cp(new URL("pdf/redact.html", src), new URL("redact.html", out));
+  await cp(new URL("node_modules/mupdf/dist/mupdf-wasm.wasm", root), new URL("mupdf-wasm.wasm", out));
   await writeFile(new URL("manifest.json", out), JSON.stringify(buildManifest(target, version), null, 2) + "\n");
   await cp(new URL("_locales/", src), new URL("_locales/", out), { recursive: true });
   for (const f of ["popup.html", "popup.css"]) await cp(new URL(`popup/${f}`, src), new URL(f, out));

@@ -26,9 +26,12 @@ export function buildManifest(target: Target, version: string): Record<string, u
       // DOM layer + warning modal: isolated world, has the i18n API.
       { matches, js: ["content.js"], run_at: "document_start" },
     ],
-    // pdf.js, imported by the content script only when a PDF is attached.
+    // pdf.js, imported by the content script only when a PDF is attached;
     // Not a permission; it lets these chatbot pages load the file.
-    web_accessible_resources: [{ resources: ["pdf-reader.js"], matches }],
+    // redact.html (MuPDF) is embedded as a hidden frame only while the user masks a PDF.
+    web_accessible_resources: [{ resources: ["pdf-reader.js", "redact.html"], matches }],
+    // MuPDF is WebAssembly: let extension pages compile it (approved 2026-12-03).
+    content_security_policy: { extension_pages: "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'" },
   };
   if (target === "chrome") {
     manifest["minimum_chrome_version"] = "111"; // content_scripts world: MAIN

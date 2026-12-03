@@ -42,6 +42,11 @@ export type FileScan =
 
 /** Extracts the text of a PDF (pdf.js in the extension; injected so tests can stub it). */
 export type PdfReader = (bytes: Uint8Array) => Promise<string>;
+/** Redacts the spans `find` returns on each page; resolves to the copy and the text MuPDF reads back from it, or null. */
+export type PdfRedactor = (
+  bytes: Uint8Array,
+  find: (text: string) => readonly { start: number; end: number; type: string }[],
+) => Promise<{ bytes: Uint8Array; text: string } | null>;
 
 export class PdfError extends Error {
   readonly reason: "damaged" | "encrypted" | "unsupported";
@@ -84,7 +89,7 @@ function zipIsClean(entries: readonly ZipEntry[], ack?: AckSet): boolean {
   return analyze(text, ack).risk.level === "none";
 }
 
-export async function scanFile(file: { name: string; type: string; bytes: Uint8Array }, ack?: AckSet, readPdf?: PdfReader): Promise<FileScan> {
+export async function scanFile(file: { name: string; type: string; bytes: Uint8Array }, ack?: AckSet, readPdf?: PdfReader, redactPdf?: PdfRedactor): Promise<FileScan> {
   const kind = kindOf(file.name, file.type);
   if (!kind || (kind === "pdf" && !readPdf)) return { status: "unreadable", reason: "unsupported" };
   if (file.bytes.length > MAX_FILE_BYTES) return { status: "unreadable", reason: "too-big" };
@@ -101,11 +106,17 @@ export async function scanFile(file: { name: string; type: string; bytes: Uint8A
     if (kind === "pdf") {
       const text = await readPdf!(file.bytes);
       const analysis = analyze(text, ack);
-      // A new text-only PDF: rewriting text inside a PDF's own font encoding isn't realistic.
-      const mask = async (): Promise<Uint8Array | null> => {
-        const out = textToPdf(applyLabels(text, labels(analysis.findings)));
+      const clean = async (out: Uint8Array): Promise<boolean> => {
         const check = await readPdf!(out).catch(() => null);
-        return check !== null && analyze(check, ack).risk.level === "none" ? out : null;
+        return check !== null && analyze(check, ack).risk.level === "none";
+      };
+      const mask = async (): Promise<Uint8Array | null> => {
+        // First choice: redact in place with MuPDF, keeping the layout.
+        const red = await redactPdf?.(file.bytes, (t) => analyze(t, ack).findings).catch(() => null);
+        if (red && analyze(red.text, ack).risk.level === "none" && (await clean(red.bytes))) return red.bytes;
+        // Fallback: a new text-only PDF with the labels.
+        const out = textToPdf(applyLabels(text, labels(analysis.findings)));
+        return (await clean(out)) ? out : null;
       };
       return { status: "read", kind, text, analysis, mask, textOnly: true };
     }

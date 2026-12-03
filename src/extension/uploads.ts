@@ -6,7 +6,7 @@
 // through a replayed (untrusted) event. Sites that only accept trusted events
 // would break; check each site (CLAUDE.md, manual checklist).
 import { needsPrompt, maskedExcerpt, type Analysis, type Counts, type Decision } from "./guard.ts";
-import { scanFile, MAX_FILE_BYTES, type FileScan, type PdfReader } from "./files/scan.ts";
+import { scanFile, MAX_FILE_BYTES, type FileScan, type PdfReader, type PdfRedactor } from "./files/scan.ts";
 import { askUser, type UnreadableReason } from "./modal.ts";
 import type { RiskLevel } from "../engine/index.ts";
 
@@ -17,6 +17,7 @@ export interface UploadHooks {
   readonly acknowledge: (text: string, a: Analysis) => void;
   readonly notice: (counts: Counts) => void;
   readonly readPdf?: PdfReader;
+  readonly redactPdf?: PdfRedactor;
 }
 
 interface Scanned {
@@ -40,7 +41,7 @@ async function scan(file: File, hooks: UploadHooks): Promise<Scanned> {
     const page = new Uint8Array(await file.arrayBuffer());
     const bytes = new Uint8Array(page.length);
     bytes.set(page);
-    return { file, scan: await scanFile({ name: file.name, type: file.type, bytes }, hooks.ack, hooks.readPdf) };
+    return { file, scan: await scanFile({ name: file.name, type: file.type, bytes }, hooks.ack, hooks.readPdf, hooks.redactPdf) };
   } catch {
     return { file, scan: { status: "unreadable", reason: "damaged" } };
   }
