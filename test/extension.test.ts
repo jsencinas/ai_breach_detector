@@ -94,9 +94,10 @@ test("sites: lookup and fallback", () => {
   assert.equal(siteFor("claude.ai").id, "claude");
   assert.equal(siteFor("chat.openai.com").id, "chatgpt");
   assert.equal(siteFor("localhost"), GENERIC_SITE);
-  assert.equal(siteFor("copilot.com").id, "copilot");
-  assert.equal(siteFor("copilot.microsoft.com").id, "copilot");
-  assert.deepEqual(SITES.map((s) => s.id), ["chatgpt", "claude", "gemini", "copilot"]);
+  // Copilot dropped 2026-12-03 (user decision): no host permission, no content script there.
+  assert.equal(siteFor("copilot.com"), GENERIC_SITE);
+  assert.ok(!matchPatterns().some((p) => p.includes("copilot")));
+  assert.deepEqual(SITES.map((s) => s.id), ["chatgpt", "claude", "gemini"]);
 });
 
 for (const target of ["chrome", "firefox"] as const) {

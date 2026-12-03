@@ -1,7 +1,7 @@
 # AI Guard · Guardia de IA
 
 **A browser extension that stops Mexican personal data — RFC, CURP and CLABE — from reaching AI chatbots.**
-It checks what you paste, type, send and attach on ChatGPT, Claude, Gemini and Copilot, and offers to
+It checks what you paste, type, send and attach on ChatGPT, Claude and Gemini, and offers to
 replace each ID with a label like `[RFC_1]` before anything leaves your computer. The chatbot still
 helps; it just never sees the real data.
 
@@ -83,7 +83,7 @@ AI Guard reduces risk; it doesn't make anyone compliant with a data-protection l
 | Build | ✅ | ✅ |
 | Gemini | ✅ verified live: paste, typing, send, network layer | not yet verified live |
 | ChatGPT | ✅ verified live: send and network layer | not yet verified live |
-| Claude, Copilot | supported, not yet verified live | not yet verified live |
+| Claude | supported, not yet verified live | not yet verified live |
 
 File uploads are verified on a local test page in both Chromium and Firefox; a live check on a
 signed-in chatbot is pending.

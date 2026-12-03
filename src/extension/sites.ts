@@ -41,15 +41,6 @@ export const SITES: readonly Site[] = [
     // Verified 2026-12-01: chat messages go as XHR to this host, base64 protobuf inside a form field.
     apiHosts: ["geminiweb-pa.clients6.google.com"],
   },
-  {
-    id: "copilot",
-    name: "Copilot",
-    // 2026-12-01: copilot.microsoft.com redirects to copilot.com and requires sign-in.
-    // Selectors below are unverified on copilot.com.
-    hosts: ["copilot.com", "copilot.microsoft.com"],
-    composer: ["textarea#userInput"],
-    send: ['button[data-testid="submit-button"]', 'button[aria-label="Submit message"]', 'button[aria-label="Enviar mensaje"]'],
-  },
 ];
 
 /** Fallback selectors, tried after the site-specific ones (and alone on unknown hosts). */
