@@ -22,6 +22,11 @@ const firstMatch = (root: ParentNode, selectors: readonly string[]): HTMLElement
 
 const composerSelectors = (site: Site): string[] => [...site.composer, ...GENERIC_SITE.composer];
 
+/** The page's message composer, if one is found with the site's selectors. */
+export function findComposer(site: Site): Editable | null {
+  return firstMatch(document, composerSelectors(site));
+}
+
 /** True if `el` is (inside) the site's message composer. */
 export function isComposer(el: Element, site: Site): boolean {
   return composerSelectors(site).some((s) => el.matches(s) || el.closest(s) !== null);
@@ -89,7 +94,18 @@ export function restoreSelection(el: Editable, saved: SavedSelection): void {
     const sel = window.getSelection();
     sel?.removeAllRanges();
     sel?.addRange(saved.range);
+    syncEditorSelection();
   }
+}
+
+/**
+ * Rich editors (ProseMirror on Claude and ChatGPT, Quill on Gemini) copy the DOM selection
+ * into their own state on `selectionchange`, which the browser fires later, asynchronously.
+ * Fire it now so an insert right after a selection change lands on the new selection, not
+ * on the old caret (which appended the masked text and left the original in place).
+ */
+function syncEditorSelection(): void {
+  document.dispatchEvent(new Event("selectionchange"));
 }
 
 /**
@@ -103,8 +119,13 @@ export function insertText(el: Editable, text: string): void {
     const dt = new DataTransfer();
     dt.setData("text/plain", text);
     const ev = new ClipboardEvent("paste", { clipboardData: dt, bubbles: true, cancelable: true });
-    el.dispatchEvent(ev);
-    if (ev.defaultPrevented) return;
+    // Firefox keeps no data in a script-made paste event, and ProseMirror then waits for a real
+    // paste into a hidden box (the text later landed at the wrong place). Only dispatch it when
+    // the data is readable; otherwise use insertText, which every editor takes from the selection.
+    if (ev.clipboardData?.getData("text/plain") === text) {
+      el.dispatchEvent(ev);
+      if (ev.defaultPrevented) return;
+    }
   }
   if (!document.execCommand("insertText", false, text) && el instanceof HTMLTextAreaElement) {
     el.setRangeText(text, el.selectionStart, el.selectionEnd, "end");
@@ -112,17 +133,30 @@ export function insertText(el: Editable, text: string): void {
   }
 }
 
-/** Replace the whole composer content. */
-export function replaceAll(el: Editable, text: string): void {
+const selectAllIn = (el: HTMLElement): void => {
+  const range = document.createRange();
+  range.selectNodeContents(el);
+  const sel = window.getSelection();
+  sel?.removeAllRanges();
+  sel?.addRange(range);
+  syncEditorSelection();
+};
+
+/**
+ * Replace the whole composer content. Rich editors get a moment between the selection and the
+ * insert: Firefox's ProseMirror only takes the selection from the browser's own (asynchronous)
+ * `selectionchange`, and inserting before that put the text at the old caret.
+ */
+export async function replaceAll(el: Editable, text: string): Promise<void> {
   el.focus();
   if (el instanceof HTMLTextAreaElement) {
     el.select();
-  } else {
-    const range = document.createRange();
-    range.selectNodeContents(el);
-    const sel = window.getSelection();
-    sel?.removeAllRanges();
-    sel?.addRange(range);
+    insertText(el, text);
+    return;
   }
+  selectAllIn(el);
+  await new Promise((r) => setTimeout(r, 40));
+  el.focus();
+  selectAllIn(el); // again, in case the editor restored its own selection while we waited
   insertText(el, text);
 }

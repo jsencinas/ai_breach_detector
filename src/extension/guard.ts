@@ -52,6 +52,20 @@ export function analyzeInContext(text: string, before: string, after: string, ac
   return { findings, risk: assessRisk(findings), counts: countByType(findings) };
 }
 
+/**
+ * True if every value a network request carries is in the composer and the composer, read
+ * with its full context, doesn't prompt. The network hook then agrees with the verdict the
+ * user already got (e.g. a draft save of "Pedido: GODE561231GR8" when they return to the tab,
+ * where the request body no longer has "Pedido" next to the RFC). Values not in the composer
+ * still prompt: that's what the safety net is for.
+ */
+export function quietInComposer(composerText: string, keys: readonly string[], ack?: AckSet): boolean {
+  if (!keys.length || !composerText) return false;
+  if (needsPrompt(analyze(composerText, ack))) return false;
+  const inComposer = new Set(findingKeys(composerText, detect(composerText)));
+  return keys.every((k) => inComposer.has(k) || ack?.has(k));
+}
+
 export function countByType(findings: readonly Finding[]): Counts {
   const counts: Counts = {};
   for (const f of findings) counts[f.type] = (counts[f.type] ?? 0) + 1;

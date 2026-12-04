@@ -11,9 +11,11 @@ import type { RiskLevel } from "../engine/index.ts";
 export const CHANNEL = "ai-guard/v1";
 
 export type BridgeMessage =
-  | { channel: typeof CHANNEL; kind: "guard-request"; id: string; level: RiskLevel; counts: Counts }
+  // `keys`: normalized values found in the request (the page already has them; nothing leaves the browser).
+  | { channel: typeof CHANNEL; kind: "guard-request"; id: string; level: RiskLevel; counts: Counts; keys: string[] }
   | { channel: typeof CHANNEL; kind: "guard-received"; id: string }
-  | { channel: typeof CHANNEL; kind: "guard-response"; id: string; decision: Decision }
+  // "pass": let this request through without remembering its values (the composer already judged them).
+  | { channel: typeof CHANNEL; kind: "guard-response"; id: string; decision: Decision | "pass" }
   | { channel: typeof CHANNEL; kind: "ack"; keys: string[] };
 
 type Payload = BridgeMessage extends infer M ? (M extends BridgeMessage ? Omit<M, "channel"> : never) : never;

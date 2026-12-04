@@ -3,7 +3,7 @@
 // phase, before the chatbot sees them, and shows the warning sheet when needed.
 // It also answers the MAIN-world network hook's requests (bridge.ts).
 import { maskText } from "../engine/index.ts";
-import { analyze, analyzeInContext, findingKeys, maskedExcerpt, needsPrompt, AckSet, type Analysis, type Decision } from "./guard.ts";
+import { analyze, analyzeInContext, quietInComposer, valueKey, findingKeys, maskedExcerpt, needsPrompt, AckSet, type Analysis, type Decision } from "./guard.ts";
 import { askUser } from "./modal.ts";
 import { onBridge, post } from "./bridge.ts";
 import { siteFor, GENERIC_SITE } from "./sites.ts";
@@ -17,7 +17,7 @@ import type { Counts } from "./guard.ts";
 import type { RiskLevel } from "../engine/index.ts";
 import {
   editableFrom, isComposer, composerFor, sendButtonFrom, findSendButton,
-  readText, textAround, saveSelection, restoreSelection, insertText, replaceAll, type Editable,
+  readText, textAround, findComposer, saveSelection, restoreSelection, insertText, replaceAll, type Editable,
 } from "./editor.ts";
 
 const site = siteFor(location.hostname);
@@ -120,7 +120,7 @@ async function guardSend(e: Event, composer: Editable, resend: () => void): Prom
   record("send", ACTION[d], a.risk.level, a.counts);
   if (d === "cancel") return;
   if (d === "send") acknowledge(text, a);
-  else replaceAll(composer, maskText(text, a.findings));
+  else if (!(await replaceMasked(composer, text, a))) return; // never send while the originals are still in the box
   // Let the editor commit the new content (and the ack reach the hook) before sending.
   setTimeout(resend, 60);
 }
@@ -199,13 +199,34 @@ function stopLive(): void {
   livePoll = 0;
 }
 
+/**
+ * Replace the composer with the masked text, then check that the original values are really
+ * gone (an editor can insert at a stale caret instead of replacing). Retries once after the
+ * editor has caught up. Returns false if they're still there.
+ */
+async function replaceMasked(composer: Editable, text: string, a: Analysis): Promise<boolean> {
+  const keys = findingKeys(text, a.findings);
+  const gone = (): boolean => {
+    const now = valueKey(readText(composer));
+    return keys.every((k) => !now.includes(k));
+  };
+  await replaceAll(composer, maskText(text, a.findings));
+  if (gone()) return true;
+  // A failed attempt may have added text elsewhere; replacing everything again also cleans that up.
+  await new Promise((r) => setTimeout(r, 80));
+  await replaceAll(composer, maskText(text, a.findings));
+  return gone();
+}
+
 function maskLive(composer: Editable): void {
   const text = readText(composer);
   const a = analyze(text, ack);
   stopLive();
   if (!needsPrompt(a)) return;
-  replaceAll(composer, maskText(text, a.findings));
-  record("typing", "masked", a.risk.level, a.counts);
+  void replaceMasked(composer, text, a).then((ok) => {
+    if (ok) record("typing", "masked", a.risk.level, a.counts);
+    else void refreshLive(); // still there: keep the badge up
+  });
 }
 
 window.addEventListener(
@@ -226,6 +247,12 @@ window.addEventListener(
 onBridge((m) => {
   if (m.kind !== "guard-request") return;
   post({ kind: "guard-received", id: m.id });
+  // The composer already judged these values with their context and didn't warn: agree.
+  const composer = live ?? findComposer(site);
+  if (composer && quietInComposer(readText(composer), m.keys ?? [], ack)) {
+    post({ kind: "guard-response", id: m.id, decision: "pass" });
+    return;
+  }
   if (mode === "monitor") {
     record("network", "monitored", m.level, m.counts);
     showNotice(m.counts);

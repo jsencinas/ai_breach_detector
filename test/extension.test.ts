@@ -270,3 +270,17 @@ test("paste in context: words typed before the caret count, as they will on send
   // A value split between typed and pasted text is left to the send check.
   assert.deepEqual(analyzeInContext(CLABE.slice(9), `CLABE ${CLABE.slice(0, 9)}`, "").findings, []);
 });
+
+test("network: a request agrees with the composer's verdict for the same values, without approving them", async () => {
+  const { quietInComposer } = await import("../src/extension/guard.ts");
+  // A draft save of "Pedido: <RFC>" (the body no longer has "Pedido" next to it): the composer didn't warn.
+  assert.equal(quietInComposer(`Pedido: ${RFC}`, [RFC]), true);
+  // The composer itself would warn: the request warns too.
+  assert.equal(quietInComposer(`Mi RFC es ${RFC}`, [RFC]), false);
+  // A value that isn't in the composer: that's what the safety net is for.
+  assert.equal(quietInComposer(`Pedido: ${RFC}`, [RFC, CLABE]), false);
+  assert.equal(quietInComposer("", [RFC]), false);
+  assert.equal(quietInComposer(`Pedido: ${RFC}`, []), false);
+  // Separators don't matter (keys are normalized).
+  assert.equal(quietInComposer("Pedido: 4111 1111 1111 1111", ["4111111111111111"]), true);
+});
