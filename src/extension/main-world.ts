@@ -14,7 +14,7 @@ import { siteFor } from "./sites.ts";
 const apiHosts = siteFor(location.hostname).apiHosts ?? [];
 
 const ack = new AckSet();
-const waiting = new Map<string, { received: boolean; resolve: (d: Decision) => void }>();
+const waiting = new Map<string, { received: boolean; resolve: (d: Decision | "pass") => void }>();
 
 onBridge((m) => {
   if (m.kind === "ack") ack.add(m.keys);
@@ -31,9 +31,9 @@ type Outcome = { action: "pass" } | { action: "block" } | { action: "replace"; b
 
 function decide(insp: Inspection): Promise<Outcome> {
   const id = crypto.randomUUID();
-  return new Promise<Decision>((resolve) => {
+  return new Promise<Decision | "pass">((resolve) => {
     waiting.set(id, { received: false, resolve });
-    post({ kind: "guard-request", id, level: insp.risk.level, counts: insp.counts });
+    post({ kind: "guard-request", id, level: insp.risk.level, counts: insp.counts, keys: [...insp.keys] });
     setTimeout(() => {
       if (waiting.get(id)?.received === false) {
         waiting.delete(id);
@@ -43,6 +43,7 @@ function decide(insp: Inspection): Promise<Outcome> {
     }, 1500);
   }).then((d): Outcome => {
     if (d === "cancel") return { action: "block" };
+    if (d === "pass") return { action: "pass" }; // not an approval: the values aren't remembered
     if (d === "send") {
       ack.add(insp.keys);
       return { action: "pass" };
