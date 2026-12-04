@@ -3,7 +3,7 @@
 // phase, before the chatbot sees them, and shows the warning sheet when needed.
 // It also answers the MAIN-world network hook's requests (bridge.ts).
 import { maskText } from "../engine/index.ts";
-import { analyze, findingKeys, maskedExcerpt, needsPrompt, AckSet, type Analysis, type Decision } from "./guard.ts";
+import { analyze, analyzeInContext, findingKeys, maskedExcerpt, needsPrompt, AckSet, type Analysis, type Decision } from "./guard.ts";
 import { askUser } from "./modal.ts";
 import { onBridge, post } from "./bridge.ts";
 import { siteFor, GENERIC_SITE } from "./sites.ts";
@@ -17,7 +17,7 @@ import type { Counts } from "./guard.ts";
 import type { RiskLevel } from "../engine/index.ts";
 import {
   editableFrom, isComposer, composerFor, sendButtonFrom, findSendButton,
-  readText, saveSelection, restoreSelection, insertText, replaceAll, type Editable,
+  readText, textAround, saveSelection, restoreSelection, insertText, replaceAll, type Editable,
 } from "./editor.ts";
 
 const site = siteFor(location.hostname);
@@ -87,7 +87,9 @@ window.addEventListener(
     const target = editableFrom(e.target);
     const text = e.clipboardData?.getData("text/plain") ?? "";
     if (!target || !text) return;
-    const a = analyze(text, ack);
+    // Score the pasted text with what's already typed around the caret, as send will.
+    const { before, after } = textAround(target);
+    const a = analyzeInContext(text, before, after, ack);
     if (!needsPrompt(a)) return;
     if (mode === "monitor") return monitor("paste", text, a);
     block(e);

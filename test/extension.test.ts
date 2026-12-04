@@ -247,3 +247,26 @@ test("modal preview: card placeholders are found by the excerpt", () => {
   const excerpt = maskedExcerpt(text, analyze(text).findings);
   assert.ok(excerpt.includes("[TARJETA_1]"), "the excerpt is centred on the first placeholder");
 });
+
+test("paste in context: words typed before the caret count, as they will on send", async () => {
+  const { analyzeInContext } = await import("../src/extension/guard.ts");
+  const CARD = "4111111111111111"; // public test number
+  // Bare, it warns; after a typed "pedido:" it doesn't (same verdict as the send check).
+  assert.equal(analyzeInContext(CARD, "", "").risk.level, "medium");
+  assert.equal(analyzeInContext(CARD, "pedido: ", "").risk.level, "none");
+  assert.equal(analyze(`pedido: ${CARD}`).risk.level, "none", "the send check agrees");
+  // Context after the caret counts too, and positive words raise it.
+  assert.equal(analyzeInContext(CARD, "", " es el número de pedido").risk.level, "none");
+  assert.equal(analyzeInContext(CARD, "mi tarjeta es ", "").risk.level, "high");
+  // Findings are relative to the pasted text, so masking it is unchanged.
+  const a = analyzeInContext(`RFC ${RFC}`, "Hola, ", " gracias");
+  assert.deepEqual(a.findings.map((f) => [f.start, f.end]), [[4, 4 + RFC.length]]);
+  assert.equal(maskText(`RFC ${RFC}`, a.findings), "RFC [RFC_1]");
+  // IDs already in the composer aren't counted as pasted; approved values stay approved.
+  assert.deepEqual(analyzeInContext("gracias", `CLABE ${CLABE} `, "").findings, []);
+  const ack = new AckSet();
+  ack.add([RFC]);
+  assert.deepEqual(analyzeInContext(RFC, "RFC ", "", ack).findings, []);
+  // A value split between typed and pasted text is left to the send check.
+  assert.deepEqual(analyzeInContext(CLABE.slice(9), `CLABE ${CLABE.slice(0, 9)}`, "").findings, []);
+});
