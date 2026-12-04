@@ -52,6 +52,25 @@ export function readText(el: Editable): string {
   return el instanceof HTMLTextAreaElement ? el.value : el.innerText;
 }
 
+/**
+ * The composer's text before and after the current selection (what a paste would sit
+ * between). Empty strings if the selection isn't inside `el`.
+ */
+export function textAround(el: Editable): { before: string; after: string } {
+  if (el instanceof HTMLTextAreaElement) return { before: el.value.slice(0, el.selectionStart), after: el.value.slice(el.selectionEnd) };
+  const sel = window.getSelection();
+  if (!sel || !sel.rangeCount) return { before: "", after: "" };
+  const range = sel.getRangeAt(0);
+  if (!el.contains(range.startContainer) || !el.contains(range.endContainer)) return { before: "", after: "" };
+  const head = document.createRange();
+  head.selectNodeContents(el);
+  head.setEnd(range.startContainer, range.startOffset);
+  const tail = document.createRange();
+  tail.selectNodeContents(el);
+  tail.setStart(range.endContainer, range.endOffset);
+  return { before: head.toString(), after: tail.toString() };
+}
+
 /** Caret/selection inside an editable, saved before the modal takes focus. */
 export type SavedSelection = { kind: "textarea"; start: number; end: number } | { kind: "range"; range: Range } | null;
 

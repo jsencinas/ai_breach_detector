@@ -34,6 +34,24 @@ export function analyze(text: string, ack?: AckSet): Analysis {
   return { findings, risk: assessRisk(findings), counts: countByType(findings) };
 }
 
+/**
+ * Analyze pasted text in the context of what the composer already holds around the caret
+ * (`before` / `after`), so context words typed earlier count the same way they will on send
+ * ("pedido: " typed, then a card number pasted). Only findings entirely inside the pasted text
+ * are returned, with positions relative to it: the paste inserts nothing else. A value split
+ * across typed and pasted text is left to the send check, which reads the whole composer.
+ */
+export function analyzeInContext(text: string, before: string, after: string, ack?: AckSet): Analysis {
+  if (!before && !after) return analyze(text, ack);
+  const lo = before.length;
+  const hi = lo + text.length;
+  const all = detect(before + text + after)
+    .filter((f) => f.start >= lo && f.end <= hi)
+    .map((f) => ({ ...f, start: f.start - lo, end: f.end - lo }));
+  const findings = ack ? all.filter((f) => !ack.has(valueKey(text.slice(f.start, f.end)))) : all;
+  return { findings, risk: assessRisk(findings), counts: countByType(findings) };
+}
+
 export function countByType(findings: readonly Finding[]): Counts {
   const counts: Counts = {};
   for (const f of findings) counts[f.type] = (counts[f.type] ?? 0) + 1;
