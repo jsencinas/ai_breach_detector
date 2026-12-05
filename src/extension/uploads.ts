@@ -190,15 +190,16 @@ export function installUploadGuard(hooks: UploadHooks): void {
 
 /**
  * Pasted files. Returns true if the paste was taken over (the caller must not
- * handle its text). Copying cells from Excel also puts a picture of them on
- * the clipboard: when there is text and every file is an image, the text path
- * handles it instead.
+ * handle its text). Pasted images (screenshots, and the picture of the cells
+ * that copying from Excel adds next to the text) aren't held: they can't be
+ * read, and asking about every screenshot was noise (user decision 2026-12-04).
+ * The original paste goes through untouched, and any text in it takes the text path.
  */
 export function guardPastedFiles(e: ClipboardEvent, hooks: UploadHooks): boolean {
   const data = e.clipboardData;
   const files = data ? [...data.files] : [];
   if (!files.length) return false;
-  if (data!.getData("text/plain") && files.every((f) => f.type.startsWith("image/"))) return false;
+  if (files.every((f) => f.type.startsWith("image/"))) return false;
   hold(e);
   const target = (e.composedPath()[0] as EventTarget | undefined) ?? e.target ?? document;
   void reviewFiles(files, hooks).then((out) => {
